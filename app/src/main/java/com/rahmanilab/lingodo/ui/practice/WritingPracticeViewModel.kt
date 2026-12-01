@@ -5,19 +5,24 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.rahmanilab.lingodo.data.net.AiErrors
+import com.rahmanilab.lingodo.data.practice.WritingPromptRepository
 import com.rahmanilab.lingodo.data.practice.WritingRepository
 import com.rahmanilab.lingodo.domain.practice.TipHighlight
 import com.rahmanilab.lingodo.domain.practice.WRITING_WORD_LIMIT
 import com.rahmanilab.lingodo.domain.practice.WritingAnalysis
+import com.rahmanilab.lingodo.domain.practice.WritingPrompt
 import com.rahmanilab.lingodo.domain.practice.WritingTopic
 import com.rahmanilab.lingodo.ui.appContainer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class WritingPracticeUiState(
+    val prompts: List<WritingPrompt> = emptyList(),
+    val selectedPromptId: String = WritingPrompt.DEFAULT_ID,
     val topic: WritingTopic = WritingTopic(prompt = ""),
     val essay: String = "",
     val loadingTopic: Boolean = true,
@@ -36,23 +41,50 @@ data class WritingPracticeUiState(
 }
 
 class WritingPracticeViewModel(
-    private val writing: WritingRepository
+    private val writing: WritingRepository,
+    private val promptRepository: WritingPromptRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(WritingPracticeUiState())
     val uiState: StateFlow<WritingPracticeUiState> = _uiState.asStateFlow()
 
+    /** The prompt the current topic was built from, to notice edits to it in Settings. */
+    private var topicSource: WritingPrompt? = null
+
     init {
-        loadTopic()
+        viewModelScope.launch {
+            // Prompts come from Settings → Writing & Grammar Prompts; stay in sync with edits there.
+            combine(promptRepository.prompts, promptRepository.activePromptId) { list, active -> list to active }
+                .collect { (list, active) ->
+                    val previous = _uiState.value.selectedPromptId
+                    val selected = list.firstOrNull { it.id == active } ?: list.first()
+                    _uiState.update { it.copy(prompts = list, selectedPromptId = selected.id) }
+                    // First emission, a different prompt, or an edit to the selected one → new topic.
+                    if (_uiState.value.loadingTopic || selected.id != previous || topicSource != selected) {
+                        topicSource = selected
+                        loadTopic()
+                    }
+                }
+        }
     }
 
+    /** Builds the topic for the currently selected prompt. */
     fun loadTopic() {
         viewModelScope.launch {
             _uiState.update { it.copy(loadingTopic = true) }
-            val topic = runCatching { writing.buildTopic() }
-                .getOrElse { WritingTopic(prompt = "Write a few sentences about your day.") }
+            val state = _uiState.value
+            val prompt = state.prompts.firstOrNull { it.id == state.selectedPromptId }
+                ?: WritingPrompt.default()
+            val topic = runCatching { writing.buildTopic(prompt) }
+                .getOrElse { WritingTopic(prompt = prompt.instructions) }
             _uiState.update { it.copy(topic = topic, loadingTopic = false) }
         }
+    }
+
+    /** Pick which prompt/topic to write about; remembered as the default for next time. */
+    fun selectPrompt(id: String) {
+        if (id == _uiState.value.selectedPromptId) return
+        viewModelScope.launch { promptRepository.setActive(id) }
     }
 
     fun setEssay(value: String) = _uiState.update { it.copy(essay = value) }
@@ -107,7 +139,9 @@ class WritingPracticeViewModel(
 
     companion object {
         val Factory = viewModelFactory {
-            initializer { WritingPracticeViewModel(appContainer.writingRepository) }
+            initializer {
+                WritingPracticeViewModel(appContainer.writingRepository, appContainer.writingPromptRepository)
+            }
         }
     }
 }

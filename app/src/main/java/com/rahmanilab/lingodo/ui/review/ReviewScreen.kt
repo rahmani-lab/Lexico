@@ -54,6 +54,8 @@ import com.rahmanilab.lingodo.data.local.relation.CardWithDetails
 import com.rahmanilab.lingodo.data.preferences.model.AppSettings
 import com.rahmanilab.lingodo.tts.PronunciationManager
 import com.rahmanilab.lingodo.domain.model.ReviewMode
+import com.rahmanilab.lingodo.domain.model.WorkspaceMode
+import com.rahmanilab.lingodo.ui.LocalWorkspaceMode
 import com.rahmanilab.lingodo.ui.components.ChipFlowRow
 import com.rahmanilab.lingodo.ui.components.LabelValueRow
 import com.rahmanilab.lingodo.ui.components.PronunciationButton
@@ -71,6 +73,8 @@ fun ReviewScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val container = rememberAppContainer()
+    // GENERAL workspaces are plain Q&A: no pronunciation controls, phonetics or auto-play.
+    val generalMode = LocalWorkspaceMode.current == WorkspaceMode.GENERAL
     val settings by container.settingsRepository.settings
         .collectAsStateWithLifecycle(initialValue = AppSettings())
 
@@ -89,13 +93,13 @@ fun ReviewScreen(
 
     // Auto-play the word once, when it becomes visible for the current card.
     var lastPlayedId by remember { mutableStateOf<Long?>(null) }
-    LaunchedEffect(state.current?.card?.id, state.isRevealed, state.mode, state.autoPlay) {
+    LaunchedEffect(state.current?.card?.id, state.isRevealed, state.mode, state.autoPlay, generalMode) {
         val card = state.current?.card ?: return@LaunchedEffect
         val wordVisible = when (state.mode) {
             ReviewMode.FRONT_TO_BACK -> true
             else -> state.isRevealed
         }
-        if (state.autoPlay && wordVisible && lastPlayedId != card.id) {
+        if (state.autoPlay && !generalMode && wordVisible && lastPlayedId != card.id) {
             lastPlayedId = card.id
             play(card.word, card.languageCode)
         }
@@ -240,6 +244,7 @@ private fun WordSide(
     onPlay: (CardWithDetails) -> Unit,
     onPlaySlow: (CardWithDetails) -> Unit
 ) {
+    val general = LocalWorkspaceMode.current == WorkspaceMode.GENERAL
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -251,6 +256,8 @@ private fun WordSide(
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
         )
+        // General (Q&A) workspaces: just the question — no POS/phonetic, speaker or hints.
+        if (general) return@Column
         val subtitle = buildString {
             if (card.card.partOfSpeech.isNotBlank()) append(card.card.partOfSpeech)
             if (showPhonetic && card.card.phonetic.isNotBlank()) {

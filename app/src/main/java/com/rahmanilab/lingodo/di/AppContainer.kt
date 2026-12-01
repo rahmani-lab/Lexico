@@ -10,6 +10,7 @@ import com.rahmanilab.lingodo.data.autofill.LlmClient
 import com.rahmanilab.lingodo.data.backup.ImportExportRepository
 import com.rahmanilab.lingodo.data.local.LingoDoDatabase
 import com.rahmanilab.lingodo.data.practice.PracticeRepository
+import com.rahmanilab.lingodo.data.practice.WritingPromptRepository
 import com.rahmanilab.lingodo.data.practice.WritingRepository
 import com.rahmanilab.lingodo.data.practice.PracticeStyleRepository
 import com.rahmanilab.lingodo.data.preferences.SettingsRepository
@@ -18,6 +19,7 @@ import com.rahmanilab.lingodo.data.repository.DictionaryConfigRepository
 import com.rahmanilab.lingodo.data.repository.CardRepository
 import com.rahmanilab.lingodo.data.repository.DeckRepository
 import com.rahmanilab.lingodo.data.repository.LanguagePairRepository
+import com.rahmanilab.lingodo.data.repository.ReadingRepository
 import com.rahmanilab.lingodo.data.repository.ReviewRepository
 import com.rahmanilab.lingodo.data.repository.StatsRepository
 import com.rahmanilab.lingodo.data.security.SecureKeyStore
@@ -25,6 +27,7 @@ import com.rahmanilab.lingodo.domain.autofill.AutoFillEngine
 import com.rahmanilab.lingodo.domain.scheduler.FsrsScheduler
 import com.rahmanilab.lingodo.domain.scheduler.Scheduler
 import com.rahmanilab.lingodo.domain.scheduler.Sm2Scheduler
+import com.rahmanilab.lingodo.lookup.QuickLookupManager
 import com.rahmanilab.lingodo.tts.PronunciationManager
 import com.rahmanilab.lingodo.work.ReminderScheduler
 import kotlinx.coroutines.CoroutineScope
@@ -57,6 +60,8 @@ class AppContainer(context: Context) {
     val deckRepository: DeckRepository by lazy { DeckRepository(database.deckDao()) }
 
     val cardRepository: CardRepository by lazy { CardRepository(database) }
+
+    val readingRepository: ReadingRepository by lazy { ReadingRepository(database) }
 
     val languagePairRepository: LanguagePairRepository by lazy {
         LanguagePairRepository(database, settingsRepository)
@@ -110,6 +115,10 @@ class AppContainer(context: Context) {
         WritingRepository(database, practiceRepository, aiConfigRepository, llmClient, reviewRepository)
     }
 
+    val writingPromptRepository: WritingPromptRepository by lazy {
+        WritingPromptRepository(settingsRepository)
+    }
+
     val practiceStyleRepository: PracticeStyleRepository by lazy {
         PracticeStyleRepository(settingsRepository)
     }
@@ -119,6 +128,8 @@ class AppContainer(context: Context) {
     val databaseSeeder: DatabaseSeeder by lazy {
         DatabaseSeeder(deckRepository, cardRepository, settingsRepository, languagePairRepository)
     }
+
+    val quickLookupManager: QuickLookupManager by lazy { QuickLookupManager(appContext, settingsRepository) }
 
     val reminderScheduler: ReminderScheduler by lazy { ReminderScheduler(appContext) }
 }

@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Language
@@ -43,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rahmanilab.lingodo.R
+import com.rahmanilab.lingodo.domain.model.WorkspaceMode
+import com.rahmanilab.lingodo.ui.LocalWorkspaceMode
 import com.rahmanilab.lingodo.ui.components.EmptyState
 import com.rahmanilab.lingodo.ui.components.StatTile
 import com.rahmanilab.lingodo.ui.theme.BrandGradientEnd
@@ -56,6 +59,7 @@ fun HomeScreen(
     onAddCard: () -> Unit,
     onOpenWorkspace: () -> Unit,
     onOpenPractice: () -> Unit,
+    onOpenReading: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -113,12 +117,23 @@ fun HomeScreen(
                 )
             }
 
+            // Vocabulary Smart Practice (and the Writing coach behind it) is language-learning only.
+            if (LocalWorkspaceMode.current == WorkspaceMode.LANGUAGE) {
+                OutlinedButton(
+                    onClick = onOpenPractice,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text("  " + stringResource(R.string.home_smart_practice))
+                }
+            }
+
             OutlinedButton(
-                onClick = onOpenPractice,
+                onClick = onOpenReading,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("  " + stringResource(R.string.home_smart_practice))
+                Icon(Icons.Filled.Book, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text("  " + stringResource(R.string.home_reading))
             }
 
             OutlinedButton(

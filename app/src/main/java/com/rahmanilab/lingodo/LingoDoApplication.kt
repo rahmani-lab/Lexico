@@ -17,6 +17,9 @@ class LingoDoApplication : Application() {
             // Populate the starter deck on first launch.
             container.databaseSeeder.seedIfNeeded()
 
+            // Make the PROCESS_TEXT activity match the saved Quick Word Lookup mode.
+            runCatching { container.quickLookupManager.syncComponentState() }
+
             // Re-arm the study reminder (WorkManager may have been cleared by an update/reinstall).
             val settings = container.settingsRepository.current()
             if (settings.reminderEnabled) {

@@ -8,6 +8,10 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.rahmanilab.lingodo.data.backup.ImportExportRepository
 import com.rahmanilab.lingodo.data.practice.PracticeStyleRepository
+import com.rahmanilab.lingodo.data.practice.WritingPromptRepository
+import com.rahmanilab.lingodo.domain.model.QuickLookupMode
+import com.rahmanilab.lingodo.domain.practice.WritingPrompt
+import com.rahmanilab.lingodo.lookup.QuickLookupManager
 import com.rahmanilab.lingodo.data.preferences.SettingsRepository
 import com.rahmanilab.lingodo.data.preferences.model.AppSettings
 import com.rahmanilab.lingodo.data.preferences.model.SchedulerType
@@ -51,7 +55,9 @@ class SettingsViewModel(
     private val practiceStyleRepository: PracticeStyleRepository,
     private val languagePairRepository: LanguagePairRepository,
     private val deckRepository: DeckRepository,
-    private val dictionaryConfigRepository: DictionaryConfigRepository
+    private val dictionaryConfigRepository: DictionaryConfigRepository,
+    private val writingPromptRepository: WritingPromptRepository,
+    private val quickLookupManager: QuickLookupManager
 ) : ViewModel() {
 
     /** The active pair's target language — drives the TTS locale, voice list and voice test. */
@@ -91,6 +97,22 @@ class SettingsViewModel(
 
     val activePracticeStyleId: StateFlow<String> = practiceStyleRepository.activeStyleId
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PracticeStyle.DEFAULT_ID)
+
+    val quickLookupMode: StateFlow<QuickLookupMode> = quickLookupManager.mode
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), QuickLookupMode.IN_APP)
+
+    /** Saves the mode and enables/disables the system-wide PROCESS_TEXT activity accordingly. */
+    fun setQuickLookupMode(mode: QuickLookupMode) = launch { quickLookupManager.setMode(mode) }
+
+    val writingPrompts: StateFlow<List<WritingPrompt>> = writingPromptRepository.prompts
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WritingPrompt.presets)
+
+    val activeWritingPromptId: StateFlow<String> = writingPromptRepository.activePromptId
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WritingPrompt.DEFAULT_ID)
+
+    fun setActiveWritingPrompt(id: String) = launch { writingPromptRepository.setActive(id) }
+    fun saveWritingPrompt(prompt: WritingPrompt) = launch { writingPromptRepository.save(prompt) }
+    fun deleteWritingPrompt(id: String) = launch { writingPromptRepository.delete(id) }
 
     fun setActivePracticeStyle(id: String) = launch { practiceStyleRepository.setActive(id) }
     fun savePracticeStyle(style: PracticeStyle) = launch { practiceStyleRepository.saveCustom(style) }
@@ -257,7 +279,9 @@ class SettingsViewModel(
                     appContainer.practiceStyleRepository,
                     appContainer.languagePairRepository,
                     appContainer.deckRepository,
-                    appContainer.dictionaryConfigRepository
+                    appContainer.dictionaryConfigRepository,
+                    appContainer.writingPromptRepository,
+                    appContainer.quickLookupManager
                 )
             }
         }

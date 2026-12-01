@@ -200,4 +200,60 @@
     <string name="action_open_editor">Modifier la carte</string>
     <string name="action_close">Fermer</string>
     <string name="browse_tap_to_flip">Touchez pour retourner</string>
+
+    <!-- Reading library / Writing prompts -->
+    <string name="home_reading">Lecture</string>
+    <string name="reading_title">Lecture</string>
+    <string name="reading_new_book">Nouveau livre</string>
+    <string name="reading_edit_book">Modifier le livre</string>
+    <string name="reading_book_title">Titre</string>
+    <string name="reading_book_notes">Notes (sujet, auteur, contexte)</string>
+    <string name="reading_empty_title">Aucun livre pour l\'instant</string>
+    <string name="reading_empty_message">Créez un livre, ajoutez des chapitres, puis touchez un mot pendant la lecture pour le chercher et l\'enregistrer dans un paquet.</string>
+    <string name="reading_chapters_count">%d chapitres</string>
+    <string name="reading_delete_book_title">Supprimer le livre ?</string>
+    <string name="reading_delete_book_message">« %1$s » et ses %2$d chapitre(s) seront supprimés définitivement.</string>
+    <string name="reading_add_chapter">Ajouter un chapitre</string>
+    <string name="reading_no_chapters">Aucun chapitre pour l\'instant. Ajoutez le premier.</string>
+    <string name="reading_delete_chapter_title">Supprimer le chapitre ?</string>
+    <string name="reading_delete_chapter_message">« %s » sera supprimé définitivement.</string>
+    <string name="reading_edit_chapter">Modifier le chapitre</string>
+    <string name="reading_new_chapter">Nouveau chapitre</string>
+    <string name="reading_chapter_title">Titre du chapitre</string>
+    <string name="reading_chapter_text">Texte</string>
+    <string name="reading_chapter_text_hint">Collez ou saisissez le texte à lire</string>
+    <string name="reading_tap_hint">Touchez un mot pour le chercher.</string>
+    <string name="reading_pronounce">Écouter la prononciation</string>
+    <string name="reading_looking_up">Recherche…</string>
+    <string name="reading_part_of_speech">Nature du mot</string>
+    <string name="reading_lookup_again">Chercher à nouveau</string>
+    <string name="reading_no_decks">Créez d\'abord un paquet pour enregistrer des mots.</string>
+    <string name="reading_duplicate">Ce mot avec la même nature est déjà dans ce paquet.</string>
+    <string name="reading_save_to_deck">Enregistrer dans le paquet</string>
+    <string name="reading_deck">Paquet</string>
+    <string name="writing_choose_prompt">Choisir un sujet</string>
+    <string name="settings_writing_prompts">Sujets d\'écriture &amp; grammaire</string>
+    <string name="settings_writing_prompts_desc">Gérez les sujets de l\'entraînement écriture &amp; grammaire (journal, e-mail, dissertation…). Choisissez celui utilisé par défaut ; vous pouvez aussi en changer avant d\'écrire.</string>
+    <string name="settings_new_writing_prompt">Nouveau sujet d\'écriture</string>
+    <string name="settings_writing_prompt_new">Nouveau sujet d\'écriture</string>
+    <string name="settings_writing_prompt_edit">Modifier le sujet d\'écriture</string>
+    <string name="settings_writing_prompt_text">Sur quoi l\'apprenant doit-il écrire ?</string>
+    <string name="settings_writing_use_my_words">Utiliser mes mots de vocabulaire</string>
+
+    <!-- Workspaces / Quick Word Lookup -->
+    <string name="workspace_title">Espaces de travail</string>
+    <string name="workspace_new">Nouvel espace de travail</string>
+    <string name="workspace_edit">Paramètres de l\'espace de travail</string>
+    <string name="workspace_name">Nom de l\'espace de travail</string>
+    <string name="workspace_mode_label">Mode</string>
+    <string name="workspace_mode_language">Apprentissage des langues</string>
+    <string name="workspace_mode_general">Étude générale</string>
+    <string name="workspace_mode_language_desc">Cartes de vocabulaire, prononciation, pratique intelligente et coach d\'écriture &amp; grammaire.</string>
+    <string name="workspace_mode_general_desc">Cartes question/réponse simples (recto/verso) pour toute matière, par exemple des cours universitaires.</string>
+    <string name="settings_quick_lookup">Recherche rapide de mots</string>
+    <string name="settings_quick_lookup_desc">Choisissez où chercher un mot d\'une touche ou par sélection de texte.</string>
+    <string name="settings_quick_lookup_in_app">Dans l\'appli uniquement</string>
+    <string name="settings_quick_lookup_in_app_desc">Chercher les mots uniquement dans LingoDo (par exemple dans l\'écran Lecture).</string>
+    <string name="settings_quick_lookup_system">Dans l\'appli + tout le système</string>
+    <string name="settings_quick_lookup_system_desc">Ajoute aussi « LingoDo » au menu de sélection de texte des autres applis (navigateur, lecteur PDF, messagerie).</string>
 </resources>

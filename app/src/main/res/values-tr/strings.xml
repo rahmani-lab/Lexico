@@ -200,4 +200,60 @@
     <string name="action_open_editor">Kartı düzenle</string>
     <string name="action_close">Kapat</string>
     <string name="browse_tap_to_flip">Çevirmek için dokunun</string>
+
+    <!-- Reading library / Writing prompts -->
+    <string name="home_reading">Okuma</string>
+    <string name="reading_title">Okuma</string>
+    <string name="reading_new_book">Yeni kitap</string>
+    <string name="reading_edit_book">Kitabı düzenle</string>
+    <string name="reading_book_title">Başlık</string>
+    <string name="reading_book_notes">Notlar (konu, yazar, bağlam)</string>
+    <string name="reading_empty_title">Henüz kitap yok</string>
+    <string name="reading_empty_message">Bir kitap oluşturun, bölümler ekleyin; okurken herhangi bir kelimeye dokunarak anlamına bakın ve bir desteye kaydedin.</string>
+    <string name="reading_chapters_count">%d bölüm</string>
+    <string name="reading_delete_book_title">Kitap silinsin mi?</string>
+    <string name="reading_delete_book_message">“%1$s” ve %2$d bölümü kalıcı olarak silinecek.</string>
+    <string name="reading_add_chapter">Bölüm ekle</string>
+    <string name="reading_no_chapters">Henüz bölüm yok. İlk bölümü ekleyin.</string>
+    <string name="reading_delete_chapter_title">Bölüm silinsin mi?</string>
+    <string name="reading_delete_chapter_message">“%s” kalıcı olarak silinecek.</string>
+    <string name="reading_edit_chapter">Bölümü düzenle</string>
+    <string name="reading_new_chapter">Yeni bölüm</string>
+    <string name="reading_chapter_title">Bölüm başlığı</string>
+    <string name="reading_chapter_text">Metin</string>
+    <string name="reading_chapter_text_hint">Okuma metnini yapıştırın veya yazın</string>
+    <string name="reading_tap_hint">Anlamına bakmak için bir kelimeye dokunun.</string>
+    <string name="reading_pronounce">Telaffuzu oynat</string>
+    <string name="reading_looking_up">Aranıyor…</string>
+    <string name="reading_part_of_speech">Sözcük türü</string>
+    <string name="reading_lookup_again">Tekrar ara</string>
+    <string name="reading_no_decks">Kelime kaydetmek için önce bir deste oluşturun.</string>
+    <string name="reading_duplicate">Aynı sözcük türüne sahip bu kelime bu destede zaten var.</string>
+    <string name="reading_save_to_deck">Desteye kaydet</string>
+    <string name="reading_deck">Deste</string>
+    <string name="writing_choose_prompt">Bir konu seçin</string>
+    <string name="settings_writing_prompts">Yazma ve Dil Bilgisi Konuları</string>
+    <string name="settings_writing_prompts_desc">Yazma ve dil bilgisi alıştırması konularını (günlük, e-posta, kompozisyon…) yönetin. Varsayılan konuyu seçin; yazmaya başlamadan önce de değiştirebilirsiniz.</string>
+    <string name="settings_new_writing_prompt">Yeni yazma konusu</string>
+    <string name="settings_writing_prompt_new">Yeni yazma konusu</string>
+    <string name="settings_writing_prompt_edit">Yazma konusunu düzenle</string>
+    <string name="settings_writing_prompt_text">Öğrenci ne hakkında yazmalı?</string>
+    <string name="settings_writing_use_my_words">Kelimelerimi kullan</string>
+
+    <!-- Workspaces / Quick Word Lookup -->
+    <string name="workspace_title">Çalışma alanları</string>
+    <string name="workspace_new">Yeni çalışma alanı</string>
+    <string name="workspace_edit">Çalışma alanı ayarları</string>
+    <string name="workspace_name">Çalışma alanı adı</string>
+    <string name="workspace_mode_label">Mod</string>
+    <string name="workspace_mode_language">Dil öğrenimi</string>
+    <string name="workspace_mode_general">Genel çalışma</string>
+    <string name="workspace_mode_language_desc">Kelime kartları, telaffuz, Akıllı Alıştırma ve Yazma ve Dil Bilgisi koçu.</string>
+    <string name="workspace_mode_general_desc">Üniversite dersleri gibi her konu için basit Ön / Arka soru-cevap kartları.</string>
+    <string name="settings_quick_lookup">Hızlı kelime arama</string>
+    <string name="settings_quick_lookup_desc">Bir kelimeye dokunarak veya metin seçerek nerede arama yapabileceğinizi seçin.</string>
+    <string name="settings_quick_lookup_in_app">Yalnızca uygulama içi</string>
+    <string name="settings_quick_lookup_in_app_desc">Kelimeleri yalnızca LingoDo içinde arayın (örneğin Okuma ekranında).</string>
+    <string name="settings_quick_lookup_system">Uygulama içi + tüm sistem</string>
+    <string name="settings_quick_lookup_system_desc">Diğer uygulamaların (tarayıcı, PDF görüntüleyici, mesajlar) metin seçme menüsüne de “LingoDo” ekler.</string>
 </resources>

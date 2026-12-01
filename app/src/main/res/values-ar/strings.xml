@@ -203,4 +203,60 @@
     <string name="action_open_editor">تعديل البطاقة</string>
     <string name="action_close">إغلاق</string>
     <string name="browse_tap_to_flip">انقر للقلب</string>
+
+    <!-- Reading library / Writing prompts -->
+    <string name="home_reading">القراءة</string>
+    <string name="reading_title">القراءة</string>
+    <string name="reading_new_book">كتاب جديد</string>
+    <string name="reading_edit_book">تعديل الكتاب</string>
+    <string name="reading_book_title">العنوان</string>
+    <string name="reading_book_notes">ملاحظات (الموضوع، المؤلف، السياق)</string>
+    <string name="reading_empty_title">لا توجد كتب بعد</string>
+    <string name="reading_empty_message">أنشئ كتابًا وأضف فصولًا، ثم المس أي كلمة أثناء القراءة للبحث عنها وحفظها في مجموعة.</string>
+    <string name="reading_chapters_count">%d فصول</string>
+    <string name="reading_delete_book_title">حذف الكتاب؟</string>
+    <string name="reading_delete_book_message">سيتم حذف «%1$s» وفصوله (%2$d) نهائيًا.</string>
+    <string name="reading_add_chapter">إضافة فصل</string>
+    <string name="reading_no_chapters">لا توجد فصول بعد. أضف الفصل الأول.</string>
+    <string name="reading_delete_chapter_title">حذف الفصل؟</string>
+    <string name="reading_delete_chapter_message">سيتم حذف «%s» نهائيًا.</string>
+    <string name="reading_edit_chapter">تعديل الفصل</string>
+    <string name="reading_new_chapter">فصل جديد</string>
+    <string name="reading_chapter_title">عنوان الفصل</string>
+    <string name="reading_chapter_text">النص</string>
+    <string name="reading_chapter_text_hint">الصق نص القراءة أو اكتبه</string>
+    <string name="reading_tap_hint">المس أي كلمة للبحث عنها.</string>
+    <string name="reading_pronounce">تشغيل النطق</string>
+    <string name="reading_looking_up">جارٍ البحث…</string>
+    <string name="reading_part_of_speech">نوع الكلمة</string>
+    <string name="reading_lookup_again">ابحث مرة أخرى</string>
+    <string name="reading_no_decks">أنشئ مجموعة أولًا لحفظ الكلمات.</string>
+    <string name="reading_duplicate">هذه الكلمة بنفس نوعها موجودة بالفعل في هذه المجموعة.</string>
+    <string name="reading_save_to_deck">حفظ في المجموعة</string>
+    <string name="reading_deck">المجموعة</string>
+    <string name="writing_choose_prompt">اختر موضوعًا</string>
+    <string name="settings_writing_prompts">مواضيع الكتابة والقواعد</string>
+    <string name="settings_writing_prompts_desc">أدر مواضيع تدريب الكتابة والقواعد (مذكرات يومية، بريد إلكتروني، مقال…). اختر الموضوع الافتراضي، ويمكنك تبديله قبل بدء الكتابة.</string>
+    <string name="settings_new_writing_prompt">موضوع كتابة جديد</string>
+    <string name="settings_writing_prompt_new">موضوع كتابة جديد</string>
+    <string name="settings_writing_prompt_edit">تعديل موضوع الكتابة</string>
+    <string name="settings_writing_prompt_text">عن ماذا يجب أن يكتب المتعلم؟</string>
+    <string name="settings_writing_use_my_words">استخدام مفرداتي</string>
+
+    <!-- Workspaces / Quick Word Lookup -->
+    <string name="workspace_title">مساحات العمل</string>
+    <string name="workspace_new">مساحة عمل جديدة</string>
+    <string name="workspace_edit">إعدادات مساحة العمل</string>
+    <string name="workspace_name">اسم مساحة العمل</string>
+    <string name="workspace_mode_label">الوضع</string>
+    <string name="workspace_mode_language">تعلّم اللغات</string>
+    <string name="workspace_mode_general">دراسة عامة</string>
+    <string name="workspace_mode_language_desc">بطاقات مفردات ونطق وتمرين ذكي ومدرّب الكتابة والقواعد.</string>
+    <string name="workspace_mode_general_desc">بطاقات أسئلة وأجوبة بسيطة (وجه/ظهر) لأي مادة، مثل المقررات الجامعية.</string>
+    <string name="settings_quick_lookup">البحث السريع عن الكلمات</string>
+    <string name="settings_quick_lookup_desc">اختر أين يمكنك البحث عن كلمة بلمسها أو بتحديد النص.</string>
+    <string name="settings_quick_lookup_in_app">داخل التطبيق فقط</string>
+    <string name="settings_quick_lookup_in_app_desc">ابحث عن الكلمات داخل LingoDo فقط (مثلًا في شاشة القراءة).</string>
+    <string name="settings_quick_lookup_system">داخل التطبيق + على مستوى النظام</string>
+    <string name="settings_quick_lookup_system_desc">يضيف «LingoDo» أيضًا إلى قائمة تحديد النص في التطبيقات الأخرى (المتصفح، عارض PDF، الرسائل).</string>
 </resources>

@@ -199,4 +199,60 @@
     <string name="action_open_editor">编辑卡片</string>
     <string name="action_close">关闭</string>
     <string name="browse_tap_to_flip">点击翻面</string>
+
+    <!-- Reading library / Writing prompts -->
+    <string name="home_reading">阅读</string>
+    <string name="reading_title">阅读</string>
+    <string name="reading_new_book">新建书籍</string>
+    <string name="reading_edit_book">编辑书籍</string>
+    <string name="reading_book_title">标题</string>
+    <string name="reading_book_notes">备注（主题、作者、背景）</string>
+    <string name="reading_empty_title">还没有书籍</string>
+    <string name="reading_empty_message">创建一本书并添加章节，阅读时点按任意单词即可查询并保存到牌组。</string>
+    <string name="reading_chapters_count">%d 个章节</string>
+    <string name="reading_delete_book_title">删除这本书？</string>
+    <string name="reading_delete_book_message">“%1$s”及其 %2$d 个章节将被永久删除。</string>
+    <string name="reading_add_chapter">添加章节</string>
+    <string name="reading_no_chapters">还没有章节。添加第一个吧。</string>
+    <string name="reading_delete_chapter_title">删除章节？</string>
+    <string name="reading_delete_chapter_message">“%s”将被永久删除。</string>
+    <string name="reading_edit_chapter">编辑章节</string>
+    <string name="reading_new_chapter">新建章节</string>
+    <string name="reading_chapter_title">章节标题</string>
+    <string name="reading_chapter_text">正文</string>
+    <string name="reading_chapter_text_hint">粘贴或输入阅读文本</string>
+    <string name="reading_tap_hint">点按任意单词进行查询。</string>
+    <string name="reading_pronounce">播放发音</string>
+    <string name="reading_looking_up">正在查询…</string>
+    <string name="reading_part_of_speech">词性</string>
+    <string name="reading_lookup_again">重新查询</string>
+    <string name="reading_no_decks">请先创建牌组以保存单词。</string>
+    <string name="reading_duplicate">该牌组中已有相同词性的这个单词。</string>
+    <string name="reading_save_to_deck">保存到牌组</string>
+    <string name="reading_deck">牌组</string>
+    <string name="writing_choose_prompt">选择题目</string>
+    <string name="settings_writing_prompts">写作与语法题目</string>
+    <string name="settings_writing_prompts_desc">管理写作与语法练习的题目（日记、邮件、作文……）。选择默认题目；开始写作前也可以切换。</string>
+    <string name="settings_new_writing_prompt">新建写作题目</string>
+    <string name="settings_writing_prompt_new">新建写作题目</string>
+    <string name="settings_writing_prompt_edit">编辑写作题目</string>
+    <string name="settings_writing_prompt_text">学习者应该写什么内容？</string>
+    <string name="settings_writing_use_my_words">使用我的词汇</string>
+
+    <!-- Workspaces / Quick Word Lookup -->
+    <string name="workspace_title">工作区</string>
+    <string name="workspace_new">新建工作区</string>
+    <string name="workspace_edit">工作区设置</string>
+    <string name="workspace_name">工作区名称</string>
+    <string name="workspace_mode_label">模式</string>
+    <string name="workspace_mode_language">语言学习</string>
+    <string name="workspace_mode_general">通用学习</string>
+    <string name="workspace_mode_language_desc">词汇卡片、发音、智能练习以及写作与语法教练。</string>
+    <string name="workspace_mode_general_desc">适用于任何科目（如大学课程）的简单正面/背面问答卡片。</string>
+    <string name="settings_quick_lookup">快速查词</string>
+    <string name="settings_quick_lookup_desc">选择可以在哪里通过点按或选中文字来查词。</string>
+    <string name="settings_quick_lookup_in_app">仅应用内</string>
+    <string name="settings_quick_lookup_in_app_desc">仅在 LingoDo 内查词（例如在阅读界面）。</string>
+    <string name="settings_quick_lookup_system">应用内 + 全系统</string>
+    <string name="settings_quick_lookup_system_desc">同时在其他应用（浏览器、PDF 阅读器、信息）的文字选择菜单中加入“LingoDo”。</string>
 </resources>

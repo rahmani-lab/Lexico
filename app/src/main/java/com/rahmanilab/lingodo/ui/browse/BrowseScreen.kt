@@ -52,6 +52,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rahmanilab.lingodo.R
 import com.rahmanilab.lingodo.data.local.relation.CardWithDetails
 import com.rahmanilab.lingodo.ui.components.EmptyState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.input.TextFieldValue
 import com.rahmanilab.lingodo.ui.components.Pill
 import kotlinx.coroutines.launch
 
@@ -64,6 +66,9 @@ fun BrowseScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
+    var searchText by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue(viewModel.currentQuery))
+    }
     // Index of the card being previewed, or null when the list is showing.
     var viewerIndex by remember { mutableStateOf<Int?>(null) }
     val scope = rememberCoroutineScope()
@@ -94,14 +99,23 @@ fun BrowseScreen(
         }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            // The text (and its cursor) live in local, synchronously-updated state. Binding the field
+            // straight to the ViewModel's async StateFlow made each keystroke round-trip through
+            // the flow, which reset the cursor to index 0 ("cow" became "woc").
             OutlinedTextField(
-                value = state.query,
-                onValueChange = viewModel::setQuery,
+                value = searchText,
+                onValueChange = {
+                    searchText = it
+                    viewModel.setQuery(it.text)
+                },
                 placeholder = { Text("Search words, meanings, notes…") },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = {
-                    if (state.query.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.setQuery("") }) {
+                    if (searchText.text.isNotEmpty()) {
+                        IconButton(onClick = {
+                            searchText = TextFieldValue("")
+                            viewModel.setQuery("")
+                        }) {
                             Icon(Icons.Filled.Clear, contentDescription = "Clear")
                         }
                     }

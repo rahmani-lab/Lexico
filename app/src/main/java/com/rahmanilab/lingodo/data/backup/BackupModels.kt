@@ -6,24 +6,32 @@ import com.rahmanilab.lingodo.data.local.entity.CardScheduleEntity
 import com.rahmanilab.lingodo.data.local.entity.CardTagCrossRef
 import com.rahmanilab.lingodo.data.local.entity.DeckEntity
 import com.rahmanilab.lingodo.data.local.entity.LanguagePairEntity
+import com.rahmanilab.lingodo.data.local.entity.ReadingBookEntity
+import com.rahmanilab.lingodo.data.local.entity.ReadingChapterEntity
 import com.rahmanilab.lingodo.data.local.entity.ReviewLogEntity
 import com.rahmanilab.lingodo.data.local.entity.TagEntity
 import com.rahmanilab.lingodo.domain.model.Example
 import com.rahmanilab.lingodo.domain.model.WordForm
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
 
 /**
  * A single card in a shareable export (CSV/JSON). Decks and tags are referenced by name so the file
  * is portable between installs and easy to hand-edit.
  */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class CardExportDto(
     val deck: String = "",
-    val word: String = "",
+    /** VOCABULARY or FREEFORM; blank = the default of the workspace being imported into. */
+    val cardType: String = "",
+    // "front"/"question" and "back"/"answer" are accepted too, so simple Q&A files import as-is.
+    @JsonNames("front", "question", "term") val word: String = "",
     val partOfSpeech: String = "",
     val phonetic: String = "",
     val pronunciationHint: String = "",
-    val meaning: String = "",
+    @JsonNames("back", "answer") val meaning: String = "",
     val englishDefinition: String = "",
     val examples: List<Example> = emptyList(),
     val synonyms: List<String> = emptyList(),
@@ -35,6 +43,25 @@ data class CardExportDto(
     val imageUri: String? = null,
     val languageCode: String = "en-US",
     val tags: List<String> = emptyList()
+)
+
+/** A card in the clean Front/Back export used by GENERAL workspaces. */
+@Serializable
+data class GeneralCardDto(
+    val front: String,
+    val back: String,
+    val deck: String = "",
+    val tags: List<String> = emptyList(),
+    val cardType: String = "FREEFORM"
+)
+
+/** Export container for a GENERAL workspace; readable again by the normal card importer. */
+@Serializable
+data class GeneralCardsExport(
+    val version: Int = 1,
+    val mode: String = "GENERAL",
+    val exportedAt: Long = 0L,
+    val cards: List<GeneralCardDto> = emptyList()
 )
 
 /** Top-level container for a card export. */
@@ -51,7 +78,7 @@ data class CardsExport(
  */
 @Serializable
 data class BackupData(
-    val version: Int = 2,
+    val version: Int = 3,
     val exportedAt: Long = 0L,
     val languagePairs: List<LanguagePairEntity> = emptyList(),
     val decks: List<DeckEntity> = emptyList(),
@@ -61,7 +88,10 @@ data class BackupData(
     val cardTags: List<CardTagCrossRef> = emptyList(),
     /** Concept-cluster links between cards (added in schema v4). */
     val cardLinks: List<CardLinkCrossRef> = emptyList(),
-    val reviewLogs: List<ReviewLogEntity> = emptyList()
+    val reviewLogs: List<ReviewLogEntity> = emptyList(),
+    /** The Reading library (added in schema v5); absent in older backups. */
+    val readingBooks: List<ReadingBookEntity> = emptyList(),
+    val readingChapters: List<ReadingChapterEntity> = emptyList()
 )
 
 /** Outcome of an import or restore, surfaced to the user as a short message. */

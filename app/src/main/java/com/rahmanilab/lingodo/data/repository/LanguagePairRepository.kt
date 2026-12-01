@@ -4,22 +4,41 @@ import com.rahmanilab.lingodo.data.local.LingoDoDatabase
 import com.rahmanilab.lingodo.data.local.entity.LanguagePairEntity
 import com.rahmanilab.lingodo.data.preferences.SettingsRepository
 import com.rahmanilab.lingodo.domain.model.Language
+import com.rahmanilab.lingodo.domain.model.WorkspaceMode
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.Flow
 
 /** A pair resolved into rich [Language] values for the UI/TTS. */
 data class LanguagePair(
     val id: Long,
     val source: Language,
-    val target: Language
+    val target: Language,
+    val name: String = "",
+    val mode: WorkspaceMode = WorkspaceMode.LANGUAGE
 ) {
     companion object {
         fun from(entity: LanguagePairEntity) = LanguagePair(
             id = entity.id,
             source = Language.fromCode(entity.sourceCode),
-            target = Language.fromCode(entity.targetCode)
+            target = Language.fromCode(entity.targetCode),
+            name = entity.name,
+            mode = WorkspaceMode.fromName(entity.mode)
         )
     }
 }
+
+/** The workspace's [WorkspaceMode]. */
+val LanguagePairEntity.workspaceMode: WorkspaceMode get() = WorkspaceMode.fromName(mode)
+
+/** What to call the workspace in lists: its name, or "Persian → English" for an unnamed language pair. */
+val LanguagePairEntity.displayTitle: String
+    get() = name.ifBlank {
+        val src = Language.fromCode(sourceCode).displayName.substringBefore(" —").trim()
+        val tgt = Language.fromCode(targetCode).displayName.substringBefore(" —").trim()
+        "$src → $tgt"
+    }
 
 class LanguagePairRepository(
     private val db: LingoDoDatabase,
@@ -32,6 +51,12 @@ class LanguagePairRepository(
     fun observePairs(): Flow<List<LanguagePairEntity>> = pairDao.observeAll()
 
     val activePairId: Flow<Long> = settingsRepository.activePairId
+
+    /** The active workspace's mode; drives which parts of the UI are shown. */
+    val activeMode: Flow<WorkspaceMode> =
+        combine(observePairs(), activePairId) { pairs, id ->
+            (pairs.firstOrNull { it.id == id } ?: pairs.firstOrNull())?.workspaceMode ?: WorkspaceMode.LANGUAGE
+        }.distinctUntilChanged()
 
     suspend fun getPair(id: Long): LanguagePairEntity? = pairDao.getById(id)
 
@@ -49,18 +74,62 @@ class LanguagePairRepository(
         pairDao.getAll().firstOrNull()?.let { return it }
         val id = pairDao.insert(
             LanguagePairEntity(sourceCode = "fa", targetCode = "en", createdAt = System.currentTimeMillis())
-        ).takeIf { it != -1L } ?: pairDao.find("fa", "en")!!.id
+        ).takeIf { it != -1L } ?: pairDao.find("fa", "en", "")!!.id
         settingsRepository.setActivePairId(id)
         return pairDao.getById(id)!!
     }
 
-    /** Create (or reuse) a pair and return its id. */
-    suspend fun createPair(sourceCode: String, targetCode: String): Long {
-        pairDao.find(sourceCode, targetCode)?.let { return it.id }
+    /** Create (or reuse) a language pair and return its id. */
+    suspend fun createPair(sourceCode: String, targetCode: String): Long =
+        createWorkspace(WorkspaceMode.LANGUAGE, sourceCode, targetCode, name = "")
+
+    /**
+     * Create (or reuse) a workspace and return its id. A GENERAL workspace is identified by its
+     * [name] (languages are irrelevant there and stored as English→English).
+     */
+    suspend fun createWorkspace(
+        mode: WorkspaceMode,
+        sourceCode: String,
+        targetCode: String,
+        name: String
+    ): Long {
+        val (src, tgt) = if (mode == WorkspaceMode.GENERAL) "en" to "en" else sourceCode to targetCode
+        val title = name.trim()
+        pairDao.find(src, tgt, title)?.let { return it.id }
         val id = pairDao.insert(
-            LanguagePairEntity(sourceCode = sourceCode, targetCode = targetCode, createdAt = System.currentTimeMillis())
+            LanguagePairEntity(
+                sourceCode = src,
+                targetCode = tgt,
+                createdAt = System.currentTimeMillis(),
+                name = title,
+                mode = mode.name
+            )
         )
-        return if (id != -1L) id else pairDao.find(sourceCode, targetCode)!!.id
+        return if (id != -1L) id else pairDao.find(src, tgt, title)!!.id
+    }
+
+    /**
+     * Rename a workspace and/or switch its mode; existing decks and cards are untouched. Pass
+     * [sourceCode]/[targetCode] only when turning a GENERAL workspace into a language one (so it
+     * gets real languages); null keeps what is stored. Returns an error message, or null on success.
+     */
+    suspend fun updateWorkspace(
+        id: Long,
+        name: String,
+        mode: WorkspaceMode,
+        sourceCode: String? = null,
+        targetCode: String? = null
+    ): String? {
+        val current = pairDao.getById(id) ?: return null
+        val src = sourceCode ?: current.sourceCode
+        val tgt = targetCode ?: current.targetCode
+        val title = name.trim()
+        if (mode == WorkspaceMode.LANGUAGE && src == tgt) return "Source and target languages must differ."
+        if (mode == WorkspaceMode.GENERAL && title.isEmpty()) return "Give the workspace a name."
+        val clash = pairDao.find(src, tgt, title)
+        if (clash != null && clash.id != id) return "A workspace like this already exists."
+        pairDao.update(current.copy(sourceCode = src, targetCode = tgt, name = title, mode = mode.name))
+        return null
     }
 
     suspend fun setActive(id: Long) = settingsRepository.setActivePairId(id)

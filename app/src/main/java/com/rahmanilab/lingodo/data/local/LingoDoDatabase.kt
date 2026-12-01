@@ -12,6 +12,7 @@ import com.rahmanilab.lingodo.data.local.dao.CardLinkDao
 import com.rahmanilab.lingodo.data.local.dao.CardScheduleDao
 import com.rahmanilab.lingodo.data.local.dao.DeckDao
 import com.rahmanilab.lingodo.data.local.dao.LanguagePairDao
+import com.rahmanilab.lingodo.data.local.dao.ReadingDao
 import com.rahmanilab.lingodo.data.local.dao.ReviewLogDao
 import com.rahmanilab.lingodo.data.local.dao.TagDao
 import com.rahmanilab.lingodo.data.local.entity.CardEntity
@@ -20,6 +21,8 @@ import com.rahmanilab.lingodo.data.local.entity.CardLinkCrossRef
 import com.rahmanilab.lingodo.data.local.entity.CardTagCrossRef
 import com.rahmanilab.lingodo.data.local.entity.DeckEntity
 import com.rahmanilab.lingodo.data.local.entity.LanguagePairEntity
+import com.rahmanilab.lingodo.data.local.entity.ReadingBookEntity
+import com.rahmanilab.lingodo.data.local.entity.ReadingChapterEntity
 import com.rahmanilab.lingodo.data.local.entity.ReviewLogEntity
 import com.rahmanilab.lingodo.data.local.entity.TagEntity
 
@@ -32,9 +35,11 @@ import com.rahmanilab.lingodo.data.local.entity.TagEntity
         TagEntity::class,
         CardTagCrossRef::class,
         CardLinkCrossRef::class,
-        LanguagePairEntity::class
+        LanguagePairEntity::class,
+        ReadingBookEntity::class,
+        ReadingChapterEntity::class
     ],
-    version = 4,
+    version = 6,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -47,6 +52,7 @@ abstract class LingoDoDatabase : RoomDatabase() {
     abstract fun tagDao(): TagDao
     abstract fun cardLinkDao(): CardLinkDao
     abstract fun languagePairDao(): LanguagePairDao
+    abstract fun readingDao(): ReadingDao
 
     companion object {
         const val DATABASE_NAME = "lingodo.db"
@@ -114,13 +120,61 @@ abstract class LingoDoDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v4 → v5: the Reading library. Adds `reading_books` and `reading_chapters` (chapters cascade
+         * with their book). Purely additive — no existing table is touched, so nothing is lost.
+         */
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `reading_books` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`title` TEXT NOT NULL, " +
+                        "`description` TEXT NOT NULL, " +
+                        "`createdAt` INTEGER NOT NULL, " +
+                        "`updatedAt` INTEGER NOT NULL)"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `reading_chapters` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`bookId` INTEGER NOT NULL, " +
+                        "`title` TEXT NOT NULL, " +
+                        "`orderIndex` INTEGER NOT NULL, " +
+                        "`content` TEXT NOT NULL, " +
+                        "`createdAt` INTEGER NOT NULL, " +
+                        "`updatedAt` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`bookId`) REFERENCES `reading_books`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_reading_chapters_bookId` ON `reading_chapters` (`bookId`)"
+                )
+            }
+        }
+
+        /**
+         * v5 → v6: workspace modes. Adds a display `name` and a `mode` (LANGUAGE / GENERAL) to
+         * `language_pairs`, and widens the unique index to (source, target, name) so several GENERAL
+         * workspaces can coexist. Every existing row becomes an unnamed LANGUAGE workspace.
+         */
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `language_pairs` ADD COLUMN `name` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `language_pairs` ADD COLUMN `mode` TEXT NOT NULL DEFAULT 'LANGUAGE'")
+                db.execSQL("DROP INDEX IF EXISTS `index_language_pairs_sourceCode_targetCode`")
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_language_pairs_sourceCode_targetCode_name` " +
+                        "ON `language_pairs` (`sourceCode`, `targetCode`, `name`)"
+                )
+            }
+        }
+
         fun build(context: Context): LingoDoDatabase =
             Room.databaseBuilder(
                 context.applicationContext,
                 LingoDoDatabase::class.java,
                 DATABASE_NAME
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .build()
     }
 }

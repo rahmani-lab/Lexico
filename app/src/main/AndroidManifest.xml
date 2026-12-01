@@ -33,6 +33,25 @@
             </intent-filter>
         </activity>
 
+        <!--
+            Quick Word Lookup: shows "LingoDo" in other apps' text-selection menu. Disabled here and
+            enabled at runtime (QuickLookupManager) only in "In-app + system-wide" mode, so it stays
+            invisible to the system otherwise.
+        -->
+        <activity
+            android:name=".lookup.QuickLookupActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.LingoDo.Lookup">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
         <!-- Persist the in-app UI language across restarts on API < 33 (AppCompat locale storage). -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

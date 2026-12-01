@@ -202,4 +202,60 @@
     <string name="action_open_editor">Edit Card</string>
     <string name="action_close">Close</string>
     <string name="browse_tap_to_flip">Tap to flip</string>
+
+    <!-- Reading library / Writing prompts -->
+    <string name="home_reading">Reading</string>
+    <string name="reading_title">Reading</string>
+    <string name="reading_new_book">New book</string>
+    <string name="reading_edit_book">Edit book</string>
+    <string name="reading_book_title">Title</string>
+    <string name="reading_book_notes">Notes (topic, author, context)</string>
+    <string name="reading_empty_title">No books yet</string>
+    <string name="reading_empty_message">Create a book, add chapters, then tap any word while reading to look it up and save it to a deck.</string>
+    <string name="reading_chapters_count">%d chapters</string>
+    <string name="reading_delete_book_title">Delete book?</string>
+    <string name="reading_delete_book_message">“%1$s” and its %2$d chapter(s) will be permanently deleted.</string>
+    <string name="reading_add_chapter">Add chapter</string>
+    <string name="reading_no_chapters">No chapters yet. Add the first one.</string>
+    <string name="reading_delete_chapter_title">Delete chapter?</string>
+    <string name="reading_delete_chapter_message">“%s” will be permanently deleted.</string>
+    <string name="reading_edit_chapter">Edit chapter</string>
+    <string name="reading_new_chapter">New chapter</string>
+    <string name="reading_chapter_title">Chapter title</string>
+    <string name="reading_chapter_text">Text</string>
+    <string name="reading_chapter_text_hint">Paste or type the reading text</string>
+    <string name="reading_tap_hint">Tap any word to look it up.</string>
+    <string name="reading_pronounce">Play pronunciation</string>
+    <string name="reading_looking_up">Looking up…</string>
+    <string name="reading_part_of_speech">Part of speech</string>
+    <string name="reading_lookup_again">Look up again</string>
+    <string name="reading_no_decks">Create a deck first to save words.</string>
+    <string name="reading_duplicate">This word with the same part of speech is already in this deck.</string>
+    <string name="reading_save_to_deck">Save to Deck</string>
+    <string name="reading_deck">Deck</string>
+    <string name="writing_choose_prompt">Choose a prompt</string>
+    <string name="settings_writing_prompts">Writing &amp; Grammar Prompts</string>
+    <string name="settings_writing_prompts_desc">Manage the topics for Writing &amp; Grammar practice (Daily Journal, Email, Essay…). Pick the one to use by default; you can also switch before you start writing.</string>
+    <string name="settings_new_writing_prompt">New writing prompt</string>
+    <string name="settings_writing_prompt_new">New writing prompt</string>
+    <string name="settings_writing_prompt_edit">Edit writing prompt</string>
+    <string name="settings_writing_prompt_text">What should the learner write about?</string>
+    <string name="settings_writing_use_my_words">Use my vocabulary words</string>
+
+    <!-- Workspaces / Quick Word Lookup -->
+    <string name="workspace_title">Workspaces</string>
+    <string name="workspace_new">New workspace</string>
+    <string name="workspace_edit">Workspace settings</string>
+    <string name="workspace_name">Workspace name</string>
+    <string name="workspace_mode_label">Mode</string>
+    <string name="workspace_mode_language">Language learning</string>
+    <string name="workspace_mode_general">General study</string>
+    <string name="workspace_mode_language_desc">Vocabulary cards, pronunciation, Smart Practice and the Writing &amp; Grammar coach.</string>
+    <string name="workspace_mode_general_desc">Simple Front / Back Q&amp;A cards for any subject, such as university courses.</string>
+    <string name="settings_quick_lookup">Quick Word Lookup</string>
+    <string name="settings_quick_lookup_desc">Choose where you can look up a word with a tap or text selection.</string>
+    <string name="settings_quick_lookup_in_app">In-app only</string>
+    <string name="settings_quick_lookup_in_app_desc">Look up words only inside LingoDo (for example on the Reading screen).</string>
+    <string name="settings_quick_lookup_system">In-app + system-wide</string>
+    <string name="settings_quick_lookup_system_desc">Also adds “LingoDo” to the text-selection menu of other apps (browser, PDF viewer, messages).</string>
 </resources>

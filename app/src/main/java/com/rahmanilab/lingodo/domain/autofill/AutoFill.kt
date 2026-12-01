@@ -48,11 +48,14 @@ interface AutoFillEngine {
      * @param partOfSpeech when the user has already chosen a part of speech, the engine is
      *   constrained to that exact sense (e.g. "firm" as a noun vs. an adjective). Blank = let the
      *   engine detect the most common sense itself.
+     * @param context the sentence the word was met in (e.g. while reading). The AI tier uses it to
+     *   pick the sense that fits; the keyless dictionary ignores it.
      */
     suspend fun enrich(
         word: String,
         sourceCode: String,
         targetCode: String,
-        partOfSpeech: String = ""
+        partOfSpeech: String = "",
+        context: String = ""
     ): AutoFillOutcome
 }

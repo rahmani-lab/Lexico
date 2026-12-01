@@ -229,6 +229,24 @@ interface CardDao {
     @Query("SELECT COUNT(*) FROM cards WHERE word = :word COLLATE NOCASE")
     suspend fun countByWord(word: String): Int
 
-    @Query("SELECT COUNT(*) FROM cards WHERE deckId = :deckId AND word = :word COLLATE NOCASE")
-    suspend fun countByWordInDeck(deckId: Long, word: String): Int
+    /**
+     * Cards in [deckId] with the same (word, part of speech) pair, ignoring case and surrounding
+     * spaces. [excludeId] leaves one card out so an edit never collides with itself (0 = none). The
+     * same word with a different part of speech is therefore NOT a duplicate.
+     */
+    @Query(
+        """
+        SELECT COUNT(*) FROM cards
+        WHERE deckId = :deckId
+          AND id != :excludeId
+          AND TRIM(word) = :word COLLATE NOCASE
+          AND TRIM(partOfSpeech) = :partOfSpeech COLLATE NOCASE
+        """
+    )
+    suspend fun countByWordAndPosInDeck(
+        deckId: Long,
+        word: String,
+        partOfSpeech: String,
+        excludeId: Long
+    ): Int
 }

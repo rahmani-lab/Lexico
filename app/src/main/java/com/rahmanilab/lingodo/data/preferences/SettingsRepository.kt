@@ -93,6 +93,41 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setActivePracticeStyleId(id: String) = edit { it[Keys.ACTIVE_PRACTICE_STYLE] = id }
 
+    // --- Writing & Grammar prompts (separate from the vocabulary Smart Practice styles) ---
+
+    val customWritingPromptsJson: Flow<String> =
+        context.dataStore.data.map { it[Keys.WRITING_PROMPTS] ?: "" }
+
+    suspend fun currentCustomWritingPromptsJson(): String =
+        context.dataStore.data.first()[Keys.WRITING_PROMPTS] ?: ""
+
+    suspend fun setCustomWritingPromptsJson(json: String) = edit { it[Keys.WRITING_PROMPTS] = json }
+
+    val activeWritingPromptId: Flow<String> =
+        context.dataStore.data.map { it[Keys.ACTIVE_WRITING_PROMPT] ?: "" }
+
+    suspend fun currentActiveWritingPromptId(): String =
+        context.dataStore.data.first()[Keys.ACTIVE_WRITING_PROMPT] ?: ""
+
+    suspend fun setActiveWritingPromptId(id: String) = edit { it[Keys.ACTIVE_WRITING_PROMPT] = id }
+
+    // --- Cross-workspace saving: the vocabulary deck words were last saved to ---
+
+    suspend fun currentLastVocabularyDeckId(): Long =
+        context.dataStore.data.first()[Keys.LAST_VOCAB_DECK] ?: -1L
+
+    suspend fun setLastVocabularyDeckId(id: Long) = edit { it[Keys.LAST_VOCAB_DECK] = id }
+
+    // --- Quick Word Lookup (IN_APP | SYSTEM_WIDE) ---
+
+    val quickLookupModeName: Flow<String> =
+        context.dataStore.data.map { it[Keys.QUICK_LOOKUP] ?: "IN_APP" }
+
+    suspend fun currentQuickLookupModeName(): String =
+        context.dataStore.data.first()[Keys.QUICK_LOOKUP] ?: "IN_APP"
+
+    suspend fun setQuickLookupModeName(name: String) = edit { it[Keys.QUICK_LOOKUP] = name }
+
     // --- Add-card convenience: the deck the user last added a card to ---
 
     suspend fun currentLastDeckId(): Long = context.dataStore.data.first()[Keys.LAST_DECK] ?: -1L
@@ -185,6 +220,10 @@ class SettingsRepository(private val context: Context) {
         val SEEDED = booleanPreferencesKey("seeded")
         val NEW_STUDIED_DAY = longPreferencesKey("new_studied_day")
         val NEW_STUDIED_COUNT = intPreferencesKey("new_studied_count")
+        val WRITING_PROMPTS = stringPreferencesKey("writing_prompts")
+        val ACTIVE_WRITING_PROMPT = stringPreferencesKey("active_writing_prompt")
+        val LAST_VOCAB_DECK = longPreferencesKey("last_vocab_deck_id")
+        val QUICK_LOOKUP = stringPreferencesKey("quick_lookup_mode")
         val LAST_DECK = longPreferencesKey("last_deck_id")
         val EXCLUDED_DECKS = stringSetPreferencesKey("excluded_deck_ids")
         val DICTIONARY_SOURCE = stringPreferencesKey("dictionary_source")

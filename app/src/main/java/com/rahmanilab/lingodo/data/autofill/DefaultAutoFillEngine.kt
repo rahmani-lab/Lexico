@@ -48,7 +48,8 @@ class DefaultAutoFillEngine(
         word: String,
         sourceCode: String,
         targetCode: String,
-        partOfSpeech: String
+        partOfSpeech: String,
+        context: String
     ): AutoFillOutcome {
         val trimmed = word.trim()
         if (trimmed.isBlank()) return AutoFillOutcome.Unavailable("Type a word first, then tap auto-fill.")
@@ -59,7 +60,7 @@ class DefaultAutoFillEngine(
 
         val dictionary = lookUpDictionary(trimmed, targetCode, pos)
 
-        val aiResult = runCatching { aiEnricher.enrich(trimmed, sourceName, targetName, pos) }
+        val aiResult = runCatching { aiEnricher.enrich(trimmed, sourceName, targetName, pos, context.trim()) }
         val aiData = aiResult.getOrNull()
 
         if (dictionary == null && aiData == null) {
@@ -76,18 +77,28 @@ class DefaultAutoFillEngine(
             }
         }
 
-        return AutoFillOutcome.Success(merge(dictionary, aiData, pos))
+        return AutoFillOutcome.Success(merge(dictionary, aiData, pos, contextual = context.isNotBlank() && aiData != null))
     }
 
-    private fun merge(dictionary: AutoFillData?, ai: AutoFillData?, pinnedPos: String): AutoFillData {
+    private fun merge(
+        dictionary: AutoFillData?,
+        ai: AutoFillData?,
+        pinnedPos: String,
+        contextual: Boolean
+    ): AutoFillData {
         val d = dictionary ?: AutoFillData()
         val a = ai ?: AutoFillData()
         return AutoFillData(
             phonetic = d.phonetic.ifBlank { a.phonetic },
             // A part of speech the user pinned always wins over whatever the sources report.
-            partOfSpeech = pinnedPos.ifBlank { d.partOfSpeech.ifBlank { a.partOfSpeech } },
+            // With a sentence for context the AI picks the fitting sense, so it outranks the
+            // dictionary's most-common-sense guess.
+            partOfSpeech = pinnedPos.ifBlank {
+                if (contextual) a.partOfSpeech.ifBlank { d.partOfSpeech }
+                else d.partOfSpeech.ifBlank { a.partOfSpeech }
+            },
             meaning = a.meaning.ifBlank { d.meaning },
-            definition = d.definition.ifBlank { a.definition },
+            definition = if (contextual) a.definition.ifBlank { d.definition } else d.definition.ifBlank { a.definition },
             // Prefer AI examples (they carry translations); fall back to dictionary examples.
             examples = a.examples.ifEmpty { d.examples },
             synonyms = (d.synonyms + a.synonyms).distinct().take(8),
