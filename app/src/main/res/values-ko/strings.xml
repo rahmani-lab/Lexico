@@ -238,4 +238,21 @@
     <string name="settings_writing_prompt_edit">작문 주제 편집</string>
     <string name="settings_writing_prompt_text">무엇에 대해 쓸까요?</string>
     <string name="settings_writing_use_my_words">내 어휘 사용</string>
+
+    <!-- Workspaces / Quick Word Lookup -->
+    <string name="workspace_title">작업 공간</string>
+    <string name="workspace_new">새 작업 공간</string>
+    <string name="workspace_edit">작업 공간 설정</string>
+    <string name="workspace_name">작업 공간 이름</string>
+    <string name="workspace_mode_label">모드</string>
+    <string name="workspace_mode_language">언어 학습</string>
+    <string name="workspace_mode_general">일반 학습</string>
+    <string name="workspace_mode_language_desc">단어 카드, 발음, 스마트 연습, 작문 &amp; 문법 코치.</string>
+    <string name="workspace_mode_general_desc">대학 강의 등 모든 과목에 쓸 수 있는 간단한 앞면/뒷면 문답 카드.</string>
+    <string name="settings_quick_lookup">빠른 단어 찾기</string>
+    <string name="settings_quick_lookup_desc">탭하거나 텍스트를 선택해 단어를 찾을 수 있는 위치를 고르세요.</string>
+    <string name="settings_quick_lookup_in_app">앱 안에서만</string>
+    <string name="settings_quick_lookup_in_app_desc">LingoDo 안(예: 읽기 화면)에서만 단어를 찾습니다.</string>
+    <string name="settings_quick_lookup_system">앱 안 + 시스템 전체</string>
+    <string name="settings_quick_lookup_system_desc">다른 앱(브라우저, PDF 뷰어, 메시지)의 텍스트 선택 메뉴에도 “LingoDo”를 추가합니다.</string>
 </resources>

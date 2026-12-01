@@ -69,7 +69,10 @@ import androidx.compose.ui.unit.dp
 import com.rahmanilab.lingodo.domain.model.AiProvider
 import com.rahmanilab.lingodo.domain.model.DictionarySource
 import com.rahmanilab.lingodo.domain.model.Language
+import com.rahmanilab.lingodo.domain.model.QuickLookupMode
+import com.rahmanilab.lingodo.domain.model.WorkspaceMode
 import com.rahmanilab.lingodo.domain.practice.PracticeStyle
+import com.rahmanilab.lingodo.ui.LocalWorkspaceMode
 import com.rahmanilab.lingodo.domain.practice.WritingPrompt
 import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
@@ -104,11 +107,14 @@ fun SettingsScreen(
     var dictKeyInput by remember { mutableStateOf("") }
     var editingStyle by remember { mutableStateOf<PracticeStyle?>(null) }
     var creatingStyle by remember { mutableStateOf(false) }
+    val quickLookupMode by viewModel.quickLookupMode.collectAsStateWithLifecycle()
     val writingPrompts by viewModel.writingPrompts.collectAsStateWithLifecycle()
     val activeWritingPromptId by viewModel.activeWritingPromptId.collectAsStateWithLifecycle()
     var editingPrompt by remember { mutableStateOf<WritingPrompt?>(null) }
     var creatingPrompt by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    // General (non-language) workspaces hide pronunciation, practice styles and writing prompts.
+    val languageMode = LocalWorkspaceMode.current == WorkspaceMode.LANGUAGE
 
     var showTimePicker by remember { mutableStateOf(false) }
 
@@ -174,7 +180,7 @@ fun SettingsScreen(
         ) {
             SettingsSection(stringResource(R.string.settings_workspace)) {
                 OutlinedButton(onClick = onOpenWorkspace, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.home_language_pairs))
+                    Text(stringResource(R.string.workspace_title))
                 }
                 OutlinedButton(onClick = onOpenHelp, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.settings_help_guide))
@@ -195,61 +201,65 @@ fun SettingsScreen(
                 LanguageDropdown()
             }
 
-            SettingsSection(stringResource(R.string.settings_pronunciation)) {
-                Text(
-                    stringResource(R.string.settings_tts_language, targetLanguage.displayName),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                // The US/UK accent choice only affects English playback.
-                if (targetLanguage == Language.ENGLISH) {
-                    Text(stringResource(R.string.settings_accent), style = MaterialTheme.typography.bodyMedium)
-                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        TtsAccent.entries.forEachIndexed { index, accent ->
-                            SegmentedButton(
-                                selected = settings.ttsAccent == accent,
-                                onClick = { viewModel.setAccent(accent) },
-                                shape = SegmentedButtonDefaults.itemShape(index, TtsAccent.entries.size)
-                            ) { Text(accent.displayName) }
+            if (languageMode) {
+                SettingsSection(stringResource(R.string.settings_pronunciation)) {
+                    Text(
+                        stringResource(R.string.settings_tts_language, targetLanguage.displayName),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    // The US/UK accent choice only affects English playback.
+                    if (targetLanguage == Language.ENGLISH) {
+                        Text(stringResource(R.string.settings_accent), style = MaterialTheme.typography.bodyMedium)
+                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                            TtsAccent.entries.forEachIndexed { index, accent ->
+                                SegmentedButton(
+                                    selected = settings.ttsAccent == accent,
+                                    onClick = { viewModel.setAccent(accent) },
+                                    shape = SegmentedButtonDefaults.itemShape(index, TtsAccent.entries.size)
+                                ) { Text(accent.displayName) }
+                            }
                         }
                     }
-                }
 
-                Text(
-                    stringResource(R.string.settings_speech_rate, String.format(Locale.US, "%.2f", settings.speechRate)),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Slider(
-                    value = settings.speechRate,
-                    onValueChange = { viewModel.setSpeechRate(it) },
-                    valueRange = 0.5f..1.5f,
-                    steps = 9
-                )
+                    Text(
+                        stringResource(R.string.settings_speech_rate, String.format(Locale.US, "%.2f", settings.speechRate)),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Slider(
+                        value = settings.speechRate,
+                        onValueChange = { viewModel.setSpeechRate(it) },
+                        valueRange = 0.5f..1.5f,
+                        steps = 9
+                    )
 
-                VoiceDropdown(
-                    voices = voices,
-                    selected = settings.selectedVoice,
-                    onSelect = viewModel::setVoice
-                )
+                    VoiceDropdown(
+                        voices = voices,
+                        selected = settings.selectedVoice,
+                        onSelect = viewModel::setVoice
+                    )
 
-                SettingsSwitchRow(
-                    label = stringResource(R.string.settings_autoplay),
-                    checked = settings.autoPlayPronunciation,
-                    onChange = viewModel::setAutoPlay
-                )
+                    SettingsSwitchRow(
+                        label = stringResource(R.string.settings_autoplay),
+                        checked = settings.autoPlayPronunciation,
+                        onChange = viewModel::setAutoPlay
+                    )
 
-                OutlinedButton(onClick = viewModel::testVoice) {
-                    Icon(Icons.Filled.VolumeUp, contentDescription = null)
-                    Text("  " + stringResource(R.string.settings_test_voice))
+                    OutlinedButton(onClick = viewModel::testVoice) {
+                        Icon(Icons.Filled.VolumeUp, contentDescription = null)
+                        Text("  " + stringResource(R.string.settings_test_voice))
+                    }
                 }
             }
 
             SettingsSection(stringResource(R.string.settings_study)) {
-                SettingsSwitchRow(
-                    label = stringResource(R.string.settings_show_phonetic),
-                    checked = settings.showPhonetic,
-                    onChange = viewModel::setShowPhonetic
-                )
+                if (languageMode) {
+                    SettingsSwitchRow(
+                        label = stringResource(R.string.settings_show_phonetic),
+                        checked = settings.showPhonetic,
+                        onChange = viewModel::setShowPhonetic
+                    )
+                }
 
                 Text(stringResource(R.string.settings_new_per_day, settings.dailyNewLimit), style = MaterialTheme.typography.bodyMedium)
                 Slider(
@@ -393,6 +403,26 @@ fun SettingsScreen(
                 }
             }
 
+            SettingsSection(stringResource(R.string.settings_quick_lookup)) {
+                Text(
+                    stringResource(R.string.settings_quick_lookup_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                QuickLookupOption(
+                    selected = quickLookupMode == QuickLookupMode.IN_APP,
+                    title = stringResource(R.string.settings_quick_lookup_in_app),
+                    description = stringResource(R.string.settings_quick_lookup_in_app_desc),
+                    onSelect = { viewModel.setQuickLookupMode(QuickLookupMode.IN_APP) }
+                )
+                QuickLookupOption(
+                    selected = quickLookupMode == QuickLookupMode.SYSTEM_WIDE,
+                    title = stringResource(R.string.settings_quick_lookup_system),
+                    description = stringResource(R.string.settings_quick_lookup_system_desc),
+                    onSelect = { viewModel.setQuickLookupMode(QuickLookupMode.SYSTEM_WIDE) }
+                )
+            }
+
             SettingsSection(stringResource(R.string.settings_ai_autofill)) {
                 Text(
                     stringResource(R.string.settings_ai_desc),
@@ -429,43 +459,47 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsSection(stringResource(R.string.settings_practice_styles)) {
-                Text(
-                    stringResource(R.string.settings_practice_styles_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                practiceStyles.forEach { style ->
-                    PracticeStyleRow(
-                        style = style,
-                        selected = style.id == activeStyleId,
-                        onSelect = { viewModel.setActivePracticeStyle(style.id) },
-                        onEdit = { editingStyle = style },
-                        onDelete = { viewModel.deletePracticeStyle(style.id) }
+            if (languageMode) {
+                SettingsSection(stringResource(R.string.settings_practice_styles)) {
+                    Text(
+                        stringResource(R.string.settings_practice_styles_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                }
-                OutlinedButton(onClick = { creatingStyle = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.settings_new_custom_style))
+                    practiceStyles.forEach { style ->
+                        PracticeStyleRow(
+                            style = style,
+                            selected = style.id == activeStyleId,
+                            onSelect = { viewModel.setActivePracticeStyle(style.id) },
+                            onEdit = { editingStyle = style },
+                            onDelete = { viewModel.deletePracticeStyle(style.id) }
+                        )
+                    }
+                    OutlinedButton(onClick = { creatingStyle = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.settings_new_custom_style))
+                    }
                 }
             }
 
-            SettingsSection(stringResource(R.string.settings_writing_prompts)) {
-                Text(
-                    stringResource(R.string.settings_writing_prompts_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                writingPrompts.forEach { prompt ->
-                    WritingPromptRow(
-                        prompt = prompt,
-                        selected = prompt.id == activeWritingPromptId,
-                        onSelect = { viewModel.setActiveWritingPrompt(prompt.id) },
-                        onEdit = { editingPrompt = prompt },
-                        onDelete = { viewModel.deleteWritingPrompt(prompt.id) }
+            if (languageMode) {
+                SettingsSection(stringResource(R.string.settings_writing_prompts)) {
+                    Text(
+                        stringResource(R.string.settings_writing_prompts_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                }
-                OutlinedButton(onClick = { creatingPrompt = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.settings_new_writing_prompt))
+                    writingPrompts.forEach { prompt ->
+                        WritingPromptRow(
+                            prompt = prompt,
+                            selected = prompt.id == activeWritingPromptId,
+                            onSelect = { viewModel.setActiveWritingPrompt(prompt.id) },
+                            onEdit = { editingPrompt = prompt },
+                            onDelete = { viewModel.deleteWritingPrompt(prompt.id) }
+                        )
+                    }
+                    OutlinedButton(onClick = { creatingPrompt = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.settings_new_writing_prompt))
+                    }
                 }
             }
 
@@ -729,6 +763,29 @@ private fun PracticeStyleRow(
             IconButton(onClick = onDelete) {
                 Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete))
             }
+        }
+    }
+}
+
+@Composable
+private fun QuickLookupOption(
+    selected: Boolean,
+    title: String,
+    description: String,
+    onSelect: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onSelect),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(selected = selected, onClick = onSelect)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            Text(
+                description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

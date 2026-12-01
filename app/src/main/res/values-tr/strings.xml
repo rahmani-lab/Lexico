@@ -239,4 +239,21 @@
     <string name="settings_writing_prompt_edit">Yazma konusunu düzenle</string>
     <string name="settings_writing_prompt_text">Öğrenci ne hakkında yazmalı?</string>
     <string name="settings_writing_use_my_words">Kelimelerimi kullan</string>
+
+    <!-- Workspaces / Quick Word Lookup -->
+    <string name="workspace_title">Çalışma alanları</string>
+    <string name="workspace_new">Yeni çalışma alanı</string>
+    <string name="workspace_edit">Çalışma alanı ayarları</string>
+    <string name="workspace_name">Çalışma alanı adı</string>
+    <string name="workspace_mode_label">Mod</string>
+    <string name="workspace_mode_language">Dil öğrenimi</string>
+    <string name="workspace_mode_general">Genel çalışma</string>
+    <string name="workspace_mode_language_desc">Kelime kartları, telaffuz, Akıllı Alıştırma ve Yazma ve Dil Bilgisi koçu.</string>
+    <string name="workspace_mode_general_desc">Üniversite dersleri gibi her konu için basit Ön / Arka soru-cevap kartları.</string>
+    <string name="settings_quick_lookup">Hızlı kelime arama</string>
+    <string name="settings_quick_lookup_desc">Bir kelimeye dokunarak veya metin seçerek nerede arama yapabileceğinizi seçin.</string>
+    <string name="settings_quick_lookup_in_app">Yalnızca uygulama içi</string>
+    <string name="settings_quick_lookup_in_app_desc">Kelimeleri yalnızca LingoDo içinde arayın (örneğin Okuma ekranında).</string>
+    <string name="settings_quick_lookup_system">Uygulama içi + tüm sistem</string>
+    <string name="settings_quick_lookup_system_desc">Diğer uygulamaların (tarayıcı, PDF görüntüleyici, mesajlar) metin seçme menüsüne de “LingoDo” ekler.</string>
 </resources>

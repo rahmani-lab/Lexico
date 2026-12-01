@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rahmanilab.lingodo.R
+import com.rahmanilab.lingodo.domain.model.WorkspaceMode
+import com.rahmanilab.lingodo.ui.LocalWorkspaceMode
 import com.rahmanilab.lingodo.ui.components.EmptyState
 import com.rahmanilab.lingodo.ui.components.StatTile
 import com.rahmanilab.lingodo.ui.theme.BrandGradientEnd
@@ -115,12 +117,15 @@ fun HomeScreen(
                 )
             }
 
-            OutlinedButton(
-                onClick = onOpenPractice,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("  " + stringResource(R.string.home_smart_practice))
+            // Vocabulary Smart Practice (and the Writing coach behind it) is language-learning only.
+            if (LocalWorkspaceMode.current == WorkspaceMode.LANGUAGE) {
+                OutlinedButton(
+                    onClick = onOpenPractice,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text("  " + stringResource(R.string.home_smart_practice))
+                }
             }
 
             OutlinedButton(

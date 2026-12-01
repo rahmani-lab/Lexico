@@ -39,7 +39,7 @@ import com.rahmanilab.lingodo.data.local.entity.TagEntity
         ReadingBookEntity::class,
         ReadingChapterEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -151,13 +151,30 @@ abstract class LingoDoDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v5 → v6: workspace modes. Adds a display `name` and a `mode` (LANGUAGE / GENERAL) to
+         * `language_pairs`, and widens the unique index to (source, target, name) so several GENERAL
+         * workspaces can coexist. Every existing row becomes an unnamed LANGUAGE workspace.
+         */
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `language_pairs` ADD COLUMN `name` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `language_pairs` ADD COLUMN `mode` TEXT NOT NULL DEFAULT 'LANGUAGE'")
+                db.execSQL("DROP INDEX IF EXISTS `index_language_pairs_sourceCode_targetCode`")
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_language_pairs_sourceCode_targetCode_name` " +
+                        "ON `language_pairs` (`sourceCode`, `targetCode`, `name`)"
+                )
+            }
+        }
+
         fun build(context: Context): LingoDoDatabase =
             Room.databaseBuilder(
                 context.applicationContext,
                 LingoDoDatabase::class.java,
                 DATABASE_NAME
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .build()
     }
 }

@@ -15,6 +15,7 @@ import com.rahmanilab.lingodo.domain.autofill.AutoFillData
 import com.rahmanilab.lingodo.domain.autofill.AutoFillEngine
 import com.rahmanilab.lingodo.domain.autofill.AutoFillOutcome
 import com.rahmanilab.lingodo.domain.model.CardType
+import com.rahmanilab.lingodo.domain.model.WorkspaceMode
 import com.rahmanilab.lingodo.domain.model.Example
 import com.rahmanilab.lingodo.domain.model.WordForm
 import com.rahmanilab.lingodo.ui.appContainer
@@ -67,7 +68,9 @@ data class EditCardUiState(
     val duplicateWarning: Boolean = false,
     val loading: Boolean = true,
     val saved: Boolean = false,
-    val autoFilling: Boolean = false
+    val autoFilling: Boolean = false,
+    /** The active workspace is GENERAL: Front/Back cards only, no language-specific fields. */
+    val generalMode: Boolean = false
 ) {
     val canSave: Boolean
         get() = form.word.isNotBlank() && form.meaning.isNotBlank()
@@ -143,6 +146,7 @@ class EditCardViewModel(
                                 tags = details.tags.map { t -> t.name }
                             ),
                             isEditing = true,
+                            generalMode = activePair.mode == WorkspaceMode.GENERAL,
                             decks = decks,
                             linkedCards = linked,
                             linkCandidates = candidates,
@@ -164,7 +168,13 @@ class EditCardViewModel(
                 ?: Routes.NO_ID
             _uiState.update {
                 it.copy(
-                    form = it.form.copy(deckId = defaultDeckId, languageCode = activePair.target.ttsTag),
+                    form = it.form.copy(
+                        deckId = defaultDeckId,
+                        languageCode = activePair.target.ttsTag,
+                        // General study workspaces default to plain Front / Back cards.
+                        cardType = if (activePair.mode == WorkspaceMode.GENERAL) CardType.FREEFORM else it.form.cardType
+                    ),
+                    generalMode = activePair.mode == WorkspaceMode.GENERAL,
                     isEditing = false,
                     decks = decks,
                     linkCandidates = candidates,
@@ -362,6 +372,8 @@ class EditCardViewModel(
             cardRepository.setLinkedCards(savedId, form.linkedCardIds)
             // Remember the deck so the next "Add card" defaults to it.
             settingsRepository.setLastDeckId(deckId)
+            // Remember the last vocabulary deck so Reading can default to it from other workspaces.
+            if (!state.generalMode) settingsRepository.setLastVocabularyDeckId(deckId)
             _uiState.update { it.copy(saved = true) }
         }
     }

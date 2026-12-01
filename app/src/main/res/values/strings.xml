@@ -241,4 +241,21 @@
     <string name="settings_writing_prompt_edit">Edit writing prompt</string>
     <string name="settings_writing_prompt_text">What should the learner write about?</string>
     <string name="settings_writing_use_my_words">Use my vocabulary words</string>
+
+    <!-- Workspaces / Quick Word Lookup -->
+    <string name="workspace_title">Workspaces</string>
+    <string name="workspace_new">New workspace</string>
+    <string name="workspace_edit">Workspace settings</string>
+    <string name="workspace_name">Workspace name</string>
+    <string name="workspace_mode_label">Mode</string>
+    <string name="workspace_mode_language">Language learning</string>
+    <string name="workspace_mode_general">General study</string>
+    <string name="workspace_mode_language_desc">Vocabulary cards, pronunciation, Smart Practice and the Writing &amp; Grammar coach.</string>
+    <string name="workspace_mode_general_desc">Simple Front / Back Q&amp;A cards for any subject, such as university courses.</string>
+    <string name="settings_quick_lookup">Quick Word Lookup</string>
+    <string name="settings_quick_lookup_desc">Choose where you can look up a word with a tap or text selection.</string>
+    <string name="settings_quick_lookup_in_app">In-app only</string>
+    <string name="settings_quick_lookup_in_app_desc">Look up words only inside LingoDo (for example on the Reading screen).</string>
+    <string name="settings_quick_lookup_system">In-app + system-wide</string>
+    <string name="settings_quick_lookup_system_desc">Also adds “LingoDo” to the text-selection menu of other apps (browser, PDF viewer, messages).</string>
 </resources>

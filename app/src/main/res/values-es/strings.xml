@@ -239,4 +239,21 @@
     <string name="settings_writing_prompt_edit">Editar tema de escritura</string>
     <string name="settings_writing_prompt_text">¿Sobre qué debe escribir el estudiante?</string>
     <string name="settings_writing_use_my_words">Usar mis palabras de vocabulario</string>
+
+    <!-- Workspaces / Quick Word Lookup -->
+    <string name="workspace_title">Espacios de trabajo</string>
+    <string name="workspace_new">Nuevo espacio de trabajo</string>
+    <string name="workspace_edit">Ajustes del espacio de trabajo</string>
+    <string name="workspace_name">Nombre del espacio de trabajo</string>
+    <string name="workspace_mode_label">Modo</string>
+    <string name="workspace_mode_language">Aprendizaje de idiomas</string>
+    <string name="workspace_mode_general">Estudio general</string>
+    <string name="workspace_mode_language_desc">Tarjetas de vocabulario, pronunciación, práctica inteligente y el entrenador de escritura y gramática.</string>
+    <string name="workspace_mode_general_desc">Tarjetas sencillas de pregunta y respuesta (anverso/reverso) para cualquier materia, como cursos universitarios.</string>
+    <string name="settings_quick_lookup">Búsqueda rápida de palabras</string>
+    <string name="settings_quick_lookup_desc">Elige dónde puedes buscar una palabra con un toque o al seleccionar texto.</string>
+    <string name="settings_quick_lookup_in_app">Solo en la app</string>
+    <string name="settings_quick_lookup_in_app_desc">Buscar palabras únicamente dentro de LingoDo (por ejemplo, en la pantalla de Lectura).</string>
+    <string name="settings_quick_lookup_system">En la app + todo el sistema</string>
+    <string name="settings_quick_lookup_system_desc">También añade «LingoDo» al menú de selección de texto de otras apps (navegador, visor de PDF, mensajes).</string>
 </resources>

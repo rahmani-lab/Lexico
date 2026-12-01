@@ -239,4 +239,21 @@
     <string name="settings_writing_prompt_edit">ویرایش موضوع نوشتن</string>
     <string name="settings_writing_prompt_text">درباره چه چیزی بنویسد؟</string>
     <string name="settings_writing_use_my_words">استفاده از کلمات خودم</string>
+
+    <!-- Workspaces / Quick Word Lookup -->
+    <string name="workspace_title">فضاهای کاری</string>
+    <string name="workspace_new">فضای کاری جدید</string>
+    <string name="workspace_edit">تنظیمات فضای کاری</string>
+    <string name="workspace_name">نام فضای کاری</string>
+    <string name="workspace_mode_label">حالت</string>
+    <string name="workspace_mode_language">یادگیری زبان</string>
+    <string name="workspace_mode_general">مطالعهٔ عمومی</string>
+    <string name="workspace_mode_language_desc">کارت‌های واژگان، تلفظ، تمرین هوشمند و مربی نوشتن و گرامر.</string>
+    <string name="workspace_mode_general_desc">کارت‌های ساده پرسش و پاسخ (روی/پشت) برای هر درسی، مثل دروس دانشگاهی.</string>
+    <string name="settings_quick_lookup">جستجوی سریع کلمه</string>
+    <string name="settings_quick_lookup_desc">مشخص کنید کجا می‌توان کلمه را با لمس یا انتخاب متن جستجو کرد.</string>
+    <string name="settings_quick_lookup_in_app">فقط داخل برنامه</string>
+    <string name="settings_quick_lookup_in_app_desc">کلمه‌ها فقط داخل LingoDo جستجو می‌شوند (مثلاً در صفحهٔ مطالعه).</string>
+    <string name="settings_quick_lookup_system">داخل برنامه + کل سیستم</string>
+    <string name="settings_quick_lookup_system_desc">«LingoDo» را به منوی انتخاب متن برنامه‌های دیگر (مرورگر، نمایشگر PDF، پیام‌رسان‌ها) هم اضافه می‌کند.</string>
 </resources>

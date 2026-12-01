@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import com.rahmanilab.lingodo.data.local.entity.LanguagePairEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -16,6 +17,9 @@ interface LanguagePairDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(pairs: List<LanguagePairEntity>)
+
+    @Update
+    suspend fun update(pair: LanguagePairEntity)
 
     @Delete
     suspend fun delete(pair: LanguagePairEntity)
@@ -29,8 +33,8 @@ interface LanguagePairDao {
     @Query("SELECT * FROM language_pairs WHERE id = :id")
     suspend fun getById(id: Long): LanguagePairEntity?
 
-    @Query("SELECT * FROM language_pairs WHERE sourceCode = :source AND targetCode = :target LIMIT 1")
-    suspend fun find(source: String, target: String): LanguagePairEntity?
+    @Query("SELECT * FROM language_pairs WHERE sourceCode = :source AND targetCode = :target AND name = :name LIMIT 1")
+    suspend fun find(source: String, target: String, name: String): LanguagePairEntity?
 
     @Query("SELECT COUNT(*) FROM language_pairs")
     suspend fun count(): Int

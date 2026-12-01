@@ -154,13 +154,16 @@ fun EditCardScreen(
             // Vocabulary vs. free-form (grammar rules, sentences…). Free-form hides the
             // vocabulary-only fields and turns word/meaning into plain Front/Back text.
             val freeForm = form.cardType == CardType.FREEFORM
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                CardType.entries.forEachIndexed { index, type ->
-                    SegmentedButton(
-                        selected = form.cardType == type,
-                        onClick = { viewModel.setCardType(type) },
-                        shape = SegmentedButtonDefaults.itemShape(index, CardType.entries.size)
-                    ) { Text(type.label) }
+            // General (non-language) workspaces are Front/Back only, so there is nothing to choose.
+            if (!state.generalMode) {
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    CardType.entries.forEachIndexed { index, type ->
+                        SegmentedButton(
+                            selected = form.cardType == type,
+                            onClick = { viewModel.setCardType(type) },
+                            shape = SegmentedButtonDefaults.itemShape(index, CardType.entries.size)
+                        ) { Text(type.label) }
+                    }
                 }
             }
 
@@ -221,7 +224,9 @@ fun EditCardScreen(
                 )
             }
 
-            AccentSelector(selected = form.languageCode, onSelect = viewModel::setLanguageCode)
+            if (!state.generalMode) {
+                AccentSelector(selected = form.languageCode, onSelect = viewModel::setLanguageCode)
+            }
 
             SectionHeader(if (freeForm) "Back" else "Meaning")
             OutlinedTextField(

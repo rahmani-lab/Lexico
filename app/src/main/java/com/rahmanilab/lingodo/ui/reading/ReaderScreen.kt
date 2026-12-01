@@ -62,11 +62,13 @@ import com.rahmanilab.lingodo.util.ReaderText
 @Composable
 fun ReaderScreen(
     onBack: () -> Unit,
-    viewModel: ReaderViewModel = viewModel(factory = ReaderViewModel.Factory)
+    viewModel: ReaderViewModel = viewModel(factory = ReaderViewModel.Factory),
+    lookupViewModel: WordLookupViewModel = viewModel(factory = WordLookupViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val lookupState by lookupViewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(Unit) { viewModel.messages.collect { snackbar.showSnackbar(it) } }
+    LaunchedEffect(Unit) { lookupViewModel.messages.collect { snackbar.showSnackbar(it) } }
 
     Scaffold(
         topBar = {
@@ -107,8 +109,8 @@ fun ReaderScreen(
                     )
                     TappableText(
                         text = chapter.content,
-                        selectedRange = state.lookup?.let { it.start until it.endExclusive },
-                        onWordTap = viewModel::onWordTapped,
+                        selectedRange = lookupState.lookup?.takeIf { it.start >= 0 }?.let { it.start until it.endExclusive },
+                        onWordTap = { hit -> lookupViewModel.onWordTapped(hit, state.sourceLabel) },
                         modifier = Modifier.padding(top = 12.dp, bottom = 32.dp)
                     )
                 }
@@ -116,19 +118,8 @@ fun ReaderScreen(
         }
     }
 
-    state.lookup?.let { lookup ->
-        WordSheet(
-            lookup = lookup,
-            decks = state.decks,
-            selectedDeckId = state.selectedDeckId,
-            onSelectDeck = viewModel::selectDeck,
-            onPartOfSpeech = viewModel::setPartOfSpeech,
-            onLookUpAgain = viewModel::lookUpAgain,
-            onSpeak = { viewModel.speak(lookup.word) },
-            onSave = viewModel::saveToDeck,
-            onDismiss = viewModel::dismissLookup
-        )
-    }
+    // The same popup the system-wide "LingoDo" text-selection action uses.
+    WordLookupSheet(state = lookupState, viewModel = lookupViewModel)
 }
 
 /** Body text where a tap resolves to the word under the finger (punctuation stripped). */
@@ -164,136 +155,4 @@ private fun TappableText(
         modifier = modifier.fillMaxWidth(),
         onClick = { offset -> ReaderText.wordAt(text, offset)?.let(onWordTap) }
     )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun WordSheet(
-    lookup: WordLookup,
-    decks: List<DeckEntity>,
-    selectedDeckId: Long,
-    onSelectDeck: (Long) -> Unit,
-    onPartOfSpeech: (String) -> Unit,
-    onLookUpAgain: () -> Unit,
-    onSpeak: () -> Unit,
-    onSave: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .navigationBarsPadding()
-                .padding(bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(lookup.word, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    if (lookup.phonetic.isNotBlank()) {
-                        Text(
-                            lookup.phonetic,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                IconButton(onClick = onSpeak) {
-                    Icon(Icons.Filled.VolumeUp, contentDescription = stringResource(R.string.reading_pronounce))
-                }
-            }
-
-            if (lookup.loading) {
-                LinearProgressIndicator(Modifier.fillMaxWidth())
-                Text(stringResource(R.string.reading_looking_up), style = MaterialTheme.typography.bodySmall)
-            }
-            lookup.error?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-            }
-
-            // Editable so the learner can pick another sense ("firm" noun vs adjective) and re-look-up.
-            OutlinedTextField(
-                value = lookup.partOfSpeech,
-                onValueChange = onPartOfSpeech,
-                label = { Text(stringResource(R.string.reading_part_of_speech)) },
-                singleLine = true,
-                trailingIcon = {
-                    IconButton(onClick = onLookUpAgain, enabled = !lookup.loading) {
-                        Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.reading_lookup_again))
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            if (lookup.meaning.isNotBlank()) {
-                Text(lookup.meaning, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            }
-            if (lookup.definition.isNotBlank()) {
-                Text(lookup.definition, style = MaterialTheme.typography.bodyMedium)
-            }
-            if (lookup.sentence.isNotBlank()) {
-                Text(
-                    "“${lookup.sentence}”",
-                    style = MaterialTheme.typography.bodySmall,
-                    fontStyle = FontStyle.Italic,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            if (decks.isEmpty()) {
-                Text(
-                    stringResource(R.string.reading_no_decks),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error
-                )
-            } else {
-                DeckSelector(decks, selectedDeckId, onSelectDeck)
-            }
-            if (lookup.duplicate) {
-                Text(
-                    stringResource(R.string.reading_duplicate),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
-
-            Button(
-                onClick = onSave,
-                enabled = lookup.canSave && decks.isNotEmpty(),
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(stringResource(R.string.reading_save_to_deck)) }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DeckSelector(decks: List<DeckEntity>, selectedId: Long, onSelect: (Long) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-        OutlinedTextField(
-            value = decks.firstOrNull { it.id == selectedId }?.name.orEmpty(),
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(stringResource(R.string.reading_deck)) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier.menuAnchor().fillMaxWidth()
-        )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            decks.forEach { deck ->
-                DropdownMenuItem(
-                    text = { Text(deck.name) },
-                    onClick = {
-                        onSelect(deck.id)
-                        expanded = false
-                    }
-                )
-            }
-        }
-    }
 }

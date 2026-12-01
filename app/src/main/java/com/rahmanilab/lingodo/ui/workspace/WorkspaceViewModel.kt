@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.rahmanilab.lingodo.data.local.entity.LanguagePairEntity
 import com.rahmanilab.lingodo.data.repository.LanguagePairRepository
 import com.rahmanilab.lingodo.domain.model.Language
+import com.rahmanilab.lingodo.domain.model.WorkspaceMode
 import com.rahmanilab.lingodo.ui.appContainer
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -36,13 +37,29 @@ class WorkspaceViewModel(
 
     fun setActive(id: Long) = viewModelScope.launch { repository.setActive(id) }
 
-    fun createPair(source: Language, target: Language) = viewModelScope.launch {
-        if (source == target) {
+    /** Creates a workspace of the chosen [mode] and makes it the active one. */
+    fun createWorkspace(mode: WorkspaceMode, source: Language, target: Language, name: String) = viewModelScope.launch {
+        if (mode == WorkspaceMode.GENERAL && name.isBlank()) {
+            _messages.tryEmit("Give the workspace a name.")
+            return@launch
+        }
+        if (mode == WorkspaceMode.LANGUAGE && source == target) {
             _messages.tryEmit("Source and target languages must differ.")
             return@launch
         }
-        val id = repository.createPair(source.code, target.code)
+        val id = repository.createWorkspace(mode, source.code, target.code, name)
         repository.setActive(id)
+    }
+
+    /** Workspace settings: rename and/or switch between Language and General mode. */
+    fun updateWorkspace(
+        pair: LanguagePairEntity,
+        name: String,
+        mode: WorkspaceMode,
+        source: Language?,
+        target: Language?
+    ) = viewModelScope.launch {
+        repository.updateWorkspace(pair.id, name, mode, source?.code, target?.code)?.let { _messages.tryEmit(it) }
     }
 
     fun deletePair(pair: LanguagePairEntity) = viewModelScope.launch {

@@ -46,6 +46,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rahmanilab.lingodo.domain.model.Language
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.ui.res.stringResource
+import com.rahmanilab.lingodo.R
+import com.rahmanilab.lingodo.data.local.entity.LanguagePairEntity
+import com.rahmanilab.lingodo.data.repository.displayTitle
+import com.rahmanilab.lingodo.data.repository.workspaceMode
+import com.rahmanilab.lingodo.domain.model.WorkspaceMode
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,6 +66,7 @@ fun WorkspaceScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var showAdd by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<LanguagePairEntity?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.messages.collect { snackbarHostState.showSnackbar(it) }
@@ -64,7 +75,7 @@ fun WorkspaceScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Language pairs") },
+                title = { Text(stringResource(R.string.workspace_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -75,7 +86,7 @@ fun WorkspaceScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(onClick = { showAdd = true }) {
-                Icon(Icons.Filled.Add, contentDescription = "Add pair")
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.workspace_new))
             }
         }
     ) { padding ->
@@ -94,6 +105,7 @@ fun WorkspaceScreen(
                 )
             }
             items(state.pairs, key = { it.id }) { pair ->
+                val mode = pair.workspaceMode
                 val source = Language.fromCode(pair.sourceCode)
                 val target = Language.fromCode(pair.targetCode)
                 Card(modifier = Modifier.fillMaxWidth().clickable { viewModel.setActive(pair.id) }) {
@@ -105,18 +117,41 @@ fun WorkspaceScreen(
                             selected = pair.id == state.activePairId,
                             onClick = { viewModel.setActive(pair.id) }
                         )
-                        Row(
-                            modifier = Modifier.weight(1f),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(source.displayName, style = MaterialTheme.typography.bodyMedium)
-                            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "to", modifier = Modifier.padding(horizontal = 2.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            if (mode == WorkspaceMode.GENERAL) {
+                                Text(
+                                    pair.displayTitle,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            } else {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(source.displayName, style = MaterialTheme.typography.bodyMedium)
+                                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "to", modifier = Modifier.padding(horizontal = 2.dp))
+                                    Text(
+                                        target.displayName,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                                if (pair.name.isNotBlank()) {
+                                    Text(pair.name, style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
                             Text(
-                                target.displayName,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold
+                                stringResource(
+                                    if (mode == WorkspaceMode.GENERAL) R.string.workspace_mode_general
+                                    else R.string.workspace_mode_language
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
                             )
+                        }
+                        IconButton(onClick = { editing = pair }) {
+                            Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.workspace_edit))
                         }
                         IconButton(onClick = { viewModel.deletePair(pair) }) {
                             Icon(Icons.Filled.Delete, contentDescription = "Delete pair")
@@ -128,39 +163,104 @@ fun WorkspaceScreen(
     }
 
     if (showAdd) {
-        AddPairDialog(
-            onConfirm = { source, target ->
-                viewModel.createPair(source, target)
+        WorkspaceDialog(
+            initial = null,
+            onConfirm = { name, mode, source, target ->
+                viewModel.createWorkspace(mode, source, target, name)
                 showAdd = false
             },
             onDismiss = { showAdd = false }
         )
     }
+    editing?.let { pair ->
+        WorkspaceDialog(
+            initial = pair,
+            onConfirm = { name, mode, source, target ->
+                // Languages are only editable when a General workspace becomes a language one.
+                val needsLanguages = pair.workspaceMode == WorkspaceMode.GENERAL && mode == WorkspaceMode.LANGUAGE
+                viewModel.updateWorkspace(pair, name, mode, source.takeIf { needsLanguages }, target.takeIf { needsLanguages })
+                editing = null
+            },
+            onDismiss = { editing = null }
+        )
+    }
 }
 
+/** Create a workspace (initial == null) or edit one: pick Language / General mode, name, languages. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AddPairDialog(
-    onConfirm: (Language, Language) -> Unit,
+private fun WorkspaceDialog(
+    initial: LanguagePairEntity?,
+    onConfirm: (name: String, mode: WorkspaceMode, source: Language, target: Language) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var source by remember { mutableStateOf(Language.PERSIAN) }
-    var target by remember { mutableStateOf(Language.ENGLISH) }
+    var mode by remember { mutableStateOf(initial?.workspaceMode ?: WorkspaceMode.LANGUAGE) }
+    var name by remember { mutableStateOf(initial?.name.orEmpty()) }
+    var source by remember { mutableStateOf(initial?.let { Language.fromCode(it.sourceCode) } ?: Language.PERSIAN) }
+    var target by remember { mutableStateOf(initial?.let { Language.fromCode(it.targetCode) } ?: Language.ENGLISH) }
+    // An existing language pair keeps its languages; they are chosen at creation or when a
+    // General workspace is turned into a language one.
+    val languagesEditable = initial == null || initial.workspaceMode == WorkspaceMode.GENERAL
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New language pair") },
+        title = { Text(stringResource(if (initial == null) R.string.workspace_new else R.string.workspace_edit)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                LanguageDropdown("I speak (source)", source) { source = it }
-                LanguageDropdown("I'm learning (target)", target) { target = it }
+                Text(stringResource(R.string.workspace_mode_label), style = MaterialTheme.typography.labelLarge)
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    WorkspaceMode.entries.forEachIndexed { index, option ->
+                        SegmentedButton(
+                            selected = mode == option,
+                            onClick = { mode = option },
+                            shape = SegmentedButtonDefaults.itemShape(index, WorkspaceMode.entries.size)
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (option == WorkspaceMode.GENERAL) R.string.workspace_mode_general
+                                    else R.string.workspace_mode_language
+                                ),
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+                Text(
+                    stringResource(
+                        if (mode == WorkspaceMode.GENERAL) R.string.workspace_mode_general_desc
+                        else R.string.workspace_mode_language_desc
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(stringResource(R.string.workspace_name)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (mode == WorkspaceMode.LANGUAGE) {
+                    if (languagesEditable) {
+                        LanguageDropdown("I speak (source)", source) { source = it }
+                        LanguageDropdown("I'm learning (target)", target) { target = it }
+                    } else {
+                        Text(
+                            "${source.displayName} → ${target.displayName}",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(source, target) }) { Text("Add") }
+            TextButton(
+                onClick = { onConfirm(name, mode, source, target) },
+                enabled = mode == WorkspaceMode.LANGUAGE || name.isNotBlank()
+            ) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         }
     )
 }

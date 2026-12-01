@@ -7,9 +7,11 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -17,6 +19,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.rahmanilab.lingodo.domain.model.WorkspaceMode
 import com.rahmanilab.lingodo.ui.browse.BrowseScreen
 import com.rahmanilab.lingodo.ui.decks.DecksScreen
 import com.rahmanilab.lingodo.ui.editcard.EditCardScreen
@@ -38,6 +41,16 @@ import com.rahmanilab.lingodo.ui.workspace.WorkspaceScreen
 
 @Composable
 fun LingoDoApp() {
+    val container = rememberAppContainer()
+    val workspaceMode by container.languagePairRepository.activeMode
+        .collectAsStateWithLifecycle(initialValue = WorkspaceMode.LANGUAGE)
+    CompositionLocalProvider(LocalWorkspaceMode provides workspaceMode) {
+        LingoDoAppContent()
+    }
+}
+
+@Composable
+private fun LingoDoAppContent() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route

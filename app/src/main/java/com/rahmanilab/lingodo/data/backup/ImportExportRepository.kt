@@ -8,7 +8,9 @@ import com.rahmanilab.lingodo.data.local.entity.LanguagePairEntity
 import com.rahmanilab.lingodo.data.local.relation.CardWithDetails
 import com.rahmanilab.lingodo.data.repository.CardRepository
 import com.rahmanilab.lingodo.data.repository.DeckRepository
+import com.rahmanilab.lingodo.domain.model.CardType
 import com.rahmanilab.lingodo.domain.model.Example
+import com.rahmanilab.lingodo.domain.model.WorkspaceMode
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -34,17 +36,50 @@ class ImportExportRepository(
 
     // ---------------------------------------------------------------- exports
 
+    /** The workspace the user is currently in, or null on a fresh install. */
+    private suspend fun activeWorkspace(): LanguagePairEntity? {
+        val id = settingsRepository.currentActivePairId()
+        return db.languagePairDao().getById(id) ?: db.languagePairDao().getAll().firstOrNull()
+    }
+
+    private suspend fun isGeneralActive(): Boolean =
+        activeWorkspace()?.mode == WorkspaceMode.GENERAL.name
+
+    /** Cards to export: everything in language mode, only the active workspace's cards in general mode. */
+    private suspend fun cardsToExport(general: Boolean): Pair<List<CardWithDetails>, Map<Long, DeckEntity>> {
+        val allDecks = db.deckDao().getAll()
+        val all = db.cardDao().getAllWithDetails()
+        if (!general) return all to allDecks.associateBy { it.id }
+        val pairId = activeWorkspace()?.id
+        val decks = allDecks.filter { it.languagePairId == pairId }.associateBy { it.id }
+        return all.filter { it.card.deckId in decks } to decks
+    }
+
     suspend fun exportCardsJson(): String {
-        val decks = db.deckDao().getAll().associateBy { it.id }
-        val cards = db.cardDao().getAllWithDetails()
+        val general = isGeneralActive()
+        val (cards, decks) = cardsToExport(general)
+        val now = System.currentTimeMillis()
+        if (general) {
+            // Clean Front/Back; cardType is kept so the file round-trips.
+            val dtos = cards.map {
+                GeneralCardDto(
+                    front = it.card.word,
+                    back = it.card.meaning,
+                    deck = decks[it.card.deckId]?.name.orEmpty(),
+                    tags = it.tags.map { t -> t.name },
+                    cardType = it.card.cardType
+                )
+            }
+            return json.encodeToString(GeneralCardsExport(exportedAt = now, cards = dtos))
+        }
         val dtos = cards.map { it.toExportDto(decks[it.card.deckId]?.name.orEmpty()) }
-        return json.encodeToString(CardsExport(exportedAt = System.currentTimeMillis(), cards = dtos))
+        return json.encodeToString(CardsExport(exportedAt = now, cards = dtos))
     }
 
     suspend fun exportCardsCsv(): String {
-        val decks = db.deckDao().getAll().associateBy { it.id }
-        val cards = db.cardDao().getAllWithDetails()
-        return Csv.export(cards, decks)
+        val general = isGeneralActive()
+        val (cards, decks) = cardsToExport(general)
+        return if (general) Csv.exportGeneral(cards, decks) else Csv.export(cards, decks)
     }
 
     suspend fun exportBackupJson(): String {
@@ -120,8 +155,10 @@ class ImportExportRepository(
     private suspend fun addCards(dtos: List<CardExportDto>): ImportResult {
         var imported = 0
         var skipped = 0
-        // Import into the active language pair; match existing decks by name within that pair.
+        // Import into the active workspace; match existing decks by name within it. In a GENERAL
+        // workspace rows become plain Front/Back (free-form) cards unless the file says otherwise.
         val pairId = settingsRepository.currentActivePairId()
+        val defaultType = if (isGeneralActive()) CardType.FREEFORM else CardType.VOCABULARY
         val decksByName = db.deckDao().getAll()
             .filter { it.languagePairId == pairId }
             .associateBy { it.name.lowercase() }
@@ -139,7 +176,7 @@ class ImportExportRepository(
                 id
             }
             // Duplicate = same deck + word + part of speech; another part of speech is a new card.
-            if (cardRepository.addCardIfNew(dto.toEntity(deckId), dto.tags) == null) {
+            if (cardRepository.addCardIfNew(dto.toEntity(deckId, defaultType), dto.tags) == null) {
                 skipped++
                 continue
             }
@@ -271,6 +308,7 @@ class ImportExportRepository(
 
 private fun CardWithDetails.toExportDto(deckName: String): CardExportDto = CardExportDto(
     deck = deckName,
+    cardType = card.cardType,
     word = card.word,
     partOfSpeech = card.partOfSpeech,
     phonetic = card.phonetic,
@@ -289,8 +327,10 @@ private fun CardWithDetails.toExportDto(deckName: String): CardExportDto = CardE
     tags = tags.map { it.name }
 )
 
-private fun CardExportDto.toEntity(deckId: Long): CardEntity = CardEntity(
+private fun CardExportDto.toEntity(deckId: Long, defaultType: CardType): CardEntity = CardEntity(
     deckId = deckId,
+    cardType = CardType.entries.firstOrNull { it.name.equals(cardType.trim(), ignoreCase = true) }
+        ?.name ?: defaultType.name,
     word = word.trim(),
     partOfSpeech = partOfSpeech,
     phonetic = phonetic,
@@ -316,8 +356,27 @@ private object Csv {
     private val HEADER = listOf(
         "deck", "word", "partOfSpeech", "phonetic", "pronunciationHint", "meaning",
         "englishDefinition", "examples", "synonyms", "antonyms", "collocations", "notes",
-        "source", "tags"
+        "source", "tags", "cardType"
     )
+
+    /** Clean Front/Back export for GENERAL workspaces (re-importable as-is). */
+    private val GENERAL_HEADER = listOf("Front", "Back", "Deck", "Tags")
+
+    fun exportGeneral(cards: List<CardWithDetails>, decks: Map<Long, DeckEntity>): String {
+        val sb = StringBuilder()
+        sb.append(GENERAL_HEADER.joinToString(",") { escape(it) }).append('\n')
+        for (cwd in cards) {
+            val c = cwd.card
+            val row = listOf(
+                c.word,
+                c.meaning,
+                decks[c.deckId]?.name.orEmpty(),
+                cwd.tags.joinToString("; ") { it.name }
+            )
+            sb.append(row.joinToString(",") { escape(it) }).append('\n')
+        }
+        return sb.toString()
+    }
 
     fun export(cards: List<CardWithDetails>, decks: Map<Long, DeckEntity>): String {
         val sb = StringBuilder()
@@ -338,31 +397,47 @@ private object Csv {
                 c.collocations.joinToString("; "),
                 c.notes,
                 c.source,
-                cwd.tags.joinToString("; ") { it.name }
+                cwd.tags.joinToString("; ") { it.name },
+                c.cardType
             )
             sb.append(row.joinToString(",") { escape(it) }).append('\n')
         }
         return sb.toString()
     }
 
+    /** Column names that mean the card's front / back, besides the native "word" / "meaning". */
+    private val FRONT_NAMES = listOf("word", "front", "question", "term")
+    private val BACK_NAMES = listOf("meaning", "back", "answer", "definition")
+
+    /**
+     * Reads cards from CSV. Besides the full LingoDo layout this accepts simple Q&A files: a header
+     * of `Front,Back` / `Question,Answer` (optionally with `Deck` and `Tags`), or no header at all —
+     * then the columns are taken as Front, Back, Deck, Tags. No POS/phonetic/example columns needed.
+     */
     fun parse(text: String): List<CardExportDto> {
         val rows = parseRows(text)
         if (rows.isEmpty()) return emptyList()
-        val header = rows.first().map { it.trim().lowercase() }
-        fun index(name: String) = header.indexOf(name.lowercase())
+        val first = rows.first().map { it.trim().lowercase() }
+        val hasHeader = first.any { it in FRONT_NAMES }
+        val header = if (hasHeader) first else listOf("front", "back", "deck", "tags")
+        val body = if (hasHeader) rows.drop(1) else rows
 
-        val di = index("deck"); val wi = index("word"); val pi = index("partOfSpeech")
-        val phi = index("phonetic"); val hi = index("pronunciationHint"); val mi = index("meaning")
+        fun index(vararg names: String): Int =
+            names.firstNotNullOfOrNull { n -> header.indexOf(n.lowercase()).takeIf { it >= 0 } } ?: -1
+
+        val di = index("deck"); val wi = index(*FRONT_NAMES.toTypedArray()); val pi = index("partOfSpeech")
+        val phi = index("phonetic"); val hi = index("pronunciationHint"); val mi = index(*BACK_NAMES.toTypedArray())
         val defi = index("englishDefinition"); val exi = index("examples"); val syi = index("synonyms")
         val ai = index("antonyms"); val ci = index("collocations"); val ni = index("notes")
-        val si = index("source"); val ti = index("tags")
+        val si = index("source"); val ti = index("tags"); val cti = index("cardType")
 
-        return rows.drop(1).mapNotNull { cols ->
+        return body.mapNotNull { cols ->
             fun col(i: Int) = if (i in cols.indices) cols[i] else ""
             val word = col(wi).trim()
             if (word.isBlank()) return@mapNotNull null
             CardExportDto(
                 deck = col(di).trim(),
+                cardType = col(cti).trim(),
                 word = word,
                 partOfSpeech = col(pi).trim(),
                 phonetic = col(phi).trim(),
@@ -375,7 +450,7 @@ private object Csv {
                 collocations = splitList(col(ci)),
                 notes = col(ni).trim(),
                 source = col(si).trim(),
-                tags = splitList(col(ti))
+                tags = col(ti).split(';', ',').map { it.trim() }.filter { it.isNotEmpty() }
             )
         }
     }

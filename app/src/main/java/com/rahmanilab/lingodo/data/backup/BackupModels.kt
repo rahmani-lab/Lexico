@@ -12,20 +12,26 @@ import com.rahmanilab.lingodo.data.local.entity.ReviewLogEntity
 import com.rahmanilab.lingodo.data.local.entity.TagEntity
 import com.rahmanilab.lingodo.domain.model.Example
 import com.rahmanilab.lingodo.domain.model.WordForm
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
 
 /**
  * A single card in a shareable export (CSV/JSON). Decks and tags are referenced by name so the file
  * is portable between installs and easy to hand-edit.
  */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class CardExportDto(
     val deck: String = "",
-    val word: String = "",
+    /** VOCABULARY or FREEFORM; blank = the default of the workspace being imported into. */
+    val cardType: String = "",
+    // "front"/"question" and "back"/"answer" are accepted too, so simple Q&A files import as-is.
+    @JsonNames("front", "question", "term") val word: String = "",
     val partOfSpeech: String = "",
     val phonetic: String = "",
     val pronunciationHint: String = "",
-    val meaning: String = "",
+    @JsonNames("back", "answer") val meaning: String = "",
     val englishDefinition: String = "",
     val examples: List<Example> = emptyList(),
     val synonyms: List<String> = emptyList(),
@@ -37,6 +43,25 @@ data class CardExportDto(
     val imageUri: String? = null,
     val languageCode: String = "en-US",
     val tags: List<String> = emptyList()
+)
+
+/** A card in the clean Front/Back export used by GENERAL workspaces. */
+@Serializable
+data class GeneralCardDto(
+    val front: String,
+    val back: String,
+    val deck: String = "",
+    val tags: List<String> = emptyList(),
+    val cardType: String = "FREEFORM"
+)
+
+/** Export container for a GENERAL workspace; readable again by the normal card importer. */
+@Serializable
+data class GeneralCardsExport(
+    val version: Int = 1,
+    val mode: String = "GENERAL",
+    val exportedAt: Long = 0L,
+    val cards: List<GeneralCardDto> = emptyList()
 )
 
 /** Top-level container for a card export. */

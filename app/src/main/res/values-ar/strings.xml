@@ -242,4 +242,21 @@
     <string name="settings_writing_prompt_edit">تعديل موضوع الكتابة</string>
     <string name="settings_writing_prompt_text">عن ماذا يجب أن يكتب المتعلم؟</string>
     <string name="settings_writing_use_my_words">استخدام مفرداتي</string>
+
+    <!-- Workspaces / Quick Word Lookup -->
+    <string name="workspace_title">مساحات العمل</string>
+    <string name="workspace_new">مساحة عمل جديدة</string>
+    <string name="workspace_edit">إعدادات مساحة العمل</string>
+    <string name="workspace_name">اسم مساحة العمل</string>
+    <string name="workspace_mode_label">الوضع</string>
+    <string name="workspace_mode_language">تعلّم اللغات</string>
+    <string name="workspace_mode_general">دراسة عامة</string>
+    <string name="workspace_mode_language_desc">بطاقات مفردات ونطق وتمرين ذكي ومدرّب الكتابة والقواعد.</string>
+    <string name="workspace_mode_general_desc">بطاقات أسئلة وأجوبة بسيطة (وجه/ظهر) لأي مادة، مثل المقررات الجامعية.</string>
+    <string name="settings_quick_lookup">البحث السريع عن الكلمات</string>
+    <string name="settings_quick_lookup_desc">اختر أين يمكنك البحث عن كلمة بلمسها أو بتحديد النص.</string>
+    <string name="settings_quick_lookup_in_app">داخل التطبيق فقط</string>
+    <string name="settings_quick_lookup_in_app_desc">ابحث عن الكلمات داخل LingoDo فقط (مثلًا في شاشة القراءة).</string>
+    <string name="settings_quick_lookup_system">داخل التطبيق + على مستوى النظام</string>
+    <string name="settings_quick_lookup_system_desc">يضيف «LingoDo» أيضًا إلى قائمة تحديد النص في التطبيقات الأخرى (المتصفح، عارض PDF، الرسائل).</string>
 </resources>

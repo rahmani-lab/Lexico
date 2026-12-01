@@ -27,6 +27,7 @@ import com.rahmanilab.lingodo.domain.autofill.AutoFillEngine
 import com.rahmanilab.lingodo.domain.scheduler.FsrsScheduler
 import com.rahmanilab.lingodo.domain.scheduler.Scheduler
 import com.rahmanilab.lingodo.domain.scheduler.Sm2Scheduler
+import com.rahmanilab.lingodo.lookup.QuickLookupManager
 import com.rahmanilab.lingodo.tts.PronunciationManager
 import com.rahmanilab.lingodo.work.ReminderScheduler
 import kotlinx.coroutines.CoroutineScope
@@ -127,6 +128,8 @@ class AppContainer(context: Context) {
     val databaseSeeder: DatabaseSeeder by lazy {
         DatabaseSeeder(deckRepository, cardRepository, settingsRepository, languagePairRepository)
     }
+
+    val quickLookupManager: QuickLookupManager by lazy { QuickLookupManager(appContext, settingsRepository) }
 
     val reminderScheduler: ReminderScheduler by lazy { ReminderScheduler(appContext) }
 }
