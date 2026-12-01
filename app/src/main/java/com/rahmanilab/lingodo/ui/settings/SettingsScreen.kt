@@ -107,6 +107,11 @@ fun SettingsScreen(
     var dictKeyInput by remember { mutableStateOf("") }
     var editingStyle by remember { mutableStateOf<PracticeStyle?>(null) }
     var creatingStyle by remember { mutableStateOf(false) }
+    val aiModel by viewModel.aiModel.collectAsStateWithLifecycle()
+    val aiFallback by viewModel.aiFallback.collectAsStateWithLifecycle()
+    val hasFallbackKey by viewModel.hasFallbackKey.collectAsStateWithLifecycle()
+    val cacheCount by viewModel.dictionaryCacheCount.collectAsStateWithLifecycle()
+    var fallbackKeyInput by remember { mutableStateOf("") }
     val quickLookupMode by viewModel.quickLookupMode.collectAsStateWithLifecycle()
     val writingPrompts by viewModel.writingPrompts.collectAsStateWithLifecycle()
     val activeWritingPromptId by viewModel.activeWritingPromptId.collectAsStateWithLifecycle()
@@ -378,6 +383,22 @@ fun SettingsScreen(
                         )
                     }
                 }
+
+                Text(
+                    stringResource(R.string.settings_dictionary_cache_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                OutlinedButton(
+                    onClick = viewModel::clearDictionaryCache,
+                    enabled = cacheCount > 0,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        stringResource(R.string.settings_dictionary_cache_clear) +
+                            " (" + stringResource(R.string.settings_dictionary_cache_count, cacheCount) + ")"
+                    )
+                }
             }
 
             SettingsSection(stringResource(R.string.settings_study_decks)) {
@@ -456,6 +477,57 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
+                }
+
+                // Model id: pick a preset or type any id, so a deprecated / rate-limited model never
+                // needs an app update.
+                AiModelEditor(
+                    provider = aiProvider,
+                    current = aiModel,
+                    onSave = viewModel::setAiModel,
+                    onReset = viewModel::resetAiModel
+                )
+
+                // Optional fallback: used automatically when the main provider is rate-limited / fails.
+                OptionalProviderDropdown(
+                    label = stringResource(R.string.settings_ai_fallback),
+                    noneLabel = stringResource(R.string.settings_ai_fallback_none),
+                    selected = aiFallback,
+                    options = AiProvider.entries.filter { it != aiProvider },
+                    onSelect = viewModel::setAiFallback
+                )
+                Text(
+                    stringResource(R.string.settings_ai_fallback_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                aiFallback?.let { fallback ->
+                    OutlinedTextField(
+                        value = fallbackKeyInput,
+                        onValueChange = { fallbackKeyInput = it },
+                        label = { Text(stringResource(R.string.settings_ai_fallback_key_label, fallback.displayName)) },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = { viewModel.saveFallbackKey(fallbackKeyInput); fallbackKeyInput = "" },
+                            enabled = fallbackKeyInput.isNotBlank()
+                        ) { Text(stringResource(R.string.settings_ai_save_key)) }
+                        if (hasFallbackKey) {
+                            OutlinedButton(onClick = { viewModel.clearFallbackKey() }) {
+                                Text(stringResource(R.string.action_remove))
+                            }
+                        }
+                    }
+                    if (hasFallbackKey) {
+                        Text(
+                            stringResource(R.string.settings_ai_fallback_key_saved, fallback.displayName),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             }
 
@@ -990,6 +1062,91 @@ private fun DictionarySourceDropdown(
                         onSelect(source)
                         expanded = false
                     }
+                )
+            }
+        }
+    }
+}
+
+/** Editable model id for [provider] with a preset list and a reset-to-default action. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AiModelEditor(
+    provider: AiProvider,
+    current: String,
+    onSave: (String) -> Unit,
+    onReset: () -> Unit
+) {
+    var text by remember(provider, current) { mutableStateOf(current) }
+    var expanded by remember { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                label = { Text(stringResource(R.string.settings_ai_model)) },
+                singleLine = true,
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                modifier = Modifier.menuAnchor().fillMaxWidth()
+            )
+            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                provider.presetModels.forEach { model ->
+                    DropdownMenuItem(
+                        text = { Text(model) },
+                        onClick = {
+                            text = model
+                            expanded = false
+                            onSave(model)
+                        }
+                    )
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { onSave(text) }, enabled = text.isNotBlank() && text.trim() != current) {
+                Text(stringResource(R.string.action_save))
+            }
+            if (current != provider.defaultModel) {
+                OutlinedButton(onClick = onReset) { Text(stringResource(R.string.settings_ai_model_reset)) }
+            }
+        }
+        Text(
+            stringResource(R.string.settings_ai_model_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/** Provider chooser that also allows "none" (used for the optional fallback provider). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun OptionalProviderDropdown(
+    label: String,
+    noneLabel: String,
+    selected: AiProvider?,
+    options: List<AiProvider>,
+    onSelect: (AiProvider?) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+        OutlinedTextField(
+            value = selected?.displayName ?: noneLabel,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(label) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            modifier = Modifier.menuAnchor().fillMaxWidth()
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(noneLabel) },
+                onClick = { onSelect(null); expanded = false }
+            )
+            options.forEach { provider ->
+                DropdownMenuItem(
+                    text = { Text(provider.displayName) },
+                    onClick = { onSelect(provider); expanded = false }
                 )
             }
         }

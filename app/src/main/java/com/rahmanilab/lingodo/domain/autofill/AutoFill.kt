@@ -20,7 +20,14 @@ data class AutoFillData(
     val wordForms: List<WordForm> = emptyList(),
     /** Suggested tags, e.g. part of speech and CEFR level/topic. */
     val tags: List<String> = emptyList(),
-    val audioUrl: String? = null
+    val audioUrl: String? = null,
+    /** Served from the local lookup cache (no network used). */
+    val fromCache: Boolean = false,
+    /**
+     * A non-fatal problem worth showing next to the result, e.g. the AI provider was rate-limited
+     * so only the dictionary part is available. Empty when everything worked.
+     */
+    val warning: String = ""
 )
 
 /** Result of an auto-fill attempt. */
@@ -48,6 +55,7 @@ interface AutoFillEngine {
      * @param partOfSpeech when the user has already chosen a part of speech, the engine is
      *   constrained to that exact sense (e.g. "firm" as a noun vs. an adjective). Blank = let the
      *   engine detect the most common sense itself.
+     * @param refresh true bypasses the local lookup cache and overwrites its entry with the new result.
      * @param context the sentence the word was met in (e.g. while reading). The AI tier uses it to
      *   pick the sense that fits; the keyless dictionary ignores it.
      */
@@ -56,6 +64,8 @@ interface AutoFillEngine {
         sourceCode: String,
         targetCode: String,
         partOfSpeech: String = "",
-        context: String = ""
+        context: String = "",
+        /** Skip the local cache and store the fresh result in it ("Look up again"). */
+        refresh: Boolean = false
     ): AutoFillOutcome
 }

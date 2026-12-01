@@ -255,4 +255,18 @@
     <string name="settings_quick_lookup_in_app_desc">仅在 LingoDo 内查词（例如在阅读界面）。</string>
     <string name="settings_quick_lookup_system">应用内 + 全系统</string>
     <string name="settings_quick_lookup_system_desc">同时在其他应用（浏览器、PDF 阅读器、信息）的文字选择菜单中加入“LingoDo”。</string>
+
+    <!-- AI model / fallback / dictionary cache -->
+    <string name="settings_ai_model">模型 ID</string>
+    <string name="settings_ai_model_hint">免费模型经常变动。如果某个模型被限流或下线，请选择其他预设，或输入任意模型 ID（OpenRouter 免费模型以 :free 结尾）。</string>
+    <string name="settings_ai_model_reset">恢复默认</string>
+    <string name="settings_ai_fallback">备用服务商（可选）</string>
+    <string name="settings_ai_fallback_none">无</string>
+    <string name="settings_ai_fallback_desc">主服务商被限流或失败时自动使用。</string>
+    <string name="settings_ai_fallback_key_label">%s 的 API 密钥（备用）</string>
+    <string name="settings_ai_fallback_key_saved">已保存 %s 的备用密钥。</string>
+    <string name="settings_dictionary_cache_desc">查过的单词会保存在本设备上，重复查询即时返回、可离线使用且不消耗 API 配额。使用“重新查询”可刷新某个单词。</string>
+    <string name="settings_dictionary_cache_clear">清除词典缓存</string>
+    <string name="settings_dictionary_cache_count">已缓存 %d 条</string>
+    <string name="lookup_from_cache">来自本地缓存（离线）</string>
 </resources>

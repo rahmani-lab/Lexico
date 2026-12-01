@@ -11,6 +11,7 @@ import com.rahmanilab.lingodo.data.local.dao.CardDao
 import com.rahmanilab.lingodo.data.local.dao.CardLinkDao
 import com.rahmanilab.lingodo.data.local.dao.CardScheduleDao
 import com.rahmanilab.lingodo.data.local.dao.DeckDao
+import com.rahmanilab.lingodo.data.local.dao.DictionaryCacheDao
 import com.rahmanilab.lingodo.data.local.dao.LanguagePairDao
 import com.rahmanilab.lingodo.data.local.dao.ReadingDao
 import com.rahmanilab.lingodo.data.local.dao.ReviewLogDao
@@ -20,6 +21,7 @@ import com.rahmanilab.lingodo.data.local.entity.CardScheduleEntity
 import com.rahmanilab.lingodo.data.local.entity.CardLinkCrossRef
 import com.rahmanilab.lingodo.data.local.entity.CardTagCrossRef
 import com.rahmanilab.lingodo.data.local.entity.DeckEntity
+import com.rahmanilab.lingodo.data.local.entity.DictionaryCacheEntity
 import com.rahmanilab.lingodo.data.local.entity.LanguagePairEntity
 import com.rahmanilab.lingodo.data.local.entity.ReadingBookEntity
 import com.rahmanilab.lingodo.data.local.entity.ReadingChapterEntity
@@ -37,9 +39,10 @@ import com.rahmanilab.lingodo.data.local.entity.TagEntity
         CardLinkCrossRef::class,
         LanguagePairEntity::class,
         ReadingBookEntity::class,
-        ReadingChapterEntity::class
+        ReadingChapterEntity::class,
+        DictionaryCacheEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -53,6 +56,7 @@ abstract class LingoDoDatabase : RoomDatabase() {
     abstract fun cardLinkDao(): CardLinkDao
     abstract fun languagePairDao(): LanguagePairDao
     abstract fun readingDao(): ReadingDao
+    abstract fun dictionaryCacheDao(): DictionaryCacheDao
 
     companion object {
         const val DATABASE_NAME = "lingodo.db"
@@ -168,13 +172,43 @@ abstract class LingoDoDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v6 → v7: the local dictionary/lookup cache. Purely additive (one new table + unique
+         * index); no existing data is touched.
+         */
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `dictionary_cache` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`normalizedWord` TEXT NOT NULL, " +
+                        "`normalizedPos` TEXT NOT NULL, " +
+                        "`sourceLanguage` TEXT NOT NULL, " +
+                        "`targetLanguage` TEXT NOT NULL, " +
+                        "`word` TEXT NOT NULL, " +
+                        "`partOfSpeech` TEXT NOT NULL, " +
+                        "`phonetic` TEXT NOT NULL, " +
+                        "`meaning` TEXT NOT NULL, " +
+                        "`definition` TEXT NOT NULL, " +
+                        "`examples` TEXT NOT NULL, " +
+                        "`synonyms` TEXT NOT NULL, " +
+                        "`cachedAt` INTEGER NOT NULL)"
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS " +
+                        "`index_dictionary_cache_normalizedWord_normalizedPos_sourceLanguage_targetLanguage` " +
+                        "ON `dictionary_cache` (`normalizedWord`, `normalizedPos`, `sourceLanguage`, `targetLanguage`)"
+                )
+            }
+        }
+
         fun build(context: Context): LingoDoDatabase =
             Room.databaseBuilder(
                 context.applicationContext,
                 LingoDoDatabase::class.java,
                 DATABASE_NAME
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                 .build()
     }
 }

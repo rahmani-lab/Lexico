@@ -256,4 +256,18 @@
     <string name="settings_quick_lookup_in_app_desc">Kelimeleri yalnızca LingoDo içinde arayın (örneğin Okuma ekranında).</string>
     <string name="settings_quick_lookup_system">Uygulama içi + tüm sistem</string>
     <string name="settings_quick_lookup_system_desc">Diğer uygulamaların (tarayıcı, PDF görüntüleyici, mesajlar) metin seçme menüsüne de “LingoDo” ekler.</string>
+
+    <!-- AI model / fallback / dictionary cache -->
+    <string name="settings_ai_model">Model kimliği</string>
+    <string name="settings_ai_model_hint">Ücretsiz modeller sık değişir. Biri sınırlanır veya kalkarsa başka bir hazır ayar seçin ya da herhangi bir model kimliği yazın (OpenRouter ücretsiz modelleri :free ile biter).</string>
+    <string name="settings_ai_model_reset">Varsayılana sıfırla</string>
+    <string name="settings_ai_fallback">Yedek sağlayıcı (isteğe bağlı)</string>
+    <string name="settings_ai_fallback_none">Yok</string>
+    <string name="settings_ai_fallback_desc">Ana sağlayıcı sınırlandığında veya hata verdiğinde otomatik olarak kullanılır.</string>
+    <string name="settings_ai_fallback_key_label">%s için API anahtarı (yedek)</string>
+    <string name="settings_ai_fallback_key_saved">%s için bir yedek anahtar kaydedildi.</string>
+    <string name="settings_dictionary_cache_desc">Aranan kelimeler bu cihazda saklanır; tekrarlar anında gelir, çevrimdışı çalışır ve API kotası harcamaz. Bir kelimeyi yenilemek için “Tekrar ara”yı kullanın.</string>
+    <string name="settings_dictionary_cache_clear">Sözlük önbelleğini temizle</string>
+    <string name="settings_dictionary_cache_count">%d kayıtlı</string>
+    <string name="lookup_from_cache">Yerel önbellekten (çevrimdışı)</string>
 </resources>

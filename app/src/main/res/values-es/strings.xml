@@ -256,4 +256,18 @@
     <string name="settings_quick_lookup_in_app_desc">Buscar palabras únicamente dentro de LingoDo (por ejemplo, en la pantalla de Lectura).</string>
     <string name="settings_quick_lookup_system">En la app + todo el sistema</string>
     <string name="settings_quick_lookup_system_desc">También añade «LingoDo» al menú de selección de texto de otras apps (navegador, visor de PDF, mensajes).</string>
+
+    <!-- AI model / fallback / dictionary cache -->
+    <string name="settings_ai_model">ID del modelo</string>
+    <string name="settings_ai_model_hint">Los modelos gratuitos cambian a menudo. Si uno está limitado o desaparece, elige otro o escribe cualquier ID de modelo (los modelos gratuitos de OpenRouter terminan en :free).</string>
+    <string name="settings_ai_model_reset">Restablecer valor predeterminado</string>
+    <string name="settings_ai_fallback">Proveedor de respaldo (opcional)</string>
+    <string name="settings_ai_fallback_none">Ninguno</string>
+    <string name="settings_ai_fallback_desc">Se usa automáticamente si el proveedor principal está limitado o falla.</string>
+    <string name="settings_ai_fallback_key_label">Clave API de %s (respaldo)</string>
+    <string name="settings_ai_fallback_key_saved">Hay una clave de respaldo guardada para %s.</string>
+    <string name="settings_dictionary_cache_desc">Las palabras buscadas se guardan en este dispositivo: las repeticiones son instantáneas, funcionan sin conexión y no gastan cuota de API. Usa «Buscar de nuevo» para actualizar una palabra.</string>
+    <string name="settings_dictionary_cache_clear">Borrar la caché del diccionario</string>
+    <string name="settings_dictionary_cache_count">%d en caché</string>
+    <string name="lookup_from_cache">De la caché local (sin conexión)</string>
 </resources>

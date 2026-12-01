@@ -256,4 +256,18 @@
     <string name="settings_quick_lookup_in_app_desc">کلمه‌ها فقط داخل LingoDo جستجو می‌شوند (مثلاً در صفحهٔ مطالعه).</string>
     <string name="settings_quick_lookup_system">داخل برنامه + کل سیستم</string>
     <string name="settings_quick_lookup_system_desc">«LingoDo» را به منوی انتخاب متن برنامه‌های دیگر (مرورگر، نمایشگر PDF، پیام‌رسان‌ها) هم اضافه می‌کند.</string>
+
+    <!-- AI model / fallback / dictionary cache -->
+    <string name="settings_ai_model">شناسه مدل</string>
+    <string name="settings_ai_model_hint">مدل‌های رایگان مرتب عوض می‌شوند. اگر مدلی محدود شد یا حذف شد، مدل دیگری انتخاب کنید یا هر شناسهٔ مدل را تایپ کنید (مدل‌های رایگان OpenRouter با :free تمام می‌شوند).</string>
+    <string name="settings_ai_model_reset">بازگشت به پیش‌فرض</string>
+    <string name="settings_ai_fallback">ارائه‌دهندهٔ جایگزین (اختیاری)</string>
+    <string name="settings_ai_fallback_none">هیچ‌کدام</string>
+    <string name="settings_ai_fallback_desc">اگر ارائه‌دهندهٔ اصلی محدود شود یا خطا بدهد، به‌طور خودکار از این استفاده می‌شود.</string>
+    <string name="settings_ai_fallback_key_label">کلید API برای %s (جایگزین)</string>
+    <string name="settings_ai_fallback_key_saved">یک کلید جایگزین برای %s ذخیره شده است.</string>
+    <string name="settings_dictionary_cache_desc">کلمه‌های جستجوشده روی همین دستگاه ذخیره می‌شوند؛ تکرارها فوری هستند، آفلاین کار می‌کنند و سهمیهٔ API مصرف نمی‌کنند. برای تازه‌سازی یک کلمه از «جستجوی دوباره» استفاده کنید.</string>
+    <string name="settings_dictionary_cache_clear">پاک‌کردن حافظهٔ فرهنگ لغت</string>
+    <string name="settings_dictionary_cache_count">%d مورد ذخیره‌شده</string>
+    <string name="lookup_from_cache">از حافظهٔ محلی (آفلاین)</string>
 </resources>
