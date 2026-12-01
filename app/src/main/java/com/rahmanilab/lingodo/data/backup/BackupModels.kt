@@ -6,6 +6,8 @@ import com.rahmanilab.lingodo.data.local.entity.CardScheduleEntity
 import com.rahmanilab.lingodo.data.local.entity.CardTagCrossRef
 import com.rahmanilab.lingodo.data.local.entity.DeckEntity
 import com.rahmanilab.lingodo.data.local.entity.LanguagePairEntity
+import com.rahmanilab.lingodo.data.local.entity.ReadingBookEntity
+import com.rahmanilab.lingodo.data.local.entity.ReadingChapterEntity
 import com.rahmanilab.lingodo.data.local.entity.ReviewLogEntity
 import com.rahmanilab.lingodo.data.local.entity.TagEntity
 import com.rahmanilab.lingodo.domain.model.Example
@@ -51,7 +53,7 @@ data class CardsExport(
  */
 @Serializable
 data class BackupData(
-    val version: Int = 2,
+    val version: Int = 3,
     val exportedAt: Long = 0L,
     val languagePairs: List<LanguagePairEntity> = emptyList(),
     val decks: List<DeckEntity> = emptyList(),
@@ -61,7 +63,10 @@ data class BackupData(
     val cardTags: List<CardTagCrossRef> = emptyList(),
     /** Concept-cluster links between cards (added in schema v4). */
     val cardLinks: List<CardLinkCrossRef> = emptyList(),
-    val reviewLogs: List<ReviewLogEntity> = emptyList()
+    val reviewLogs: List<ReviewLogEntity> = emptyList(),
+    /** The Reading library (added in schema v5); absent in older backups. */
+    val readingBooks: List<ReadingBookEntity> = emptyList(),
+    val readingChapters: List<ReadingChapterEntity> = emptyList()
 )
 
 /** Outcome of an import or restore, surfaced to the user as a short message. */

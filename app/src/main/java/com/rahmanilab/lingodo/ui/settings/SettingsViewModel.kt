@@ -8,6 +8,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.rahmanilab.lingodo.data.backup.ImportExportRepository
 import com.rahmanilab.lingodo.data.practice.PracticeStyleRepository
+import com.rahmanilab.lingodo.data.practice.WritingPromptRepository
+import com.rahmanilab.lingodo.domain.practice.WritingPrompt
 import com.rahmanilab.lingodo.data.preferences.SettingsRepository
 import com.rahmanilab.lingodo.data.preferences.model.AppSettings
 import com.rahmanilab.lingodo.data.preferences.model.SchedulerType
@@ -51,7 +53,8 @@ class SettingsViewModel(
     private val practiceStyleRepository: PracticeStyleRepository,
     private val languagePairRepository: LanguagePairRepository,
     private val deckRepository: DeckRepository,
-    private val dictionaryConfigRepository: DictionaryConfigRepository
+    private val dictionaryConfigRepository: DictionaryConfigRepository,
+    private val writingPromptRepository: WritingPromptRepository
 ) : ViewModel() {
 
     /** The active pair's target language — drives the TTS locale, voice list and voice test. */
@@ -91,6 +94,16 @@ class SettingsViewModel(
 
     val activePracticeStyleId: StateFlow<String> = practiceStyleRepository.activeStyleId
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PracticeStyle.DEFAULT_ID)
+
+    val writingPrompts: StateFlow<List<WritingPrompt>> = writingPromptRepository.prompts
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WritingPrompt.presets)
+
+    val activeWritingPromptId: StateFlow<String> = writingPromptRepository.activePromptId
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WritingPrompt.DEFAULT_ID)
+
+    fun setActiveWritingPrompt(id: String) = launch { writingPromptRepository.setActive(id) }
+    fun saveWritingPrompt(prompt: WritingPrompt) = launch { writingPromptRepository.save(prompt) }
+    fun deleteWritingPrompt(id: String) = launch { writingPromptRepository.delete(id) }
 
     fun setActivePracticeStyle(id: String) = launch { practiceStyleRepository.setActive(id) }
     fun savePracticeStyle(style: PracticeStyle) = launch { practiceStyleRepository.saveCustom(style) }
@@ -257,7 +270,8 @@ class SettingsViewModel(
                     appContainer.practiceStyleRepository,
                     appContainer.languagePairRepository,
                     appContainer.deckRepository,
-                    appContainer.dictionaryConfigRepository
+                    appContainer.dictionaryConfigRepository,
+                    appContainer.writingPromptRepository
                 )
             }
         }

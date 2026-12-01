@@ -209,7 +209,7 @@ class EditCardViewModel(
             .filter { it.id != cardId }
             .sortedBy { it.word.lowercase() }
     fun setWord(v: String) { edit { it.copy(word = v) }; refreshDuplicate() }
-    fun setPartOfSpeech(v: String) = edit { it.copy(partOfSpeech = v) }
+    fun setPartOfSpeech(v: String) { edit { it.copy(partOfSpeech = v) }; refreshDuplicate() }
     fun setPhonetic(v: String) = edit { it.copy(phonetic = v) }
     fun setPronunciationHint(v: String) = edit { it.copy(pronunciationHint = v) }
     fun setMeaning(v: String) = edit { it.copy(meaning = v) }
@@ -275,6 +275,7 @@ class EditCardViewModel(
             when (val outcome = autoFillEngine.enrich(word, activeSourceCode, activeTargetCode, pinnedPos)) {
                 is AutoFillOutcome.Success -> {
                     mergeIntoEmptyFields(outcome.data)
+                    refreshDuplicate() // the filled-in part of speech may now collide
                     _messages.tryEmit(
                         if (pinnedPos.isBlank()) "Auto-filled the empty fields."
                         else "Auto-filled the empty fields for \"$pinnedPos\"."
@@ -309,12 +310,11 @@ class EditCardViewModel(
             return
         }
         viewModelScope.launch {
-            val count = cardRepository.countWithWordInDeck(form.deckId, form.word)
-            val self = if (_uiState.value.isEditing &&
-                originalWord.equals(form.word.trim(), ignoreCase = true) &&
-                originalDeckId == form.deckId
-            ) 1 else 0
-            _uiState.update { it.copy(duplicateWarning = (count - self) > 0) }
+            val duplicate = cardRepository.isDuplicate(
+                form.deckId, form.word, form.partOfSpeech,
+                excludeCardId = if (_uiState.value.isEditing) cardId else 0
+            )
+            _uiState.update { it.copy(duplicateWarning = duplicate) }
         }
     }
 
@@ -324,6 +324,12 @@ class EditCardViewModel(
         viewModelScope.launch {
             val form = state.form
             val deckId = ensureDeck(form.deckId)
+            // Same deck + word + part of speech is blocked; a different part of speech is fine.
+            if (cardRepository.isDuplicate(deckId, form.word, form.partOfSpeech, if (state.isEditing) cardId else 0)) {
+                _uiState.update { it.copy(duplicateWarning = true) }
+                _messages.tryEmit(CardRepository.duplicateMessage(form.word, form.partOfSpeech))
+                return@launch
+            }
             val entity = CardEntity(
                 id = if (state.isEditing) cardId else 0,
                 deckId = deckId,

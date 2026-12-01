@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Language
@@ -56,6 +57,7 @@ fun HomeScreen(
     onAddCard: () -> Unit,
     onOpenWorkspace: () -> Unit,
     onOpenPractice: () -> Unit,
+    onOpenReading: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -119,6 +121,14 @@ fun HomeScreen(
             ) {
                 Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text("  " + stringResource(R.string.home_smart_practice))
+            }
+
+            OutlinedButton(
+                onClick = onOpenReading,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(Icons.Filled.Book, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text("  " + stringResource(R.string.home_reading))
             }
 
             OutlinedButton(

@@ -61,5 +61,8 @@ class PracticeStyleRepository(private val settings: SettingsRepository) {
 
     private fun decode(raw: String): List<PracticeStyle> =
         if (raw.isBlank()) emptyList()
-        else runCatching { json.decodeFromString<List<PracticeStyle>>(raw) }.getOrDefault(emptyList())
+        else runCatching { json.decodeFromString<List<PracticeStyle>>(raw) }
+            .getOrDefault(emptyList())
+            // Drop a stale override of the removed Writing preset; writing prompts live elsewhere.
+            .filterNot { it.id == PracticeStyle.LEGACY_WRITING_ID }
 }

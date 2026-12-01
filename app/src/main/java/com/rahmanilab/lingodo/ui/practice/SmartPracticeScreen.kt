@@ -57,7 +57,6 @@ fun SmartPracticeScreen(
     viewModel: SmartPracticeViewModel = viewModel(factory = SmartPracticeViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val writingSelected = state.selectedStyleId == PracticeStyle.WRITING_ID
 
     Scaffold(
         topBar = {
@@ -106,13 +105,8 @@ fun SmartPracticeScreen(
                         onSelectStyle = viewModel::setStyle,
                         busy = state.busy,
                         onReport = viewModel::generateReport,
-                        // The Writing coach opens its own module rather than generating drills.
-                        onStart = if (writingSelected) onOpenWriting else viewModel::startExercises,
-                        startLabel = if (writingSelected) {
-                            stringResource(R.string.practice_writing_open)
-                        } else {
-                            stringResource(R.string.practice_start)
-                        }
+                        onStart = viewModel::startExercises,
+                        onOpenWriting = onOpenWriting
                     )
                 }
             }
@@ -130,7 +124,7 @@ private fun IntroView(
     busy: Boolean,
     onReport: () -> Unit,
     onStart: () -> Unit,
-    startLabel: String
+    onOpenWriting: () -> Unit
 ) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -153,7 +147,11 @@ private fun IntroView(
         Text(stringResource(R.string.practice_generate_note))
     }
     Button(onClick = onStart, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
-        Text(startLabel)
+        Text(stringResource(R.string.practice_start))
+    }
+    // Writing & Grammar is its own module with its own prompts (Settings → Writing & Grammar Prompts).
+    OutlinedButton(onClick = onOpenWriting, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.practice_writing_open))
     }
     Text(
         stringResource(R.string.practice_intro_hint),

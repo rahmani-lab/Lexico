@@ -10,6 +10,7 @@ import com.rahmanilab.lingodo.data.autofill.LlmClient
 import com.rahmanilab.lingodo.data.backup.ImportExportRepository
 import com.rahmanilab.lingodo.data.local.LingoDoDatabase
 import com.rahmanilab.lingodo.data.practice.PracticeRepository
+import com.rahmanilab.lingodo.data.practice.WritingPromptRepository
 import com.rahmanilab.lingodo.data.practice.WritingRepository
 import com.rahmanilab.lingodo.data.practice.PracticeStyleRepository
 import com.rahmanilab.lingodo.data.preferences.SettingsRepository
@@ -18,6 +19,7 @@ import com.rahmanilab.lingodo.data.repository.DictionaryConfigRepository
 import com.rahmanilab.lingodo.data.repository.CardRepository
 import com.rahmanilab.lingodo.data.repository.DeckRepository
 import com.rahmanilab.lingodo.data.repository.LanguagePairRepository
+import com.rahmanilab.lingodo.data.repository.ReadingRepository
 import com.rahmanilab.lingodo.data.repository.ReviewRepository
 import com.rahmanilab.lingodo.data.repository.StatsRepository
 import com.rahmanilab.lingodo.data.security.SecureKeyStore
@@ -57,6 +59,8 @@ class AppContainer(context: Context) {
     val deckRepository: DeckRepository by lazy { DeckRepository(database.deckDao()) }
 
     val cardRepository: CardRepository by lazy { CardRepository(database) }
+
+    val readingRepository: ReadingRepository by lazy { ReadingRepository(database) }
 
     val languagePairRepository: LanguagePairRepository by lazy {
         LanguagePairRepository(database, settingsRepository)
@@ -108,6 +112,10 @@ class AppContainer(context: Context) {
 
     val writingRepository: WritingRepository by lazy {
         WritingRepository(database, practiceRepository, aiConfigRepository, llmClient, reviewRepository)
+    }
+
+    val writingPromptRepository: WritingPromptRepository by lazy {
+        WritingPromptRepository(settingsRepository)
     }
 
     val practiceStyleRepository: PracticeStyleRepository by lazy {

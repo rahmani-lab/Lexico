@@ -200,4 +200,43 @@
     <string name="action_open_editor">ویرایش کارت</string>
     <string name="action_close">بستن</string>
     <string name="browse_tap_to_flip">برای برگرداندن بزنید</string>
+
+    <!-- Reading library / Writing prompts -->
+    <string name="home_reading">مطالعه</string>
+    <string name="reading_title">مطالعه</string>
+    <string name="reading_new_book">کتاب جدید</string>
+    <string name="reading_edit_book">ویرایش کتاب</string>
+    <string name="reading_book_title">عنوان</string>
+    <string name="reading_book_notes">یادداشت (موضوع، نویسنده، زمینه)</string>
+    <string name="reading_empty_title">هنوز کتابی نیست</string>
+    <string name="reading_empty_message">یک کتاب بسازید، فصل اضافه کنید و هنگام خواندن روی هر کلمه بزنید تا معنی‌اش را ببینید و در یک دسته ذخیره کنید.</string>
+    <string name="reading_chapters_count">%d فصل</string>
+    <string name="reading_delete_book_title">کتاب حذف شود؟</string>
+    <string name="reading_delete_book_message">«%1$s» و %2$d فصل آن برای همیشه حذف می‌شود.</string>
+    <string name="reading_add_chapter">افزودن فصل</string>
+    <string name="reading_no_chapters">هنوز فصلی نیست. اولین فصل را اضافه کنید.</string>
+    <string name="reading_delete_chapter_title">فصل حذف شود؟</string>
+    <string name="reading_delete_chapter_message">«%s» برای همیشه حذف می‌شود.</string>
+    <string name="reading_edit_chapter">ویرایش فصل</string>
+    <string name="reading_new_chapter">فصل جدید</string>
+    <string name="reading_chapter_title">عنوان فصل</string>
+    <string name="reading_chapter_text">متن</string>
+    <string name="reading_chapter_text_hint">متن مطالعه را بچسبانید یا تایپ کنید</string>
+    <string name="reading_tap_hint">برای دیدن معنی روی هر کلمه بزنید.</string>
+    <string name="reading_pronounce">پخش تلفظ</string>
+    <string name="reading_looking_up">در حال جستجو…</string>
+    <string name="reading_part_of_speech">نقش دستوری</string>
+    <string name="reading_lookup_again">جستجوی دوباره</string>
+    <string name="reading_no_decks">ابتدا یک دسته بسازید تا کلمات را ذخیره کنید.</string>
+    <string name="reading_duplicate">این کلمه با همین نقش دستوری از قبل در این دسته وجود دارد.</string>
+    <string name="reading_save_to_deck">ذخیره در دسته</string>
+    <string name="reading_deck">دسته</string>
+    <string name="writing_choose_prompt">یک موضوع انتخاب کنید</string>
+    <string name="settings_writing_prompts">موضوع‌های نوشتن و گرامر</string>
+    <string name="settings_writing_prompts_desc">موضوع‌های تمرین نوشتن و گرامر (دفتر خاطرات، ایمیل، مقاله…) را مدیریت کنید. موضوع پیش‌فرض را انتخاب کنید؛ پیش از شروع نوشتن هم می‌توانید آن را عوض کنید.</string>
+    <string name="settings_new_writing_prompt">موضوع نوشتن جدید</string>
+    <string name="settings_writing_prompt_new">موضوع نوشتن جدید</string>
+    <string name="settings_writing_prompt_edit">ویرایش موضوع نوشتن</string>
+    <string name="settings_writing_prompt_text">درباره چه چیزی بنویسد؟</string>
+    <string name="settings_writing_use_my_words">استفاده از کلمات خودم</string>
 </resources>

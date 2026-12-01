@@ -199,4 +199,43 @@
     <string name="action_open_editor">カードを編集</string>
     <string name="action_close">閉じる</string>
     <string name="browse_tap_to_flip">タップして裏返す</string>
+
+    <!-- Reading library / Writing prompts -->
+    <string name="home_reading">読書</string>
+    <string name="reading_title">読書</string>
+    <string name="reading_new_book">新しい本</string>
+    <string name="reading_edit_book">本を編集</string>
+    <string name="reading_book_title">タイトル</string>
+    <string name="reading_book_notes">メモ（トピック、著者、背景）</string>
+    <string name="reading_empty_title">本がまだありません</string>
+    <string name="reading_empty_message">本を作成して章を追加し、読みながら単語をタップすると、意味を調べてデッキに保存できます。</string>
+    <string name="reading_chapters_count">%d 章</string>
+    <string name="reading_delete_book_title">本を削除しますか？</string>
+    <string name="reading_delete_book_message">「%1$s」と %2$d 個の章が完全に削除されます。</string>
+    <string name="reading_add_chapter">章を追加</string>
+    <string name="reading_no_chapters">章がまだありません。最初の章を追加しましょう。</string>
+    <string name="reading_delete_chapter_title">章を削除しますか？</string>
+    <string name="reading_delete_chapter_message">「%s」は完全に削除されます。</string>
+    <string name="reading_edit_chapter">章を編集</string>
+    <string name="reading_new_chapter">新しい章</string>
+    <string name="reading_chapter_title">章のタイトル</string>
+    <string name="reading_chapter_text">本文</string>
+    <string name="reading_chapter_text_hint">読む文章を貼り付けるか入力</string>
+    <string name="reading_tap_hint">単語をタップして調べます。</string>
+    <string name="reading_pronounce">発音を再生</string>
+    <string name="reading_looking_up">調べています…</string>
+    <string name="reading_part_of_speech">品詞</string>
+    <string name="reading_lookup_again">もう一度調べる</string>
+    <string name="reading_no_decks">単語を保存するには、先にデッキを作成してください。</string>
+    <string name="reading_duplicate">同じ品詞のこの単語はすでにこのデッキにあります。</string>
+    <string name="reading_save_to_deck">デッキに保存</string>
+    <string name="reading_deck">デッキ</string>
+    <string name="writing_choose_prompt">お題を選ぶ</string>
+    <string name="settings_writing_prompts">ライティング＆文法のお題</string>
+    <string name="settings_writing_prompts_desc">ライティング＆文法練習のお題（日記、メール、エッセイなど）を管理します。標準で使うお題を選べます。書き始める前に切り替えることもできます。</string>
+    <string name="settings_new_writing_prompt">新しいお題</string>
+    <string name="settings_writing_prompt_new">新しいお題</string>
+    <string name="settings_writing_prompt_edit">お題を編集</string>
+    <string name="settings_writing_prompt_text">何について書きますか？</string>
+    <string name="settings_writing_use_my_words">自分の語彙を使う</string>
 </resources>

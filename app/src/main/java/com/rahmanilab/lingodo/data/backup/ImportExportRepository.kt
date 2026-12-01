@@ -57,7 +57,9 @@ class ImportExportRepository(
             tags = db.tagDao().getAllTags(),
             cardTags = db.tagDao().getAllCrossRefs(),
             cardLinks = db.cardLinkDao().getAll(),
-            reviewLogs = db.reviewLogDao().getAll()
+            reviewLogs = db.reviewLogDao().getAll(),
+            readingBooks = db.readingDao().getAllBooks(),
+            readingChapters = db.readingDao().getAllChapters()
         )
         return json.encodeToString(backup)
     }
@@ -136,14 +138,14 @@ class ImportExportRepository(
                 deckRepository.getDeck(id)?.let { decksByName[deckName.lowercase()] = it }
                 id
             }
-            if (cardRepository.countWithWordInDeck(deckId, dto.word) > 0) {
-                skipped++ // duplicate detection
+            // Duplicate = same deck + word + part of speech; another part of speech is a new card.
+            if (cardRepository.addCardIfNew(dto.toEntity(deckId), dto.tags) == null) {
+                skipped++
                 continue
             }
-            cardRepository.addCard(dto.toEntity(deckId), dto.tags)
             imported++
         }
-        return ImportResult(imported, skipped, "Imported $imported card(s); skipped $skipped.")
+        return ImportResult(imported, skipped, "Imported $imported card(s); skipped $skipped (blank or duplicate word + part of speech).")
     }
 
     // ---------------------------------------------------------------- restore
@@ -151,7 +153,7 @@ class ImportExportRepository(
     /**
      * Non-destructive counterpart to [restoreBackupJson]: appends a backup's contents to the current
      * database instead of replacing it. Decks are matched by name within the active language pair
-     * (created when missing) and cards whose word already exists in the target deck are skipped, so
+     * (created when missing) and cards whose word + part of speech already exist in the target deck are skipped, so
      * merging the same file twice never duplicates anything. Each imported card keeps its own
      * learning schedule, with ids remapped to the newly inserted rows.
      */
@@ -185,19 +187,58 @@ class ImportExportRepository(
                 deckRepository.getDeck(id)?.let { existingDecks[deckName.lowercase()] = it }
                 id
             }
-            if (cardRepository.countWithWordInDeck(deckId, card.word) > 0) {
-                skipped++ // already present — merge never overwrites
-                continue
-            }
-            val newId = cardRepository.addCard(
+            // Already present (same word + part of speech in the deck) — merge never overwrites.
+            val newId = cardRepository.addCardIfNew(
                 card.copy(id = 0, deckId = deckId),
                 tagNamesByCard[card.id].orEmpty()
             )
+            if (newId == null) {
+                skipped++
+                continue
+            }
             // Carry the card's progress across, pointing the schedule at the new row.
             schedulesByCard[card.id]?.let { db.cardScheduleDao().upsert(it.copy(cardId = newId)) }
             imported++
         }
-        return ImportResult(imported, skipped, "Merged $imported card(s); skipped $skipped duplicate(s).")
+        val chapters = mergeReading(backup)
+        return ImportResult(
+            imported, skipped,
+            "Merged $imported card(s); skipped $skipped duplicate(s)." +
+                if (chapters > 0) " Added $chapters reading chapter(s)." else ""
+        )
+    }
+
+    /**
+     * Appends a backup's Reading library: books are matched by title (created when missing) and a
+     * chapter is added only when its book has no chapter with the same title. Returns the number
+     * of chapters added.
+     */
+    private suspend fun mergeReading(backup: BackupData): Int {
+        if (backup.readingBooks.isEmpty()) return 0
+        val dao = db.readingDao()
+        val now = System.currentTimeMillis()
+        var added = 0
+        db.withTransaction {
+            val booksByTitle = dao.getAllBooks().associateBy { it.title.trim().lowercase() }.toMutableMap()
+            for (book in backup.readingBooks) {
+                val key = book.title.trim().lowercase()
+                val bookId = booksByTitle[key]?.id ?: dao.insertBook(
+                    book.copy(id = 0, createdAt = now, updatedAt = now)
+                ).also { booksByTitle[key] = book.copy(id = it) }
+                val existingTitles = dao.getChapters(bookId).map { it.title.trim().lowercase() }.toMutableSet()
+                var next = dao.maxOrderIndex(bookId) + 1
+                backup.readingChapters
+                    .filter { it.bookId == book.id }
+                    .sortedBy { it.orderIndex }
+                    .forEach { chapter ->
+                        if (existingTitles.add(chapter.title.trim().lowercase())) {
+                            dao.insertChapter(chapter.copy(id = 0, bookId = bookId, orderIndex = next++, createdAt = now, updatedAt = now))
+                            added++
+                        }
+                    }
+            }
+        }
+        return added
     }
 
     /** Wipes the database and replaces it with the contents of a full backup file. */
@@ -219,6 +260,9 @@ class ImportExportRepository(
             db.cardLinkDao().insertAll(backup.cardLinks)
             db.cardScheduleDao().insertAll(backup.schedules)
             db.reviewLogDao().insertAll(backup.reviewLogs)
+            // Books before chapters: chapters have a foreign key to their book.
+            db.readingDao().insertAllBooks(backup.readingBooks)
+            db.readingDao().insertAllChapters(backup.readingChapters)
         }
         settingsRepository.setActivePairId(pairs.first().id)
         return ImportResult(backup.cards.size, 0, "Restored ${backup.cards.size} card(s) from backup.")

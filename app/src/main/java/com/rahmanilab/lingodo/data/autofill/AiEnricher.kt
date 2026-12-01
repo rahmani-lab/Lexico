@@ -25,7 +25,8 @@ class AiEnricher(
         word: String,
         sourceName: String,
         targetName: String,
-        partOfSpeech: String = ""
+        partOfSpeech: String = "",
+        context: String = ""
     ): AutoFillData? {
         val provider = aiConfig.currentProvider()
         val key = aiConfig.getKey(provider)?.takeIf { it.isNotBlank() } ?: return null
@@ -37,7 +38,7 @@ class AiEnricher(
             provider.defaultModel,
             key,
             system,
-            buildPrompt(word, sourceName, targetName, partOfSpeech.trim())
+            buildPrompt(word, sourceName, targetName, partOfSpeech.trim(), context)
         )
         val jsonText = extractJsonObject(raw) ?: return null
         val dto = runCatching { json.decodeFromString<AiFillDto>(jsonText) }.getOrNull() ?: return null
@@ -52,8 +53,17 @@ class AiEnricher(
         word: String,
         sourceName: String,
         targetName: String,
-        partOfSpeech: String
+        partOfSpeech: String,
+        context: String = ""
     ): String {
+        // The sentence the word appeared in: lets the model choose the sense that actually fits.
+        val contextRule = if (context.isBlank()) "" else """
+
+        CONTEXT: the word appeared in this sentence: "$context"
+        Choose the sense, part of speech and meaning that the word has IN THIS SENTENCE.
+        Prefer using this sentence as the first example.
+        """.trimIndent()
+
         val posRule = if (partOfSpeech.isBlank()) "" else """
 
         CRITICAL — PART OF SPEECH LOCK: treat "$word" STRICTLY as a $partOfSpeech.
@@ -68,6 +78,7 @@ class AiEnricher(
         markdown formatting, NO backticks, and NO extra text.
 
         Translate/Define the word into: $sourceName.
+        $contextRule
         $posRule
 
         Rules for "word_forms":

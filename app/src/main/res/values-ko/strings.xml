@@ -199,4 +199,43 @@
     <string name="action_open_editor">카드 편집</string>
     <string name="action_close">닫기</string>
     <string name="browse_tap_to_flip">탭하여 뒤집기</string>
+
+    <!-- Reading library / Writing prompts -->
+    <string name="home_reading">읽기</string>
+    <string name="reading_title">읽기</string>
+    <string name="reading_new_book">새 책</string>
+    <string name="reading_edit_book">책 편집</string>
+    <string name="reading_book_title">제목</string>
+    <string name="reading_book_notes">메모(주제, 저자, 배경)</string>
+    <string name="reading_empty_title">아직 책이 없습니다</string>
+    <string name="reading_empty_message">책을 만들고 챕터를 추가한 뒤, 읽으면서 단어를 탭하면 뜻을 찾아 덱에 저장할 수 있습니다.</string>
+    <string name="reading_chapters_count">챕터 %d개</string>
+    <string name="reading_delete_book_title">책을 삭제할까요?</string>
+    <string name="reading_delete_book_message">“%1$s” 및 챕터 %2$d개가 영구적으로 삭제됩니다.</string>
+    <string name="reading_add_chapter">챕터 추가</string>
+    <string name="reading_no_chapters">아직 챕터가 없습니다. 첫 챕터를 추가하세요.</string>
+    <string name="reading_delete_chapter_title">챕터를 삭제할까요?</string>
+    <string name="reading_delete_chapter_message">“%s”이(가) 영구적으로 삭제됩니다.</string>
+    <string name="reading_edit_chapter">챕터 편집</string>
+    <string name="reading_new_chapter">새 챕터</string>
+    <string name="reading_chapter_title">챕터 제목</string>
+    <string name="reading_chapter_text">본문</string>
+    <string name="reading_chapter_text_hint">읽을 글을 붙여넣거나 입력하세요</string>
+    <string name="reading_tap_hint">단어를 탭하여 찾아보세요.</string>
+    <string name="reading_pronounce">발음 재생</string>
+    <string name="reading_looking_up">찾는 중…</string>
+    <string name="reading_part_of_speech">품사</string>
+    <string name="reading_lookup_again">다시 찾기</string>
+    <string name="reading_no_decks">단어를 저장하려면 먼저 덱을 만드세요.</string>
+    <string name="reading_duplicate">같은 품사의 이 단어가 이미 이 덱에 있습니다.</string>
+    <string name="reading_save_to_deck">덱에 저장</string>
+    <string name="reading_deck">덱</string>
+    <string name="writing_choose_prompt">주제 선택</string>
+    <string name="settings_writing_prompts">작문 &amp; 문법 주제</string>
+    <string name="settings_writing_prompts_desc">작문 &amp; 문법 연습의 주제(일기, 이메일, 에세이 등)를 관리하세요. 기본으로 사용할 주제를 고르고, 쓰기 전에 바꿀 수도 있습니다.</string>
+    <string name="settings_new_writing_prompt">새 작문 주제</string>
+    <string name="settings_writing_prompt_new">새 작문 주제</string>
+    <string name="settings_writing_prompt_edit">작문 주제 편집</string>
+    <string name="settings_writing_prompt_text">무엇에 대해 쓸까요?</string>
+    <string name="settings_writing_use_my_words">내 어휘 사용</string>
 </resources>

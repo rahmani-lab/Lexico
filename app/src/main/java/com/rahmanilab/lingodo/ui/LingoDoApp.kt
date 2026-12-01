@@ -27,6 +27,10 @@ import com.rahmanilab.lingodo.ui.navigation.topLevelDestinations
 import com.rahmanilab.lingodo.ui.navigation.topLevelFor
 import com.rahmanilab.lingodo.ui.practice.SmartPracticeScreen
 import com.rahmanilab.lingodo.ui.practice.WritingPracticeScreen
+import com.rahmanilab.lingodo.ui.reading.ChapterEditorScreen
+import com.rahmanilab.lingodo.ui.reading.ReaderScreen
+import com.rahmanilab.lingodo.ui.reading.ReadingBookScreen
+import com.rahmanilab.lingodo.ui.reading.ReadingLibraryScreen
 import com.rahmanilab.lingodo.ui.review.ReviewScreen
 import com.rahmanilab.lingodo.ui.settings.SettingsScreen
 import com.rahmanilab.lingodo.ui.statistics.StatisticsScreen
@@ -75,7 +79,8 @@ fun LingoDoApp() {
                     onStartReview = { navController.navigate(Routes.review()) },
                     onAddCard = { navController.navigate(Routes.editCard()) },
                     onOpenWorkspace = { navController.navigate(Routes.WORKSPACE) },
-                    onOpenPractice = { navController.navigate(Routes.SMART_PRACTICE) }
+                    onOpenPractice = { navController.navigate(Routes.SMART_PRACTICE) },
+                    onOpenReading = { navController.navigate(Routes.READING) }
                 )
             }
 
@@ -123,6 +128,45 @@ fun LingoDoApp() {
                     onBack = { navController.popBackStack() },
                     onOpenWriting = { navController.navigate(Routes.WRITING_PRACTICE) }
                 )
+            }
+
+            composable(Routes.READING) {
+                ReadingLibraryScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenBook = { navController.navigate(Routes.readingBook(it)) }
+                )
+            }
+
+            composable(
+                route = Routes.READING_BOOK,
+                arguments = listOf(navArgument(Routes.ARG_BOOK_ID) { type = NavType.LongType })
+            ) {
+                ReadingBookScreen(
+                    onBack = { navController.popBackStack() },
+                    onAddChapter = { navController.navigate(Routes.readingEdit(it)) },
+                    onEditChapter = { bookId, chapterId -> navController.navigate(Routes.readingEdit(bookId, chapterId)) },
+                    onReadChapter = { navController.navigate(Routes.reader(it)) }
+                )
+            }
+
+            composable(
+                route = Routes.READING_EDIT,
+                arguments = listOf(
+                    navArgument(Routes.ARG_BOOK_ID) { type = NavType.LongType },
+                    navArgument(Routes.ARG_CHAPTER_ID) {
+                        type = NavType.LongType
+                        defaultValue = Routes.NO_ID
+                    }
+                )
+            ) {
+                ChapterEditorScreen(onDone = { navController.popBackStack() })
+            }
+
+            composable(
+                route = Routes.READER,
+                arguments = listOf(navArgument(Routes.ARG_CHAPTER_ID) { type = NavType.LongType })
+            ) {
+                ReaderScreen(onBack = { navController.popBackStack() })
             }
 
             composable(Routes.WRITING_PRACTICE) {

@@ -7,9 +7,19 @@ import com.rahmanilab.lingodo.data.local.entity.CardLinkCrossRef
 import com.rahmanilab.lingodo.data.local.entity.CardTagCrossRef
 import com.rahmanilab.lingodo.data.local.entity.TagEntity
 import com.rahmanilab.lingodo.data.local.relation.CardWithDetails
+import com.rahmanilab.lingodo.util.TextUtils
 import kotlinx.coroutines.flow.Flow
 
 class CardRepository(private val db: LingoDoDatabase) {
+
+    companion object {
+        /** The user-facing message shown whenever a save is blocked by duplicate detection. */
+        fun duplicateMessage(word: String, partOfSpeech: String): String {
+            val pos = partOfSpeech.trim()
+            val label = if (pos.isEmpty()) "“${word.trim()}”" else "“${word.trim()}” ($pos)"
+            return "$label is already in this deck. Choose another deck or a different part of speech."
+        }
+    }
 
     private val cardDao get() = db.cardDao()
     private val scheduleDao get() = db.cardScheduleDao()
@@ -31,8 +41,22 @@ class CardRepository(private val db: LingoDoDatabase) {
 
     // --- duplicate detection ---
 
-    suspend fun countWithWordInDeck(deckId: Long, word: String): Int =
-        cardDao.countByWordInDeck(deckId, word.trim())
+    /**
+     * True when [deckId] already holds a card with the same word AND part of speech (compared
+     * case-insensitively, whitespace-normalised). "firm" as a noun and "firm" as an adjective are
+     * different cards and may live in the same deck. Pass [excludeCardId] when editing a card.
+     */
+    suspend fun isDuplicate(
+        deckId: Long,
+        word: String,
+        partOfSpeech: String,
+        excludeCardId: Long = 0
+    ): Boolean = cardDao.countByWordAndPosInDeck(
+        deckId,
+        TextUtils.normalizeKey(word),
+        TextUtils.normalizeKey(partOfSpeech),
+        excludeCardId
+    ) > 0
 
     suspend fun countWithWord(word: String): Int = cardDao.countByWord(word.trim())
 
@@ -48,6 +72,11 @@ class CardRepository(private val db: LingoDoDatabase) {
         scheduleDao.upsert(initialSchedule(id, now))
         applyTags(id, tags)
         id
+    }
+
+    /** Like [addCard], but returns null (and writes nothing) when the deck already has the word + part of speech. */
+    suspend fun addCardIfNew(card: CardEntity, tags: List<String>): Long? = db.withTransaction {
+        if (isDuplicate(card.deckId, card.word, card.partOfSpeech)) null else addCard(card, tags)
     }
 
     suspend fun updateCard(card: CardEntity, tags: List<String>) = db.withTransaction {

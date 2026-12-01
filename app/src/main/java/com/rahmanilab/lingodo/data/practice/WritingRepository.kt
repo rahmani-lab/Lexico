@@ -7,6 +7,7 @@ import com.rahmanilab.lingodo.data.repository.ReviewRepository
 import com.rahmanilab.lingodo.domain.model.Rating
 import com.rahmanilab.lingodo.domain.practice.TipHighlight
 import com.rahmanilab.lingodo.domain.practice.WritingAnalysis
+import com.rahmanilab.lingodo.domain.practice.WritingPrompt
 import com.rahmanilab.lingodo.domain.practice.WritingTopic
 import kotlinx.serialization.json.Json
 
@@ -26,24 +27,26 @@ class WritingRepository(
     private val json = Json { ignoreUnknownKeys = true }
 
     /**
-     * Today's topic. Built from the learner's troublesome/mastered words when there are any, so the
-     * drill exercises the vocabulary they are actually studying; otherwise a general prompt.
+     * The topic for [prompt]. A prompt that [WritingPrompt.useMyWords] also draws target words from
+     * the learner's troublesome/mastered cards, so the drill exercises the vocabulary they are
+     * actually studying; other prompts (Journal, Email, Essay…) are plain writing tasks.
      */
-    suspend fun buildTopic(): WritingTopic {
-        val ctx = practiceRepository.buildContext()
-        val words = (ctx.troublesome + ctx.mastered).distinct().take(5)
-        return if (words.isEmpty()) {
-            WritingTopic(
-                prompt = "Describe a place you know well and why it matters to you.",
-                targetWords = emptyList()
-            )
+    suspend fun buildTopic(prompt: WritingPrompt): WritingTopic {
+        val words = if (prompt.useMyWords) {
+            val ctx = practiceRepository.buildContext()
+            (ctx.troublesome + ctx.mastered).distinct().take(5)
         } else {
-            WritingTopic(
-                prompt = "Write a short piece that naturally uses these words: " +
-                    "${words.joinToString(", ")}. Say what they mean to you or invent a small story.",
-                targetWords = words
-            )
+            emptyList()
         }
+        val text = if (words.isEmpty()) {
+            // Without any words the "My Words" preset has nothing to build on; fall back to a
+            // general prompt rather than asking for words that don't exist.
+            if (prompt.useMyWords) "Describe a place you know well and why it matters to you."
+            else prompt.instructions
+        } else {
+            "${prompt.instructions} Target words: ${words.joinToString(", ")}."
+        }
+        return WritingTopic(prompt = text, targetWords = words)
     }
 
     /**

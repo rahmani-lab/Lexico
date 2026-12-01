@@ -16,6 +16,8 @@ object Routes {
 
     const val ARG_DECK_ID = "deckId"
     const val ARG_CARD_ID = "cardId"
+    const val ARG_BOOK_ID = "bookId"
+    const val ARG_CHAPTER_ID = "chapterId"
 
     const val HOME = "home"
     const val DECKS = "decks"
@@ -25,10 +27,17 @@ object Routes {
     const val HELP = "help"
     const val SMART_PRACTICE = "smartpractice"
     const val WRITING_PRACTICE = "writingpractice"
+    const val READING = "reading"
+    const val READING_BOOK = "readingbook/{bookId}"
+    const val READING_EDIT = "readingedit/{bookId}?chapterId={chapterId}"
+    const val READER = "reader/{chapterId}"
     const val BROWSE = "browse?deckId={deckId}"
     const val REVIEW = "review?deckId={deckId}"
     const val EDIT_CARD = "editcard?cardId={cardId}&deckId={deckId}"
 
+    fun readingBook(bookId: Long) = "readingbook/$bookId"
+    fun readingEdit(bookId: Long, chapterId: Long = NO_ID) = "readingedit/$bookId?chapterId=$chapterId"
+    fun reader(chapterId: Long) = "reader/$chapterId"
     fun browse(deckId: Long = NO_ID) = "browse?deckId=$deckId"
     fun review(deckId: Long = NO_ID) = "review?deckId=$deckId"
     fun editCard(cardId: Long = NO_ID, deckId: Long = NO_ID) =

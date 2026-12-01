@@ -70,6 +70,7 @@ import com.rahmanilab.lingodo.domain.model.AiProvider
 import com.rahmanilab.lingodo.domain.model.DictionarySource
 import com.rahmanilab.lingodo.domain.model.Language
 import com.rahmanilab.lingodo.domain.practice.PracticeStyle
+import com.rahmanilab.lingodo.domain.practice.WritingPrompt
 import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -103,6 +104,10 @@ fun SettingsScreen(
     var dictKeyInput by remember { mutableStateOf("") }
     var editingStyle by remember { mutableStateOf<PracticeStyle?>(null) }
     var creatingStyle by remember { mutableStateOf(false) }
+    val writingPrompts by viewModel.writingPrompts.collectAsStateWithLifecycle()
+    val activeWritingPromptId by viewModel.activeWritingPromptId.collectAsStateWithLifecycle()
+    var editingPrompt by remember { mutableStateOf<WritingPrompt?>(null) }
+    var creatingPrompt by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
     var showTimePicker by remember { mutableStateOf(false) }
@@ -444,6 +449,26 @@ fun SettingsScreen(
                 }
             }
 
+            SettingsSection(stringResource(R.string.settings_writing_prompts)) {
+                Text(
+                    stringResource(R.string.settings_writing_prompts_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                writingPrompts.forEach { prompt ->
+                    WritingPromptRow(
+                        prompt = prompt,
+                        selected = prompt.id == activeWritingPromptId,
+                        onSelect = { viewModel.setActiveWritingPrompt(prompt.id) },
+                        onEdit = { editingPrompt = prompt },
+                        onDelete = { viewModel.deleteWritingPrompt(prompt.id) }
+                    )
+                }
+                OutlinedButton(onClick = { creatingPrompt = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.settings_new_writing_prompt))
+                }
+            }
+
             SettingsSection(stringResource(R.string.settings_data)) {
                 Text(stringResource(R.string.settings_cards), style = MaterialTheme.typography.bodyMedium)
                 OutlinedButton(
@@ -532,6 +557,28 @@ fun SettingsScreen(
             onSave = {
                 viewModel.savePracticeStyle(it)
                 creatingStyle = false
+            }
+        )
+    }
+
+    if (creatingPrompt) {
+        WritingPromptDialog(
+            initial = null,
+            onDismiss = { creatingPrompt = false },
+            onSave = {
+                viewModel.saveWritingPrompt(it)
+                creatingPrompt = false
+            }
+        )
+    }
+
+    editingPrompt?.let { prompt ->
+        WritingPromptDialog(
+            initial = prompt,
+            onDismiss = { editingPrompt = null },
+            onSave = {
+                viewModel.saveWritingPrompt(it)
+                editingPrompt = null
             }
         )
     }
@@ -684,6 +731,119 @@ private fun PracticeStyleRow(
             }
         }
     }
+}
+
+@Composable
+private fun WritingPromptRow(
+    prompt: WritingPrompt,
+    selected: Boolean,
+    onSelect: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onSelect),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(selected = selected, onClick = onSelect)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                "${prompt.emoji} ${prompt.name}",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium
+            )
+            Text(
+                prompt.instructions,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        IconButton(onClick = onEdit) {
+            Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.action_edit))
+        }
+        if (!prompt.builtIn) {
+            IconButton(onClick = onDelete) {
+                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete))
+            }
+        }
+    }
+}
+
+@Composable
+private fun WritingPromptDialog(
+    initial: WritingPrompt?,
+    onDismiss: () -> Unit,
+    onSave: (WritingPrompt) -> Unit
+) {
+    var emoji by remember { mutableStateOf(initial?.emoji ?: "✍️") }
+    var name by remember { mutableStateOf(initial?.name.orEmpty()) }
+    var instructions by remember { mutableStateOf(initial?.instructions.orEmpty()) }
+    var useMyWords by remember { mutableStateOf(initial?.useMyWords ?: false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(stringResource(if (initial == null) R.string.settings_writing_prompt_new else R.string.settings_writing_prompt_edit))
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                OutlinedTextField(
+                    value = emoji,
+                    onValueChange = { emoji = it.take(2) },
+                    label = { Text(stringResource(R.string.settings_style_emoji)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(stringResource(R.string.deck_name)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = instructions,
+                    onValueChange = { instructions = it },
+                    label = { Text(stringResource(R.string.settings_writing_prompt_text)) },
+                    minLines = 3,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.settings_writing_use_my_words),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Switch(checked = useMyWords, onCheckedChange = { useMyWords = it })
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    onSave(
+                        WritingPrompt(
+                            id = initial?.id.orEmpty(),
+                            emoji = emoji.trim().ifBlank { "✍️" },
+                            name = name.trim(),
+                            instructions = instructions.trim(),
+                            useMyWords = useMyWords
+                        )
+                    )
+                },
+                enabled = name.isNotBlank() && instructions.isNotBlank()
+            ) { Text(stringResource(R.string.action_save)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        }
+    )
 }
 
 @Composable

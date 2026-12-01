@@ -9,6 +9,9 @@ object TextUtils {
     fun normalizeAnswer(input: String): String =
         input.trim().lowercase().replace(Regex("\\s+"), " ")
 
+    /** Key used to compare words / parts of speech: trimmed, whitespace-collapsed, lowercase. */
+    fun normalizeKey(input: String): String = normalizeAnswer(input)
+
     fun answersMatch(a: String, b: String): Boolean =
         normalizeAnswer(a) == normalizeAnswer(b)
 

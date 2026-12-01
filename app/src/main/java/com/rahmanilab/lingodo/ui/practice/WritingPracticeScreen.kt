@@ -1,5 +1,8 @@
 package com.rahmanilab.lingodo.ui.practice
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material3.FilterChip
+import com.rahmanilab.lingodo.domain.practice.WritingPrompt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -98,6 +101,9 @@ fun WritingPracticeScreen(
                 )
             } else {
                 PromptView(
+                    prompts = state.prompts,
+                    selectedPromptId = state.selectedPromptId,
+                    onSelectPrompt = viewModel::selectPrompt,
                     topic = state.topic.prompt,
                     essay = state.essay,
                     wordCount = state.wordCount,
@@ -115,6 +121,9 @@ fun WritingPracticeScreen(
 
 @Composable
 private fun PromptView(
+    prompts: List<WritingPrompt>,
+    selectedPromptId: String,
+    onSelectPrompt: (String) -> Unit,
     topic: String,
     essay: String,
     wordCount: Int,
@@ -131,6 +140,27 @@ private fun PromptView(
     ) {
         if (checking) LinearProgressIndicator(Modifier.fillMaxWidth())
         error?.let { ErrorCard(it) }
+
+        // Which prompt to write about — managed in Settings → Writing & Grammar Prompts.
+        if (prompts.isNotEmpty()) {
+            Text(
+                stringResource(R.string.writing_choose_prompt),
+                style = MaterialTheme.typography.labelLarge
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                prompts.forEach { prompt ->
+                    FilterChip(
+                        selected = prompt.id == selectedPromptId,
+                        onClick = { onSelectPrompt(prompt.id) },
+                        enabled = !checking,
+                        label = { Text("${prompt.emoji} ${prompt.name}") }
+                    )
+                }
+            }
+        }
 
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -109,6 +109,9 @@ class BrowseViewModel(
         }
     }
 
+    /** Current search text, used to seed the screen's local text-field state. */
+    val currentQuery: String get() = query.value
+
     fun setQuery(value: String) { query.value = value }
     fun setDeckFilter(value: Long?) { deckFilter.value = value }
     fun setTagFilter(value: String?) { tagFilter.value = value }

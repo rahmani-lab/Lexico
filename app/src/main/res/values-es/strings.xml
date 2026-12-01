@@ -200,4 +200,43 @@
     <string name="action_open_editor">Editar tarjeta</string>
     <string name="action_close">Cerrar</string>
     <string name="browse_tap_to_flip">Toca para girar</string>
+
+    <!-- Reading library / Writing prompts -->
+    <string name="home_reading">Lectura</string>
+    <string name="reading_title">Lectura</string>
+    <string name="reading_new_book">Libro nuevo</string>
+    <string name="reading_edit_book">Editar libro</string>
+    <string name="reading_book_title">Título</string>
+    <string name="reading_book_notes">Notas (tema, autor, contexto)</string>
+    <string name="reading_empty_title">Aún no hay libros</string>
+    <string name="reading_empty_message">Crea un libro, añade capítulos y toca cualquier palabra mientras lees para buscarla y guardarla en un mazo.</string>
+    <string name="reading_chapters_count">%d capítulos</string>
+    <string name="reading_delete_book_title">¿Eliminar el libro?</string>
+    <string name="reading_delete_book_message">«%1$s» y sus %2$d capítulo(s) se eliminarán de forma permanente.</string>
+    <string name="reading_add_chapter">Añadir capítulo</string>
+    <string name="reading_no_chapters">Aún no hay capítulos. Añade el primero.</string>
+    <string name="reading_delete_chapter_title">¿Eliminar el capítulo?</string>
+    <string name="reading_delete_chapter_message">«%s» se eliminará de forma permanente.</string>
+    <string name="reading_edit_chapter">Editar capítulo</string>
+    <string name="reading_new_chapter">Capítulo nuevo</string>
+    <string name="reading_chapter_title">Título del capítulo</string>
+    <string name="reading_chapter_text">Texto</string>
+    <string name="reading_chapter_text_hint">Pega o escribe el texto de lectura</string>
+    <string name="reading_tap_hint">Toca una palabra para buscarla.</string>
+    <string name="reading_pronounce">Reproducir pronunciación</string>
+    <string name="reading_looking_up">Buscando…</string>
+    <string name="reading_part_of_speech">Categoría gramatical</string>
+    <string name="reading_lookup_again">Buscar de nuevo</string>
+    <string name="reading_no_decks">Crea primero un mazo para guardar palabras.</string>
+    <string name="reading_duplicate">Esta palabra con la misma categoría gramatical ya está en este mazo.</string>
+    <string name="reading_save_to_deck">Guardar en el mazo</string>
+    <string name="reading_deck">Mazo</string>
+    <string name="writing_choose_prompt">Elige un tema</string>
+    <string name="settings_writing_prompts">Temas de escritura y gramática</string>
+    <string name="settings_writing_prompts_desc">Gestiona los temas de la práctica de escritura y gramática (diario, correo, ensayo…). Elige el predeterminado; también puedes cambiarlo antes de empezar a escribir.</string>
+    <string name="settings_new_writing_prompt">Nuevo tema de escritura</string>
+    <string name="settings_writing_prompt_new">Nuevo tema de escritura</string>
+    <string name="settings_writing_prompt_edit">Editar tema de escritura</string>
+    <string name="settings_writing_prompt_text">¿Sobre qué debe escribir el estudiante?</string>
+    <string name="settings_writing_use_my_words">Usar mis palabras de vocabulario</string>
 </resources>

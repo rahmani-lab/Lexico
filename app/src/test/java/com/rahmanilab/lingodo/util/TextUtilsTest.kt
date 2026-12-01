@@ -30,4 +30,10 @@ class TextUtilsTest {
         val sentence = "This sentence has no target."
         assertEquals(sentence, TextUtils.clozeBlank(sentence, "missing"))
     }
+
+    @Test
+    fun normalizeKey_ignoresCaseAndSpacing() {
+        assertEquals("give up", TextUtils.normalizeKey("  GIVE   up "))
+        assertEquals("", TextUtils.normalizeKey("   "))
+    }
 }

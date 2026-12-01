@@ -200,4 +200,43 @@
     <string name="action_open_editor">Karte bearbeiten</string>
     <string name="action_close">Schließen</string>
     <string name="browse_tap_to_flip">Zum Umdrehen tippen</string>
+
+    <!-- Reading library / Writing prompts -->
+    <string name="home_reading">Lesen</string>
+    <string name="reading_title">Lesen</string>
+    <string name="reading_new_book">Neues Buch</string>
+    <string name="reading_edit_book">Buch bearbeiten</string>
+    <string name="reading_book_title">Titel</string>
+    <string name="reading_book_notes">Notizen (Thema, Autor, Kontext)</string>
+    <string name="reading_empty_title">Noch keine Bücher</string>
+    <string name="reading_empty_message">Lege ein Buch an, füge Kapitel hinzu und tippe beim Lesen auf ein Wort, um es nachzuschlagen und in einem Stapel zu speichern.</string>
+    <string name="reading_chapters_count">%d Kapitel</string>
+    <string name="reading_delete_book_title">Buch löschen?</string>
+    <string name="reading_delete_book_message">„%1$s“ und seine %2$d Kapitel werden dauerhaft gelöscht.</string>
+    <string name="reading_add_chapter">Kapitel hinzufügen</string>
+    <string name="reading_no_chapters">Noch keine Kapitel. Füge das erste hinzu.</string>
+    <string name="reading_delete_chapter_title">Kapitel löschen?</string>
+    <string name="reading_delete_chapter_message">„%s“ wird dauerhaft gelöscht.</string>
+    <string name="reading_edit_chapter">Kapitel bearbeiten</string>
+    <string name="reading_new_chapter">Neues Kapitel</string>
+    <string name="reading_chapter_title">Kapitelüberschrift</string>
+    <string name="reading_chapter_text">Text</string>
+    <string name="reading_chapter_text_hint">Lesetext einfügen oder eingeben</string>
+    <string name="reading_tap_hint">Tippe auf ein Wort, um es nachzuschlagen.</string>
+    <string name="reading_pronounce">Aussprache abspielen</string>
+    <string name="reading_looking_up">Wird nachgeschlagen…</string>
+    <string name="reading_part_of_speech">Wortart</string>
+    <string name="reading_lookup_again">Erneut nachschlagen</string>
+    <string name="reading_no_decks">Erstelle zuerst einen Stapel, um Wörter zu speichern.</string>
+    <string name="reading_duplicate">Dieses Wort mit derselben Wortart ist bereits in diesem Stapel.</string>
+    <string name="reading_save_to_deck">Im Stapel speichern</string>
+    <string name="reading_deck">Stapel</string>
+    <string name="writing_choose_prompt">Aufgabe wählen</string>
+    <string name="settings_writing_prompts">Schreib- &amp; Grammatikaufgaben</string>
+    <string name="settings_writing_prompts_desc">Verwalte die Themen für das Schreib- &amp; Grammatiktraining (Tagebuch, E-Mail, Aufsatz …). Wähle das Standardthema; du kannst es auch vor dem Schreiben wechseln.</string>
+    <string name="settings_new_writing_prompt">Neue Schreibaufgabe</string>
+    <string name="settings_writing_prompt_new">Neue Schreibaufgabe</string>
+    <string name="settings_writing_prompt_edit">Schreibaufgabe bearbeiten</string>
+    <string name="settings_writing_prompt_text">Worüber soll geschrieben werden?</string>
+    <string name="settings_writing_use_my_words">Meine Vokabeln verwenden</string>
 </resources>

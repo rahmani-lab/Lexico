@@ -602,7 +602,7 @@ private fun DuplicateWarning() {
         ) {
             Icon(Icons.Filled.Warning, contentDescription = null, modifier = Modifier.size(18.dp))
             Text(
-                "This word already exists in this deck.",
+                "This word with the same part of speech is already in this deck — it can't be saved twice.",
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Medium
             )
