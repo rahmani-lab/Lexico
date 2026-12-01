@@ -259,4 +259,18 @@
     <string name="settings_quick_lookup_in_app_desc">ابحث عن الكلمات داخل LingoDo فقط (مثلًا في شاشة القراءة).</string>
     <string name="settings_quick_lookup_system">داخل التطبيق + على مستوى النظام</string>
     <string name="settings_quick_lookup_system_desc">يضيف «LingoDo» أيضًا إلى قائمة تحديد النص في التطبيقات الأخرى (المتصفح، عارض PDF، الرسائل).</string>
+
+    <!-- AI model / fallback / dictionary cache -->
+    <string name="settings_ai_model">معرّف النموذج</string>
+    <string name="settings_ai_model_hint">النماذج المجانية تتغير كثيرًا. إذا تم تقييد نموذج أو إزالته، فاختر نموذجًا آخر أو اكتب أي معرّف نموذج (نماذج OpenRouter المجانية تنتهي بـ :free).</string>
+    <string name="settings_ai_model_reset">إعادة الضبط الافتراضي</string>
+    <string name="settings_ai_fallback">مزوّد احتياطي (اختياري)</string>
+    <string name="settings_ai_fallback_none">لا شيء</string>
+    <string name="settings_ai_fallback_desc">يُستخدم تلقائيًا إذا تم تقييد المزوّد الأساسي أو فشل.</string>
+    <string name="settings_ai_fallback_key_label">مفتاح API لـ %s (احتياطي)</string>
+    <string name="settings_ai_fallback_key_saved">تم حفظ مفتاح احتياطي لـ %s.</string>
+    <string name="settings_dictionary_cache_desc">تُحفظ الكلمات المبحوث عنها على هذا الجهاز، فيكون تكرارها فوريًا ويعمل دون اتصال ولا يستهلك حصة API. استخدم «ابحث مرة أخرى» لتحديث كلمة.</string>
+    <string name="settings_dictionary_cache_clear">مسح ذاكرة القاموس المؤقتة</string>
+    <string name="settings_dictionary_cache_count">%d محفوظة</string>
+    <string name="lookup_from_cache">من الذاكرة المحلية (دون اتصال)</string>
 </resources>

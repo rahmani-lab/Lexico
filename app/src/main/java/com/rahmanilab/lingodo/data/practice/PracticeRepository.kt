@@ -1,8 +1,7 @@
 package com.rahmanilab.lingodo.data.practice
 
-import com.rahmanilab.lingodo.data.autofill.LlmClient
+import com.rahmanilab.lingodo.data.autofill.AiChatService
 import com.rahmanilab.lingodo.data.local.LingoDoDatabase
-import com.rahmanilab.lingodo.data.repository.AiConfigRepository
 import com.rahmanilab.lingodo.data.repository.LanguagePairRepository
 import com.rahmanilab.lingodo.data.repository.ReviewRepository
 import com.rahmanilab.lingodo.data.repository.StatsRepository
@@ -10,6 +9,7 @@ import com.rahmanilab.lingodo.domain.model.Rating
 import com.rahmanilab.lingodo.domain.practice.PracticeContext
 import com.rahmanilab.lingodo.domain.practice.PracticeExercise
 import com.rahmanilab.lingodo.domain.practice.PracticeStyle
+import com.rahmanilab.lingodo.util.AiJson
 import com.rahmanilab.lingodo.util.TextUtils
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -23,8 +23,7 @@ class PracticeRepository(
     private val db: LingoDoDatabase,
     private val statsRepository: StatsRepository,
     private val languagePairRepository: LanguagePairRepository,
-    private val aiConfig: AiConfigRepository,
-    private val llm: LlmClient,
+    private val aiChat: AiChatService,
     private val reviewRepository: ReviewRepository
 ) {
 
@@ -59,14 +58,14 @@ class PracticeRepository(
     /** AI-written motivational progress note. */
     suspend fun generateReport(): Result<String> {
         val ctx = buildContext()
-        val provider = aiConfig.currentProvider()
-        val key = aiConfig.getKey(provider)?.takeIf { it.isNotBlank() }
-            ?: return Result.failure(IllegalStateException("Add an AI key in Settings → AI Auto-fill."))
+        if (!aiChat.isConfigured()) {
+            return Result.failure(IllegalStateException("Add an AI key in Settings → AI Auto-fill."))
+        }
         val system = "You are an encouraging language coach. Reply in plain text, 3–4 sentences, no markdown."
         val user = "Write a motivating progress note for a ${ctx.targetLanguage} learner. Data: ${ctx.summary} " +
             "Mastered: ${ctx.mastered.joinToString(", ").ifBlank { "none yet" }}. " +
             "Struggling with: ${ctx.troublesome.joinToString(", ").ifBlank { "nothing" }}."
-        return runCatching { llm.chat(provider, provider.defaultModel, key, system, user).trim() }
+        return runCatching { aiChat.chat(system, user).trim() }
     }
 
     /**
@@ -82,9 +81,9 @@ class PracticeRepository(
         if (!ctx.hasWords) {
             return Result.failure(IllegalStateException("Study a few cards first to unlock Smart Practice."))
         }
-        val provider = aiConfig.currentProvider()
-        val key = aiConfig.getKey(provider)?.takeIf { it.isNotBlank() }
-            ?: return Result.failure(IllegalStateException("Add an AI key in Settings → AI Auto-fill."))
+        if (!aiChat.isConfigured()) {
+            return Result.failure(IllegalStateException("Add an AI key in Settings → AI Auto-fill."))
+        }
 
         val words = (ctx.troublesome + ctx.mastered).distinct().take(count)
         val system = "You are a ${ctx.targetLanguage} teacher. Respond with ONLY a minified JSON array, no markdown."
@@ -103,9 +102,9 @@ class PracticeRepository(
             "- NEVER use any third language, transliteration, romanization or script other than " +
             "those two. Do not add explanations, labels, parentheses or notes in any other language."
 
-        val raw = runCatching { llm.chat(provider, provider.defaultModel, key, system, user) }
+        val raw = runCatching { aiChat.chat(system, user, jsonMode = true) }
             .getOrElse { return Result.failure(it) }
-        val arr = extractJsonArray(raw)
+        val arr = AiJson.extractArray(raw)
             ?: return Result.failure(IllegalStateException("Couldn't read the AI response."))
         val dtos = runCatching { json.decodeFromString<List<ExerciseDto>>(arr) }
             .getOrElse { return Result.failure(it) }
@@ -177,12 +176,6 @@ class PracticeRepository(
 
         const val WORD_LIMIT = 8
         const val MATURE_DAYS = 21
-    }
-
-    private fun extractJsonArray(raw: String): String? {
-        val start = raw.indexOf('[')
-        val end = raw.lastIndexOf(']')
-        return if (start in 0 until end) raw.substring(start, end + 1) else null
     }
 
     @Serializable

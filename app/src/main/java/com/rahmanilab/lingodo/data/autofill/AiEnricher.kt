@@ -1,6 +1,6 @@
 package com.rahmanilab.lingodo.data.autofill
 
-import com.rahmanilab.lingodo.data.repository.AiConfigRepository
+import com.rahmanilab.lingodo.util.AiJson
 import com.rahmanilab.lingodo.domain.autofill.AutoFillData
 import com.rahmanilab.lingodo.domain.model.Example
 import com.rahmanilab.lingodo.domain.model.WordForm
@@ -15,8 +15,7 @@ import kotlinx.serialization.json.Json
  * the model doesn't return usable JSON.
  */
 class AiEnricher(
-    private val aiConfig: AiConfigRepository,
-    private val llm: LlmClient
+    private val aiChat: AiChatService
 ) {
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -28,19 +27,17 @@ class AiEnricher(
         partOfSpeech: String = "",
         context: String = ""
     ): AutoFillData? {
-        val provider = aiConfig.currentProvider()
-        val key = aiConfig.getKey(provider)?.takeIf { it.isNotBlank() } ?: return null
+        if (!aiChat.isConfigured()) return null
 
         val system = "You are an expert lexicographer for the language-learning app Lingodo. " +
             "Return ONLY a raw JSON object with NO markdown formatting, NO backticks, and NO extra text."
-        val raw = llm.chat(
-            provider,
-            provider.defaultModel,
-            key,
+        // Failures propagate (as AiException) so the caller can show an actionable message.
+        val raw = aiChat.chat(
             system,
-            buildPrompt(word, sourceName, targetName, partOfSpeech.trim(), context)
+            buildPrompt(word, sourceName, targetName, partOfSpeech.trim(), context),
+            jsonMode = true
         )
-        val jsonText = extractJsonObject(raw) ?: return null
+        val jsonText = AiJson.extractObject(raw) ?: return null
         val dto = runCatching { json.decodeFromString<AiFillDto>(jsonText) }.getOrNull() ?: return null
         return dto.toData()
     }
@@ -103,13 +100,6 @@ class AiEnricher(
           "tags": ["part_of_speech", "cefr_level_or_topic"]
         }
         """.trimIndent()
-    }
-
-    /** Models sometimes wrap JSON in prose or ``` fences; take the outermost object. */
-    private fun extractJsonObject(raw: String): String? {
-        val start = raw.indexOf('{')
-        val end = raw.lastIndexOf('}')
-        return if (start in 0 until end) raw.substring(start, end + 1) else null
     }
 
     @Serializable

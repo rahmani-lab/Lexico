@@ -255,4 +255,18 @@
     <string name="settings_quick_lookup_in_app_desc">LingoDo の中（読書画面など）でのみ単語を調べます。</string>
     <string name="settings_quick_lookup_system">アプリ内＋システム全体</string>
     <string name="settings_quick_lookup_system_desc">他のアプリ（ブラウザ、PDF ビューア、メッセージ）のテキスト選択メニューにも「LingoDo」を追加します。</string>
+
+    <!-- AI model / fallback / dictionary cache -->
+    <string name="settings_ai_model">モデル ID</string>
+    <string name="settings_ai_model_hint">無料モデルはよく変わります。制限されたり廃止されたりした場合は、別のプリセットを選ぶか、任意のモデル ID を入力してください（OpenRouter の無料モデルは :free で終わります）。</string>
+    <string name="settings_ai_model_reset">既定に戻す</string>
+    <string name="settings_ai_fallback">フォールバックプロバイダー（任意）</string>
+    <string name="settings_ai_fallback_none">なし</string>
+    <string name="settings_ai_fallback_desc">メインのプロバイダーが制限または失敗したときに自動で使われます。</string>
+    <string name="settings_ai_fallback_key_label">%s の API キー（フォールバック）</string>
+    <string name="settings_ai_fallback_key_saved">%s のフォールバックキーが保存されています。</string>
+    <string name="settings_dictionary_cache_desc">調べた単語はこの端末に保存されるため、再検索は即時で、オフラインでも動作し、API の利用枠を消費しません。「もう一度調べる」で単語を更新できます。</string>
+    <string name="settings_dictionary_cache_clear">辞書キャッシュを消去</string>
+    <string name="settings_dictionary_cache_count">%d 件保存済み</string>
+    <string name="lookup_from_cache">ローカルキャッシュから（オフライン）</string>
 </resources>

@@ -46,6 +46,8 @@ data class WordLookup(
     val endExclusive: Int = -1,
     val loading: Boolean = true,
     val error: String? = null,
+    /** Served from the local cache (instant, offline). */
+    val fromCache: Boolean = false,
     val phonetic: String = "",
     val partOfSpeech: String = "",
     val meaning: String = "",
@@ -194,33 +196,39 @@ class WordLookupViewModel(
         viewModelScope.launch {
             ready.await()
             _uiState.update { it.copy(lookup = lookup) }
-            runLookup(pinnedPos = "")
+            runLookup(pinnedPos = "", refresh = false)
         }
     }
 
     // --- lookup ---
 
-    /** Re-run the lookup for the sense the user picked in the part-of-speech field. */
+    /**
+     * Re-run the lookup for the sense the user picked in the part-of-speech field. This bypasses
+     * the local cache and overwrites its entry with the fresh result.
+     */
     fun lookUpAgain() {
         val lookup = _uiState.value.lookup ?: return
-        runLookup(pinnedPos = lookup.partOfSpeech.trim())
+        runLookup(pinnedPos = lookup.partOfSpeech.trim(), refresh = true)
     }
 
-    private fun runLookup(pinnedPos: String) {
+    private fun runLookup(pinnedPos: String, refresh: Boolean) {
         val current = _uiState.value.lookup ?: return
         val pair = lookupPair
         val source = pair?.sourceCode ?: "fa"
         val target = pair?.targetCode ?: "en"
         lookupJob?.cancel()
         lookupJob = viewModelScope.launch {
-            setLookup { it.copy(loading = true, error = null) }
+            setLookup { it.copy(loading = true, error = null, fromCache = false) }
             // The sentence is passed along so the AI tier can pick the sense that fits.
-            when (val outcome = autoFillEngine.enrich(current.word, source, target, pinnedPos, current.sentence)) {
+            when (val outcome = autoFillEngine.enrich(current.word, source, target, pinnedPos, current.sentence, refresh)) {
                 is AutoFillOutcome.Success -> {
                     val d = outcome.data
                     setLookup {
                         it.copy(
                             loading = false,
+                            // A non-fatal AI problem (e.g. rate limit) is shown beside the result.
+                            error = d.warning.ifBlank { null },
+                            fromCache = d.fromCache,
                             phonetic = d.phonetic,
                             partOfSpeech = d.partOfSpeech.ifBlank { pinnedPos },
                             meaning = d.meaning,
@@ -250,7 +258,7 @@ class WordLookupViewModel(
             lookupPair = pair
             val lookup = _uiState.value.lookup
             if (lookup != null) {
-                runLookup(pinnedPos = lookup.partOfSpeech.trim())
+                runLookup(pinnedPos = lookup.partOfSpeech.trim(), refresh = false)
                 return
             }
         }

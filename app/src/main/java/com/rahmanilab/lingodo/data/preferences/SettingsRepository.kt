@@ -93,6 +93,30 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setActivePracticeStyleId(id: String) = edit { it[Keys.ACTIVE_PRACTICE_STYLE] = id }
 
+    // --- AI model per provider, and the optional fallback provider ---
+
+    fun aiModel(providerName: String): Flow<String> =
+        context.dataStore.data.map { it[modelKey(providerName)] ?: "" }
+
+    suspend fun currentAiModel(providerName: String): String =
+        context.dataStore.data.first()[modelKey(providerName)] ?: ""
+
+    suspend fun setAiModel(providerName: String, model: String) = edit {
+        if (model.isBlank()) it.remove(modelKey(providerName)) else it[modelKey(providerName)] = model.trim()
+    }
+
+    val aiFallbackProviderName: Flow<String> =
+        context.dataStore.data.map { it[Keys.AI_FALLBACK] ?: "" }
+
+    suspend fun currentAiFallbackProviderName(): String =
+        context.dataStore.data.first()[Keys.AI_FALLBACK] ?: ""
+
+    suspend fun setAiFallbackProviderName(name: String) = edit {
+        if (name.isBlank()) it.remove(Keys.AI_FALLBACK) else it[Keys.AI_FALLBACK] = name
+    }
+
+    private fun modelKey(providerName: String) = stringPreferencesKey("ai_model_$providerName")
+
     // --- Writing & Grammar prompts (separate from the vocabulary Smart Practice styles) ---
 
     val customWritingPromptsJson: Flow<String> =
@@ -220,6 +244,7 @@ class SettingsRepository(private val context: Context) {
         val SEEDED = booleanPreferencesKey("seeded")
         val NEW_STUDIED_DAY = longPreferencesKey("new_studied_day")
         val NEW_STUDIED_COUNT = intPreferencesKey("new_studied_count")
+        val AI_FALLBACK = stringPreferencesKey("ai_fallback_provider")
         val WRITING_PROMPTS = stringPreferencesKey("writing_prompts")
         val ACTIVE_WRITING_PROMPT = stringPreferencesKey("active_writing_prompt")
         val LAST_VOCAB_DECK = longPreferencesKey("last_vocab_deck_id")

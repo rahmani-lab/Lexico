@@ -8,7 +8,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 /**
- * A minimal BYOK chat client. OpenAI, Groq and DeepSeek share the OpenAI-compatible
+ * A minimal BYOK chat client. OpenAI, Groq, OpenRouter and DeepSeek share the OpenAI-compatible
  * `/chat/completions` shape; Anthropic Claude uses `/v1/messages`; Google Gemini uses its native
  * `v1beta/models/{model}:generateContent` endpoint. Returns the model's raw text reply.
  *
@@ -24,10 +24,12 @@ class LlmClient {
         model: String,
         apiKey: String,
         systemPrompt: String,
-        userPrompt: String
+        userPrompt: String,
+        /** The reply must be a JSON document; Gemini is then asked for `application/json` output. */
+        jsonMode: Boolean = false
     ): String = when (provider) {
         AiProvider.CLAUDE -> anthropic(provider, model, apiKey, systemPrompt, userPrompt)
-        AiProvider.GEMINI -> gemini(provider, model, apiKey, systemPrompt, userPrompt)
+        AiProvider.GEMINI -> gemini(provider, model, apiKey, systemPrompt, userPrompt, jsonMode)
         else -> openAiCompatible(provider, model, apiKey, systemPrompt, userPrompt)
     }
 
@@ -46,7 +48,15 @@ class LlmClient {
                 temperature = TEMPERATURE
             )
         )
-        val response = HttpJson.postJson(url, body, mapOf("Authorization" to "Bearer $apiKey"))
+        val headers = buildMap {
+            put("Authorization", "Bearer $apiKey")
+            // OpenRouter asks apps to identify themselves (used for its app rankings / abuse control).
+            if (provider == AiProvider.OPENROUTER) {
+                put("HTTP-Referer", OPENROUTER_REFERER)
+                put("X-Title", OPENROUTER_TITLE)
+            }
+        }
+        val response = HttpJson.postJson(url, body, headers)
         return json.decodeFromString<ChatResponse>(response)
             .choices.firstOrNull()?.message?.content.orEmpty()
     }
@@ -87,14 +97,19 @@ class LlmClient {
         model: String,
         apiKey: String,
         systemPrompt: String,
-        userPrompt: String
+        userPrompt: String,
+        jsonMode: Boolean
     ): String {
         val url = "${provider.defaultBaseUrl.trimEnd('/')}/models/$model:generateContent"
         val body = json.encodeToString(
             GeminiRequest(
                 systemInstruction = GeminiContent(parts = listOf(GeminiPart(systemPrompt))),
                 contents = listOf(GeminiContent(role = "user", parts = listOf(GeminiPart(userPrompt)))),
-                generationConfig = GeminiConfig(temperature = TEMPERATURE)
+                generationConfig = GeminiConfig(
+                    temperature = TEMPERATURE,
+                    // Makes Gemini emit bare JSON (no ``` fences / prose); safe with Persian and other scripts.
+                    responseMimeType = if (jsonMode) "application/json" else null
+                )
             )
         )
         val response = HttpJson.postJson(url, body, mapOf("x-goog-api-key" to apiKey))
@@ -153,7 +168,7 @@ class LlmClient {
     private data class GeminiPart(val text: String = "")
 
     @Serializable
-    private data class GeminiConfig(val temperature: Double)
+    private data class GeminiConfig(val temperature: Double, val responseMimeType: String? = null)
 
     @Serializable
     private data class GeminiResponse(val candidates: List<GeminiCandidate> = emptyList())
@@ -164,5 +179,9 @@ class LlmClient {
     private companion object {
         /** Low temperature keeps structured JSON output stable and avoids garbled replies. */
         const val TEMPERATURE = 0.2
+
+        /** OpenRouter's recommended attribution headers. */
+        const val OPENROUTER_REFERER = "https://lingodo.app"
+        const val OPENROUTER_TITLE = "LingoDo"
     }
 }

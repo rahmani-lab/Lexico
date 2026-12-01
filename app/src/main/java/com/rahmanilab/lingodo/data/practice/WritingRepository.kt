@@ -1,14 +1,14 @@
 package com.rahmanilab.lingodo.data.practice
 
-import com.rahmanilab.lingodo.data.autofill.LlmClient
+import com.rahmanilab.lingodo.data.autofill.AiChatService
 import com.rahmanilab.lingodo.data.local.LingoDoDatabase
-import com.rahmanilab.lingodo.data.repository.AiConfigRepository
 import com.rahmanilab.lingodo.data.repository.ReviewRepository
 import com.rahmanilab.lingodo.domain.model.Rating
 import com.rahmanilab.lingodo.domain.practice.TipHighlight
 import com.rahmanilab.lingodo.domain.practice.WritingAnalysis
 import com.rahmanilab.lingodo.domain.practice.WritingPrompt
 import com.rahmanilab.lingodo.domain.practice.WritingTopic
+import com.rahmanilab.lingodo.util.AiJson
 import kotlinx.serialization.json.Json
 
 /**
@@ -19,8 +19,7 @@ import kotlinx.serialization.json.Json
 class WritingRepository(
     private val db: LingoDoDatabase,
     private val practiceRepository: PracticeRepository,
-    private val aiConfig: AiConfigRepository,
-    private val llm: LlmClient,
+    private val aiChat: AiChatService,
     private val reviewRepository: ReviewRepository
 ) {
 
@@ -59,9 +58,9 @@ class WritingRepository(
             return Result.failure(IllegalStateException("Write something first, then tap Check My Writing."))
         }
         val ctx = practiceRepository.buildContext()
-        val provider = aiConfig.currentProvider()
-        val key = aiConfig.getKey(provider)?.takeIf { it.isNotBlank() }
-            ?: return Result.failure(IllegalStateException("Add an AI key in Settings → AI Auto-fill."))
+        if (!aiChat.isConfigured()) {
+            return Result.failure(IllegalStateException("Add an AI key in Settings → AI Auto-fill."))
+        }
 
         val system = """
             You are an expert ${ctx.targetLanguage} writing coach.
@@ -93,9 +92,9 @@ class WritingRepository(
             append("User's text:\n$text")
         }
 
-        val raw = runCatching { llm.chat(provider, provider.defaultModel, key, system, user) }
+        val raw = runCatching { aiChat.chat(system, user, jsonMode = true) }
             .getOrElse { return Result.failure(it) }
-        val objectJson = extractJsonObject(raw)
+        val objectJson = AiJson.extractObject(raw)
             ?: return Result.failure(IllegalStateException("Couldn't read the AI response."))
         val analysis = runCatching { json.decodeFromString<WritingAnalysis>(objectJson) }
             .getOrElse { return Result.failure(it) }
@@ -145,10 +144,4 @@ class WritingRepository(
     private fun containsWord(text: String, word: String): Boolean =
         Regex("(?<![\\p{L}])${Regex.escape(word)}(?![\\p{L}])", RegexOption.IGNORE_CASE)
             .containsMatchIn(text)
-
-    private fun extractJsonObject(raw: String): String? {
-        val start = raw.indexOf('{')
-        val end = raw.lastIndexOf('}')
-        return if (start in 0 until end) raw.substring(start, end + 1) else null
-    }
 }

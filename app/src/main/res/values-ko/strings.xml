@@ -255,4 +255,18 @@
     <string name="settings_quick_lookup_in_app_desc">LingoDo 안(예: 읽기 화면)에서만 단어를 찾습니다.</string>
     <string name="settings_quick_lookup_system">앱 안 + 시스템 전체</string>
     <string name="settings_quick_lookup_system_desc">다른 앱(브라우저, PDF 뷰어, 메시지)의 텍스트 선택 메뉴에도 “LingoDo”를 추가합니다.</string>
+
+    <!-- AI model / fallback / dictionary cache -->
+    <string name="settings_ai_model">모델 ID</string>
+    <string name="settings_ai_model_hint">무료 모델은 자주 바뀝니다. 제한되었거나 사라졌다면 다른 프리셋을 고르거나 아무 모델 ID나 입력하세요(OpenRouter 무료 모델은 :free로 끝납니다).</string>
+    <string name="settings_ai_model_reset">기본값으로 되돌리기</string>
+    <string name="settings_ai_fallback">대체 제공자(선택)</string>
+    <string name="settings_ai_fallback_none">없음</string>
+    <string name="settings_ai_fallback_desc">기본 제공자가 제한되거나 실패하면 자동으로 사용됩니다.</string>
+    <string name="settings_ai_fallback_key_label">%s API 키(대체)</string>
+    <string name="settings_ai_fallback_key_saved">%s의 대체 키가 저장되어 있습니다.</string>
+    <string name="settings_dictionary_cache_desc">찾아본 단어는 이 기기에 저장되어 반복 검색이 즉시 이루어지고, 오프라인에서도 작동하며 API 사용량을 쓰지 않습니다. “다시 찾기”로 단어를 새로 고칠 수 있습니다.</string>
+    <string name="settings_dictionary_cache_clear">사전 캐시 지우기</string>
+    <string name="settings_dictionary_cache_count">%d개 저장됨</string>
+    <string name="lookup_from_cache">로컬 캐시에서(오프라인)</string>
 </resources>

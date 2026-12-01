@@ -256,4 +256,18 @@
     <string name="settings_quick_lookup_in_app_desc">Wörter nur in LingoDo nachschlagen (z. B. im Lesebereich).</string>
     <string name="settings_quick_lookup_system">In der App + systemweit</string>
     <string name="settings_quick_lookup_system_desc">Fügt „LingoDo“ außerdem dem Textauswahl-Menü anderer Apps hinzu (Browser, PDF-Viewer, Nachrichten).</string>
+
+    <!-- AI model / fallback / dictionary cache -->
+    <string name="settings_ai_model">Modell-ID</string>
+    <string name="settings_ai_model_hint">Kostenlose Modelle ändern sich oft. Ist eines limitiert oder weg, wähle ein anderes oder gib eine beliebige Modell-ID ein (kostenlose OpenRouter-Modelle enden auf :free).</string>
+    <string name="settings_ai_model_reset">Auf Standard zurücksetzen</string>
+    <string name="settings_ai_fallback">Ersatzanbieter (optional)</string>
+    <string name="settings_ai_fallback_none">Keiner</string>
+    <string name="settings_ai_fallback_desc">Wird automatisch verwendet, wenn der Hauptanbieter limitiert ist oder ausfällt.</string>
+    <string name="settings_ai_fallback_key_label">API-Schlüssel für %s (Ersatz)</string>
+    <string name="settings_ai_fallback_key_saved">Ein Ersatzschlüssel für %s ist gespeichert.</string>
+    <string name="settings_dictionary_cache_desc">Nachgeschlagene Wörter werden auf diesem Gerät gespeichert – Wiederholungen sind sofort da, funktionieren offline und verbrauchen kein API-Kontingent. Mit „Erneut nachschlagen“ aktualisierst du ein Wort.</string>
+    <string name="settings_dictionary_cache_clear">Wörterbuch-Cache leeren</string>
+    <string name="settings_dictionary_cache_count">%d im Cache</string>
+    <string name="lookup_from_cache">Aus dem lokalen Cache (offline)</string>
 </resources>

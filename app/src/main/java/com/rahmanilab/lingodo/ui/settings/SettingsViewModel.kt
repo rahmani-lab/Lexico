@@ -9,6 +9,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.rahmanilab.lingodo.data.backup.ImportExportRepository
 import com.rahmanilab.lingodo.data.practice.PracticeStyleRepository
 import com.rahmanilab.lingodo.data.practice.WritingPromptRepository
+import com.rahmanilab.lingodo.data.repository.DictionaryCacheRepository
 import com.rahmanilab.lingodo.domain.model.QuickLookupMode
 import com.rahmanilab.lingodo.domain.practice.WritingPrompt
 import com.rahmanilab.lingodo.lookup.QuickLookupManager
@@ -31,6 +32,7 @@ import com.rahmanilab.lingodo.work.ReminderScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -57,7 +59,8 @@ class SettingsViewModel(
     private val deckRepository: DeckRepository,
     private val dictionaryConfigRepository: DictionaryConfigRepository,
     private val writingPromptRepository: WritingPromptRepository,
-    private val quickLookupManager: QuickLookupManager
+    private val quickLookupManager: QuickLookupManager,
+    private val dictionaryCacheRepository: DictionaryCacheRepository
 ) : ViewModel() {
 
     /** The active pair's target language — drives the TTS locale, voice list and voice test. */
@@ -91,6 +94,57 @@ class SettingsViewModel(
     val hasApiKey: StateFlow<Boolean> = aiConfigRepository.provider
         .map { aiConfigRepository.hasKey(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    // --- model id + fallback provider ---
+
+    /** The model id in use for the selected provider (custom, or the provider's default). */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val aiModel: StateFlow<String> = aiConfigRepository.provider
+        .flatMapLatest { aiConfigRepository.modelFor(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AiProvider.GEMINI.defaultModel)
+
+    fun setAiModel(model: String) = launch {
+        aiConfigRepository.setModel(aiConfigRepository.currentProvider(), model)
+        _messages.tryEmit("Model saved.")
+    }
+
+    /** Back to the provider's built-in default model. */
+    fun resetAiModel() = launch { aiConfigRepository.setModel(aiConfigRepository.currentProvider(), "") }
+
+    val aiFallback: StateFlow<AiProvider?> = aiConfigRepository.fallbackProvider
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val keyChanges = MutableStateFlow(0)
+
+    val hasFallbackKey: StateFlow<Boolean> = combine(aiConfigRepository.fallbackProvider, keyChanges) { p, _ -> p }
+        .map { p -> p != null && aiConfigRepository.hasKey(p) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun setAiFallback(provider: AiProvider?) = launch { aiConfigRepository.setFallback(provider) }
+
+    fun saveFallbackKey(key: String) = launch {
+        val provider = aiConfigRepository.currentFallback() ?: return@launch
+        if (key.isBlank()) return@launch
+        aiConfigRepository.setKey(provider, key)
+        keyChanges.value++
+        _messages.tryEmit("Fallback key saved securely on this device.")
+    }
+
+    fun clearFallbackKey() = launch {
+        val provider = aiConfigRepository.currentFallback() ?: return@launch
+        aiConfigRepository.clearKey(provider)
+        keyChanges.value++
+    }
+
+    // --- dictionary cache ---
+
+    val dictionaryCacheCount: StateFlow<Int> = dictionaryCacheRepository.count
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+    fun clearDictionaryCache() = launch {
+        dictionaryCacheRepository.clear()
+        _messages.tryEmit("Dictionary cache cleared.")
+    }
 
     val practiceStyles: StateFlow<List<PracticeStyle>> = practiceStyleRepository.styles
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PracticeStyle.presets)
@@ -281,7 +335,8 @@ class SettingsViewModel(
                     appContainer.deckRepository,
                     appContainer.dictionaryConfigRepository,
                     appContainer.writingPromptRepository,
-                    appContainer.quickLookupManager
+                    appContainer.quickLookupManager,
+                    appContainer.dictionaryCacheRepository
                 )
             }
         }

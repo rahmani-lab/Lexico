@@ -81,6 +81,13 @@ fun WordLookupSheet(state: WordLookupUiState, viewModel: WordLookupViewModel) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 Text(stringResource(R.string.reading_looking_up), style = MaterialTheme.typography.bodySmall)
             }
+            if (lookup.fromCache && !lookup.loading) {
+                Text(
+                    stringResource(R.string.lookup_from_cache),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
             lookup.error?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }

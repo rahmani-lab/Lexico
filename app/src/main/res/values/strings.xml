@@ -258,4 +258,18 @@
     <string name="settings_quick_lookup_in_app_desc">Look up words only inside LingoDo (for example on the Reading screen).</string>
     <string name="settings_quick_lookup_system">In-app + system-wide</string>
     <string name="settings_quick_lookup_system_desc">Also adds “LingoDo” to the text-selection menu of other apps (browser, PDF viewer, messages).</string>
+
+    <!-- AI model / fallback / dictionary cache -->
+    <string name="settings_ai_model">Model ID</string>
+    <string name="settings_ai_model_hint">Free models change often. If one is rate-limited or gone, pick another preset or type any model ID (OpenRouter free models end in :free).</string>
+    <string name="settings_ai_model_reset">Reset to default</string>
+    <string name="settings_ai_fallback">Fallback provider (optional)</string>
+    <string name="settings_ai_fallback_none">None</string>
+    <string name="settings_ai_fallback_desc">Used automatically if the main provider is rate-limited or fails.</string>
+    <string name="settings_ai_fallback_key_label">API key for %s (fallback)</string>
+    <string name="settings_ai_fallback_key_saved">A fallback key is saved for %s.</string>
+    <string name="settings_dictionary_cache_desc">Looked-up words are stored on this device, so repeats are instant, work offline and use no API quota. Use “Look up again” to refresh a word.</string>
+    <string name="settings_dictionary_cache_clear">Clear dictionary cache</string>
+    <string name="settings_dictionary_cache_count">%d cached</string>
+    <string name="lookup_from_cache">From local cache (offline)</string>
 </resources>

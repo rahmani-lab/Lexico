@@ -2,6 +2,7 @@ package com.rahmanilab.lingodo.di
 
 import android.content.Context
 import com.rahmanilab.lingodo.data.DatabaseSeeder
+import com.rahmanilab.lingodo.data.autofill.AiChatService
 import com.rahmanilab.lingodo.data.autofill.AiEnricher
 import com.rahmanilab.lingodo.data.autofill.DefaultAutoFillEngine
 import com.rahmanilab.lingodo.data.autofill.DictionaryClient
@@ -15,6 +16,7 @@ import com.rahmanilab.lingodo.data.practice.WritingRepository
 import com.rahmanilab.lingodo.data.practice.PracticeStyleRepository
 import com.rahmanilab.lingodo.data.preferences.SettingsRepository
 import com.rahmanilab.lingodo.data.repository.AiConfigRepository
+import com.rahmanilab.lingodo.data.repository.DictionaryCacheRepository
 import com.rahmanilab.lingodo.data.repository.DictionaryConfigRepository
 import com.rahmanilab.lingodo.data.repository.CardRepository
 import com.rahmanilab.lingodo.data.repository.DeckRepository
@@ -91,9 +93,13 @@ class AppContainer(context: Context) {
         DictionaryConfigRepository(settingsRepository, secureKeyStore)
     }
 
+    val dictionaryCacheRepository: DictionaryCacheRepository by lazy { DictionaryCacheRepository(database) }
+
     val llmClient: LlmClient by lazy { LlmClient() }
 
-    val aiEnricher: AiEnricher by lazy { AiEnricher(aiConfigRepository, llmClient) }
+    val aiChatService: AiChatService by lazy { AiChatService(aiConfigRepository, llmClient) }
+
+    val aiEnricher: AiEnricher by lazy { AiEnricher(aiChatService) }
 
     val autoFillEngine: AutoFillEngine by lazy {
         DefaultAutoFillEngine(
@@ -101,18 +107,19 @@ class AppContainer(context: Context) {
             dictionaryClient,
             merriamWebsterClient,
             dictionaryConfigRepository,
-            aiEnricher
+            aiEnricher,
+            dictionaryCacheRepository
         )
     }
 
     val practiceRepository: PracticeRepository by lazy {
         PracticeRepository(
-            database, statsRepository, languagePairRepository, aiConfigRepository, llmClient, reviewRepository
+            database, statsRepository, languagePairRepository, aiChatService, reviewRepository
         )
     }
 
     val writingRepository: WritingRepository by lazy {
-        WritingRepository(database, practiceRepository, aiConfigRepository, llmClient, reviewRepository)
+        WritingRepository(database, practiceRepository, aiChatService, reviewRepository)
     }
 
     val writingPromptRepository: WritingPromptRepository by lazy {

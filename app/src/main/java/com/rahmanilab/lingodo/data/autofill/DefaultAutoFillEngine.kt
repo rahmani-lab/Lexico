@@ -2,6 +2,7 @@ package com.rahmanilab.lingodo.data.autofill
 
 import com.rahmanilab.lingodo.data.net.AiErrors
 import com.rahmanilab.lingodo.data.repository.AiConfigRepository
+import com.rahmanilab.lingodo.data.repository.DictionaryCacheRepository
 import com.rahmanilab.lingodo.data.repository.DictionaryConfigRepository
 import com.rahmanilab.lingodo.domain.autofill.AutoFillData
 import com.rahmanilab.lingodo.domain.autofill.AutoFillEngine
@@ -22,7 +23,8 @@ class DefaultAutoFillEngine(
     private val dictionaryClient: DictionaryClient,
     private val merriamWebsterClient: MerriamWebsterClient,
     private val dictionaryConfig: DictionaryConfigRepository,
-    private val aiEnricher: AiEnricher
+    private val aiEnricher: AiEnricher,
+    private val cache: DictionaryCacheRepository
 ) : AutoFillEngine {
 
     /**
@@ -49,7 +51,8 @@ class DefaultAutoFillEngine(
         sourceCode: String,
         targetCode: String,
         partOfSpeech: String,
-        context: String
+        context: String,
+        refresh: Boolean
     ): AutoFillOutcome {
         val trimmed = word.trim()
         if (trimmed.isBlank()) return AutoFillOutcome.Unavailable("Type a word first, then tap auto-fill.")
@@ -57,6 +60,13 @@ class DefaultAutoFillEngine(
         val sourceName = cleanName(sourceCode)
         val targetName = cleanName(targetCode)
         val pos = partOfSpeech.trim()
+
+        // 1. Local cache: instant, offline, no API usage. Skipped when the user asks to refresh.
+        if (!refresh) {
+            runCatching { cache.get(trimmed, pos, sourceCode, targetCode) }.getOrNull()?.let {
+                return AutoFillOutcome.Success(it)
+            }
+        }
 
         val dictionary = lookUpDictionary(trimmed, targetCode, pos)
 
@@ -77,7 +87,21 @@ class DefaultAutoFillEngine(
             }
         }
 
-        return AutoFillOutcome.Success(merge(dictionary, aiData, pos, contextual = context.isNotBlank() && aiData != null))
+        val merged = merge(dictionary, aiData, pos, contextual = context.isNotBlank() && aiData != null)
+
+        // The AI was configured but failed (rate limit, bad model…): show what we have plus the
+        // reason, and don't cache the incomplete result.
+        val aiFailure = aiResult.exceptionOrNull()
+        if (aiFailure != null) {
+            return AutoFillOutcome.Success(merged.copy(warning = AiErrors.friendlyMessage(aiFailure)))
+        }
+
+        // 2. Remember the successful lookup for next time — but not a dictionary-only result when an
+        // AI key is configured yet the AI gave nothing usable (it would hide the AI data later).
+        if (aiData != null || !aiConfig.hasKeyForCurrent()) {
+            runCatching { cache.put(trimmed, pos, sourceCode, targetCode, merged) }
+        }
+        return AutoFillOutcome.Success(merged)
     }
 
     private fun merge(
