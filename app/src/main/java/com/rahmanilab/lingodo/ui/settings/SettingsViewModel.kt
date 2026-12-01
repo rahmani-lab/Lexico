@@ -9,7 +9,10 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.rahmanilab.lingodo.data.backup.ImportExportRepository
 import com.rahmanilab.lingodo.data.practice.PracticeStyleRepository
 import com.rahmanilab.lingodo.data.practice.WritingPromptRepository
+import com.rahmanilab.lingodo.data.autofill.AiChatService
+import com.rahmanilab.lingodo.data.net.AiErrors
 import com.rahmanilab.lingodo.data.repository.DictionaryCacheRepository
+import com.rahmanilab.lingodo.data.translate.OfflineTranslator
 import com.rahmanilab.lingodo.domain.model.QuickLookupMode
 import com.rahmanilab.lingodo.domain.practice.WritingPrompt
 import com.rahmanilab.lingodo.lookup.QuickLookupManager
@@ -60,7 +63,9 @@ class SettingsViewModel(
     private val dictionaryConfigRepository: DictionaryConfigRepository,
     private val writingPromptRepository: WritingPromptRepository,
     private val quickLookupManager: QuickLookupManager,
-    private val dictionaryCacheRepository: DictionaryCacheRepository
+    private val dictionaryCacheRepository: DictionaryCacheRepository,
+    private val offlineTranslator: OfflineTranslator,
+    private val aiChatService: AiChatService
 ) : ViewModel() {
 
     /** The active pair's target language — drives the TTS locale, voice list and voice test. */
@@ -136,6 +141,50 @@ class SettingsViewModel(
         keyChanges.value++
     }
 
+    // --- OpenRouter: live list of free models (so presets can never be stale) ---
+
+    private val _openRouterFree = MutableStateFlow<List<String>>(emptyList())
+    val openRouterFreeModels: StateFlow<List<String>> = _openRouterFree
+
+    fun refreshOpenRouterFreeModels() = launch {
+        runCatching { aiChatService.openRouterFreeModels() }
+            .onSuccess {
+                _openRouterFree.value = it
+                _messages.tryEmit("Found ${it.size} free OpenRouter models.")
+            }
+            .onFailure { _messages.tryEmit(AiErrors.friendlyMessage(it)) }
+    }
+
+    // --- offline translation (ML Kit) models ---
+
+    data class OfflineModelsUi(val downloaded: Set<String> = emptySet(), val busy: Set<String> = emptySet())
+
+    private val _offlineModels = MutableStateFlow(OfflineModelsUi())
+    val offlineModels: StateFlow<OfflineModelsUi> = _offlineModels
+
+    fun refreshOfflineModels() = launch {
+        val downloaded = runCatching { offlineTranslator.downloadedCodes() }.getOrDefault(emptySet())
+        _offlineModels.value = _offlineModels.value.copy(downloaded = downloaded)
+    }
+
+    /** Whether ML Kit has a model for [code] (some app languages may be unsupported). */
+    fun isOfflineSupported(code: String) = offlineTranslator.isSupported(code)
+
+    fun downloadOfflineModel(code: String) = launch {
+        _offlineModels.value = _offlineModels.value.copy(busy = _offlineModels.value.busy + code)
+        runCatching { offlineTranslator.download(code) }
+            .onFailure { _messages.tryEmit("Download failed — check your connection and try again.") }
+        _offlineModels.value = _offlineModels.value.copy(busy = _offlineModels.value.busy - code)
+        refreshOfflineModels()
+    }
+
+    fun deleteOfflineModel(code: String) = launch {
+        _offlineModels.value = _offlineModels.value.copy(busy = _offlineModels.value.busy + code)
+        runCatching { offlineTranslator.delete(code) }
+        _offlineModels.value = _offlineModels.value.copy(busy = _offlineModels.value.busy - code)
+        refreshOfflineModels()
+    }
+
     // --- dictionary cache ---
 
     val dictionaryCacheCount: StateFlow<Int> = dictionaryCacheRepository.count
@@ -156,7 +205,17 @@ class SettingsViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), QuickLookupMode.IN_APP)
 
     /** Saves the mode and enables/disables the system-wide PROCESS_TEXT activity accordingly. */
-    fun setQuickLookupMode(mode: QuickLookupMode) = launch { quickLookupManager.setMode(mode) }
+    fun setQuickLookupMode(mode: QuickLookupMode) = launch {
+        _quickLookupOk.value = quickLookupManager.setMode(mode)
+    }
+
+    private val _quickLookupOk = MutableStateFlow(true)
+
+    /**
+     * Whether the system state matches the chosen mode (the "LingoDo" text-selection entry is
+     * registered when system-wide is on, and absent when it is off). False means it didn't take.
+     */
+    val quickLookupOk: StateFlow<Boolean> = _quickLookupOk
 
     val writingPrompts: StateFlow<List<WritingPrompt>> = writingPromptRepository.prompts
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WritingPrompt.presets)
@@ -317,6 +376,11 @@ class SettingsViewModel(
         }
     }
 
+    init {
+        refreshOfflineModels()
+        launch { _quickLookupOk.value = quickLookupManager.syncComponentState() }
+    }
+
     private fun launch(block: suspend () -> Unit) {
         viewModelScope.launch { block() }
     }
@@ -336,7 +400,9 @@ class SettingsViewModel(
                     appContainer.dictionaryConfigRepository,
                     appContainer.writingPromptRepository,
                     appContainer.quickLookupManager,
-                    appContainer.dictionaryCacheRepository
+                    appContainer.dictionaryCacheRepository,
+                    appContainer.offlineTranslator,
+                    appContainer.aiChatService
                 )
             }
         }

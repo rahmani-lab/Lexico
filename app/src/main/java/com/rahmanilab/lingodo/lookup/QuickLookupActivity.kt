@@ -63,7 +63,9 @@ class QuickLookupActivity : ComponentActivity() {
                 }
                 LaunchedEffect(Unit) {
                     // The sheet closes on save, so confirmations/errors are shown as a toast.
-                    viewModel.messages.collect { Toast.makeText(this@QuickLookupActivity, it, Toast.LENGTH_SHORT).show() }
+                    viewModel.messages.collect {
+                        Toast.makeText(this@QuickLookupActivity, it.resolve(this@QuickLookupActivity), Toast.LENGTH_SHORT).show()
+                    }
                 }
                 // Sheet dismissed (swipe, back, or after saving) → return to the host app.
                 LaunchedEffect(state.lookup) {

@@ -112,7 +112,10 @@ fun SettingsScreen(
     val hasFallbackKey by viewModel.hasFallbackKey.collectAsStateWithLifecycle()
     val cacheCount by viewModel.dictionaryCacheCount.collectAsStateWithLifecycle()
     var fallbackKeyInput by remember { mutableStateOf("") }
+    val offlineModels by viewModel.offlineModels.collectAsStateWithLifecycle()
+    val openRouterFree by viewModel.openRouterFreeModels.collectAsStateWithLifecycle()
     val quickLookupMode by viewModel.quickLookupMode.collectAsStateWithLifecycle()
+    val quickLookupOk by viewModel.quickLookupOk.collectAsStateWithLifecycle()
     val writingPrompts by viewModel.writingPrompts.collectAsStateWithLifecycle()
     val activeWritingPromptId by viewModel.activeWritingPromptId.collectAsStateWithLifecycle()
     var editingPrompt by remember { mutableStateOf<WritingPrompt?>(null) }
@@ -424,6 +427,44 @@ fun SettingsScreen(
                 }
             }
 
+            SettingsSection(stringResource(R.string.settings_offline_translation)) {
+                Text(
+                    stringResource(R.string.settings_offline_translation_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Language.entries.filter { viewModel.isOfflineSupported(it.code) }.forEach { language ->
+                    val downloaded = language.code in offlineModels.downloaded
+                    val busy = language.code in offlineModels.busy
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(language.displayName.substringBefore(" —"), style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                stringResource(
+                                    when {
+                                        busy -> R.string.settings_offline_busy
+                                        downloaded -> R.string.settings_offline_downloaded
+                                        else -> R.string.settings_offline_not_downloaded
+                                    }
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (downloaded) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        if (downloaded) {
+                            TextButton(onClick = { viewModel.deleteOfflineModel(language.code) }, enabled = !busy) {
+                                Text(stringResource(R.string.action_delete))
+                            }
+                        } else {
+                            OutlinedButton(onClick = { viewModel.downloadOfflineModel(language.code) }, enabled = !busy) {
+                                Text(stringResource(R.string.settings_offline_download))
+                            }
+                        }
+                    }
+                }
+            }
+
             SettingsSection(stringResource(R.string.settings_quick_lookup)) {
                 Text(
                     stringResource(R.string.settings_quick_lookup_desc),
@@ -442,6 +483,17 @@ fun SettingsScreen(
                     description = stringResource(R.string.settings_quick_lookup_system_desc),
                     onSelect = { viewModel.setQuickLookupMode(QuickLookupMode.SYSTEM_WIDE) }
                 )
+                // Confirms what the system actually did, instead of leaving the user guessing.
+                if (quickLookupMode == QuickLookupMode.SYSTEM_WIDE) {
+                    Text(
+                        stringResource(
+                            if (quickLookupOk) R.string.settings_quick_lookup_active
+                            else R.string.settings_quick_lookup_failed
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (quickLookupOk) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                    )
+                }
             }
 
             SettingsSection(stringResource(R.string.settings_ai_autofill)) {
@@ -484,6 +536,8 @@ fun SettingsScreen(
                 AiModelEditor(
                     provider = aiProvider,
                     current = aiModel,
+                    extraPresets = if (aiProvider == AiProvider.OPENROUTER) openRouterFree else emptyList(),
+                    onRefreshFree = if (aiProvider == AiProvider.OPENROUTER) viewModel::refreshOpenRouterFreeModels else null,
                     onSave = viewModel::setAiModel,
                     onReset = viewModel::resetAiModel
                 )
@@ -1074,6 +1128,8 @@ private fun DictionarySourceDropdown(
 private fun AiModelEditor(
     provider: AiProvider,
     current: String,
+    extraPresets: List<String>,
+    onRefreshFree: (() -> Unit)?,
     onSave: (String) -> Unit,
     onReset: () -> Unit
 ) {
@@ -1090,7 +1146,7 @@ private fun AiModelEditor(
                 modifier = Modifier.menuAnchor().fillMaxWidth()
             )
             ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                provider.presetModels.forEach { model ->
+                (provider.presetModels + extraPresets).distinct().forEach { model ->
                     DropdownMenuItem(
                         text = { Text(model) },
                         onClick = {
@@ -1108,6 +1164,9 @@ private fun AiModelEditor(
             }
             if (current != provider.defaultModel) {
                 OutlinedButton(onClick = onReset) { Text(stringResource(R.string.settings_ai_model_reset)) }
+            }
+            if (onRefreshFree != null) {
+                OutlinedButton(onClick = onRefreshFree) { Text(stringResource(R.string.settings_ai_refresh_free)) }
             }
         }
         Text(

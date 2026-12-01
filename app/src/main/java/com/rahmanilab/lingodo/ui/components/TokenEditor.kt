@@ -1,5 +1,6 @@
 package com.rahmanilab.lingodo.ui.components
 
+import com.rahmanilab.lingodo.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 /**
@@ -65,7 +67,7 @@ fun TokenEditor(
             keyboardActions = KeyboardActions(onDone = { commit() }),
             trailingIcon = {
                 IconButton(onClick = { commit() }) {
-                    Icon(Icons.Filled.Add, contentDescription = "Add")
+                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.action_add))
                 }
             }
         )
@@ -80,7 +82,7 @@ fun TokenEditor(
                         trailingIcon = {
                             Icon(
                                 Icons.Filled.Close,
-                                contentDescription = "Remove $token",
+                                contentDescription = stringResource(R.string.action_remove_item, token),
                                 modifier = Modifier.size(16.dp)
                             )
                         }

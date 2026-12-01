@@ -1,12 +1,6 @@
 package com.rahmanilab.lingodo.data.autofill
 
 import com.rahmanilab.lingodo.util.AiJson
-import com.rahmanilab.lingodo.domain.autofill.AutoFillData
-import com.rahmanilab.lingodo.domain.model.Example
-import com.rahmanilab.lingodo.domain.model.WordForm
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
 /**
  * Tiers 2–3 of the auto-fill engine: asks the user's BYOK LLM for structured card data, including a
@@ -17,8 +11,6 @@ import kotlinx.serialization.json.Json
 class AiEnricher(
     private val aiChat: AiChatService
 ) {
-
-    private val json = Json { ignoreUnknownKeys = true }
 
     suspend fun enrich(
         word: String,
@@ -38,8 +30,7 @@ class AiEnricher(
             jsonMode = true
         )
         val jsonText = AiJson.extractObject(raw) ?: return null
-        val dto = runCatching { json.decodeFromString<AiFillDto>(jsonText) }.getOrNull() ?: return null
-        return dto.toData()
+        return AiFillParser.parse(jsonText)
     }
 
     /**
@@ -86,7 +77,17 @@ class AiEnricher(
            - Include related word family forms: "verb", "noun", "adjective", "adverb" (whichever apply).
            - Include plural or comparative/superlative forms if applicable.
 
-        Return exactly this JSON structure (use empty strings/arrays when unknown):
+        STRICT REQUIREMENTS — Spark must fill the whole card:
+        - "definition_meaning" is REQUIRED and must NEVER be empty: the translation/meaning of the
+          $targetName word, written ONLY in $sourceName using that language's own script.
+        - "definition" is REQUIRED: a short definition in $targetName.
+        - "phonetic" and "partOfSpeech" are REQUIRED.
+        - "examples" must contain at least 2 natural $targetName sentences, each with its
+          $sourceName translation in "translation". Every example is an object with "text" and "translation".
+        - Give at least 3 "synonyms" and 2 "antonyms" when the word has them, and 2-4 "collocations".
+        - Use exactly the keys shown below. Arrays must contain plain strings (or the objects shown).
+
+        Return exactly this JSON structure (use empty strings/arrays only when truly unknown):
         {
           "definition_meaning": "clear, concise translation or definition in $sourceName",
           "phonetic": "IPA transcription of the $targetName word",
@@ -101,40 +102,4 @@ class AiEnricher(
         }
         """.trimIndent()
     }
-
-    @Serializable
-    private data class AiFillDto(
-        @SerialName("definition_meaning") val definitionMeaning: String = "",
-        // Accepted as a fallback if a model uses the older "meaning" key.
-        val meaning: String = "",
-        val phonetic: String = "",
-        val partOfSpeech: String = "",
-        val definition: String = "",
-        val examples: List<ExampleDto> = emptyList(),
-        val synonyms: List<String> = emptyList(),
-        val antonyms: List<String> = emptyList(),
-        val collocations: List<String> = emptyList(),
-        @SerialName("word_forms") val wordForms: List<WordFormDto> = emptyList(),
-        val tags: List<String> = emptyList()
-    ) {
-        fun toData() = AutoFillData(
-            phonetic = phonetic,
-            partOfSpeech = partOfSpeech,
-            meaning = definitionMeaning.ifBlank { meaning },
-            definition = definition,
-            examples = examples.filter { it.text.isNotBlank() }.map { Example(it.text, it.translation) },
-            synonyms = synonyms.filter { it.isNotBlank() },
-            antonyms = antonyms.filter { it.isNotBlank() },
-            collocations = collocations.filter { it.isNotBlank() },
-            // JSON "form" is the label (noun/past tense…) and "word" is the actual word.
-            wordForms = wordForms.filter { it.word.isNotBlank() }.map { WordForm(it.form, it.word) },
-            tags = tags.filter { it.isNotBlank() }
-        )
-    }
-
-    @Serializable
-    private data class ExampleDto(val text: String = "", val translation: String = "")
-
-    @Serializable
-    private data class WordFormDto(val form: String = "", val word: String = "")
 }

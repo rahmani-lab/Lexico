@@ -41,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -67,7 +68,10 @@ fun ReaderScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val lookupState by lookupViewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(Unit) { lookupViewModel.messages.collect { snackbar.showSnackbar(it) } }
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { lookupViewModel.messages.collect { snackbar.showSnackbar(it.resolve(context)) } }
+    // Default the destination to this chapter's own sub-deck (still changeable in the picker).
+    LaunchedEffect(state.chapter?.deckId) { lookupViewModel.setPreferredDeck(state.chapter?.deckId) }
 
     Scaffold(
         topBar = {

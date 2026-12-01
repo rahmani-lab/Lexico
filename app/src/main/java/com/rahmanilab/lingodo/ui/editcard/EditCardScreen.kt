@@ -59,6 +59,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -68,6 +69,7 @@ import com.rahmanilab.lingodo.data.local.entity.CardEntity
 import com.rahmanilab.lingodo.data.preferences.model.AppSettings
 import com.rahmanilab.lingodo.data.preferences.model.TtsAccent
 import com.rahmanilab.lingodo.domain.model.CardType
+import com.rahmanilab.lingodo.R
 import com.rahmanilab.lingodo.tts.PronunciationManager
 import com.rahmanilab.lingodo.ui.components.PronunciationButton
 import com.rahmanilab.lingodo.ui.components.SectionHeader
@@ -98,7 +100,7 @@ fun EditCardScreen(
 
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(Unit) {
-        viewModel.messages.collect { snackbarHostState.showSnackbar(it) }
+        viewModel.messages.collect { snackbarHostState.showSnackbar(it.resolve(context)) }
     }
 
     val pickMedia = rememberLauncherForActivityResult(
@@ -122,15 +124,15 @@ fun EditCardScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (state.isEditing) "Edit card" else "Add card") },
+                title = { Text(stringResource(if (state.isEditing) R.string.card_edit_title else R.string.card_add_title)) },
                 navigationIcon = {
                     IconButton(onClick = onDone) {
-                        Icon(Icons.Filled.Close, contentDescription = "Cancel")
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_cancel))
                     }
                 },
                 actions = {
                     IconButton(onClick = { viewModel.save() }, enabled = state.canSave) {
-                        Icon(Icons.Filled.Check, contentDescription = "Save")
+                        Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.action_save))
                     }
                 }
             )
@@ -162,7 +164,7 @@ fun EditCardScreen(
                             selected = form.cardType == type,
                             onClick = { viewModel.setCardType(type) },
                             shape = SegmentedButtonDefaults.itemShape(index, CardType.entries.size)
-                        ) { Text(type.label) }
+                        ) { Text(stringResource(if (type == CardType.FREEFORM) R.string.card_type_freeform else R.string.card_type_vocabulary)) }
                     }
                 }
             }
@@ -170,7 +172,7 @@ fun EditCardScreen(
             OutlinedTextField(
                 value = form.word,
                 onValueChange = viewModel::setWord,
-                label = { Text(if (freeForm) "Front *" else "Word or phrase *") },
+                label = { Text(stringResource(if (freeForm) R.string.card_front_required else R.string.card_word_required)) },
                 singleLine = !freeForm,
                 minLines = if (freeForm) 3 else 1,
                 trailingIcon = if (freeForm) null else {
@@ -180,7 +182,7 @@ fun EditCardScreen(
                                 onClick = { viewModel.autoFill() },
                                 enabled = form.word.isNotBlank() && !state.autoFilling
                             ) {
-                                Icon(Icons.Filled.AutoAwesome, contentDescription = "Auto-fill from the word")
+                                Icon(Icons.Filled.AutoAwesome, contentDescription = stringResource(R.string.card_autofill_cd))
                             }
                             PronunciationButton(onClick = { playWord() }, enabled = form.word.isNotBlank())
                         }
@@ -197,9 +199,9 @@ fun EditCardScreen(
                 OutlinedTextField(
                     value = form.partOfSpeech,
                     onValueChange = viewModel::setPartOfSpeech,
-                    label = { Text("Part of speech") },
+                    label = { Text(stringResource(R.string.reading_part_of_speech)) },
                     singleLine = true,
-                    supportingText = { Text("Pick one before ✨ to auto-fill that sense only") },
+                    supportingText = { Text(stringResource(R.string.card_pos_hint)) },
                     modifier = Modifier.fillMaxWidth()
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -211,14 +213,14 @@ fun EditCardScreen(
                 OutlinedTextField(
                     value = form.phonetic,
                     onValueChange = viewModel::setPhonetic,
-                    label = { Text("Phonetic, e.g. /rɪˈzɪliənt/") },
+                    label = { Text(stringResource(R.string.card_phonetic_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = form.pronunciationHint,
                     onValueChange = viewModel::setPronunciationHint,
-                    label = { Text("Pronunciation hint, e.g. ri-ZIL-ee-uhnt") },
+                    label = { Text(stringResource(R.string.card_pron_hint_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -228,11 +230,11 @@ fun EditCardScreen(
                 AccentSelector(selected = form.languageCode, onSelect = viewModel::setLanguageCode)
             }
 
-            SectionHeader(if (freeForm) "Back" else "Meaning")
+            SectionHeader(stringResource(if (freeForm) R.string.card_back else R.string.card_meaning))
             OutlinedTextField(
                 value = form.meaning,
                 onValueChange = viewModel::setMeaning,
-                label = { Text(if (freeForm) "Back *" else "Meaning *") },
+                label = { Text(stringResource(if (freeForm) R.string.card_back_required else R.string.card_meaning_required)) },
                 minLines = if (freeForm) 3 else 1,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -240,13 +242,13 @@ fun EditCardScreen(
                 OutlinedTextField(
                     value = form.englishDefinition,
                     onValueChange = viewModel::setEnglishDefinition,
-                    label = { Text("English definition") },
+                    label = { Text(stringResource(R.string.card_english_definition)) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
 
             if (!freeForm) {
-                SectionHeader("Examples")
+                SectionHeader(stringResource(R.string.card_examples))
                 form.examples.forEachIndexed { index, example ->
                     ExampleEditor(
                         sentence = example.text,
@@ -258,30 +260,30 @@ fun EditCardScreen(
                 }
                 OutlinedButton(onClick = viewModel::addExample, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Filled.Add, contentDescription = null)
-                    Text("  Add example")
+                    Text("  " + stringResource(R.string.card_add_example))
                 }
 
-                SectionHeader("Related words")
+                SectionHeader(stringResource(R.string.card_related_words))
                 TokenEditor(
-                    label = "Synonyms",
+                    label = stringResource(R.string.card_synonyms),
                     tokens = form.synonyms,
                     onAdd = viewModel::addSynonym,
                     onRemove = viewModel::removeSynonym
                 )
                 TokenEditor(
-                    label = "Antonyms",
+                    label = stringResource(R.string.card_antonyms),
                     tokens = form.antonyms,
                     onAdd = viewModel::addAntonym,
                     onRemove = viewModel::removeAntonym
                 )
                 TokenEditor(
-                    label = "Collocations",
+                    label = stringResource(R.string.card_collocations),
                     tokens = form.collocations,
                     onAdd = viewModel::addCollocation,
                     onRemove = viewModel::removeCollocation
                 )
 
-                SectionHeader("Word forms & inflections")
+                SectionHeader(stringResource(R.string.card_word_forms))
                 form.wordForms.forEachIndexed { index, wf ->
                     WordFormEditor(
                         label = wf.label,
@@ -293,13 +295,13 @@ fun EditCardScreen(
                 }
                 OutlinedButton(onClick = viewModel::addWordForm, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Filled.Add, contentDescription = null)
-                    Text("  Add word form")
+                    Text("  " + stringResource(R.string.card_add_word_form))
                 }
             }
 
-            SectionHeader("Linked cards")
+            SectionHeader(stringResource(R.string.card_linked_cards))
             Text(
-                "Link words you mix up (fact / truth / trust) so they come up together in review.",
+                stringResource(R.string.card_linked_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -310,31 +312,31 @@ fun EditCardScreen(
                 onUnlink = viewModel::unlinkCard
             )
 
-            SectionHeader("Tags")
+            SectionHeader(stringResource(R.string.card_tags))
             TokenEditor(
-                label = "Tags",
+                label = stringResource(R.string.card_tags),
                 tokens = form.tags,
                 onAdd = viewModel::addTag,
                 onRemove = viewModel::removeTag,
                 suggestions = state.tagSuggestions
             )
 
-            SectionHeader("Notes & source")
+            SectionHeader(stringResource(R.string.card_notes_source))
             OutlinedTextField(
                 value = form.notes,
                 onValueChange = viewModel::setNotes,
-                label = { Text("Personal note") },
+                label = { Text(stringResource(R.string.card_personal_note)) },
                 modifier = Modifier.fillMaxWidth()
             )
             OutlinedTextField(
                 value = form.source,
                 onValueChange = viewModel::setSource,
-                label = { Text("Where did you see it?") },
+                label = { Text(stringResource(R.string.card_source_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
 
-            SectionHeader("Image")
+            SectionHeader(stringResource(R.string.card_image))
             ImagePickerField(
                 imageUri = form.imageUri,
                 onPick = {
@@ -353,7 +355,7 @@ fun EditCardScreen(
                     .padding(top = 8.dp)
             ) {
                 Icon(Icons.Filled.Check, contentDescription = null)
-                Text("  Save card")
+                Text("  " + stringResource(R.string.card_save))
             }
         }
     }
@@ -367,14 +369,14 @@ private fun DeckSelector(
     onSelect: (Long) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val selectedName = decks.firstOrNull { it.id == selectedId }?.name ?: "Select a deck"
+    val selectedName = decks.firstOrNull { it.id == selectedId }?.name ?: stringResource(R.string.card_select_deck)
 
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
         OutlinedTextField(
             value = selectedName,
             onValueChange = {},
             readOnly = true,
-            label = { Text("Deck") },
+            label = { Text(stringResource(R.string.reading_deck)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
                 .menuAnchor()
@@ -398,7 +400,7 @@ private fun DeckSelector(
 @Composable
 private fun AccentSelector(selected: String, onSelect: (String) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("Accent:", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.card_accent), style = MaterialTheme.typography.bodyMedium)
         TtsAccent.entries.forEach { accent ->
             FilterChip(
                 selected = selected == accent.languageTag,
@@ -421,25 +423,25 @@ private fun ExampleEditor(
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Example",
+                    stringResource(R.string.card_example),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
                 IconButton(onClick = onRemove) {
-                    Icon(Icons.Filled.Close, contentDescription = "Remove example", modifier = Modifier.size(18.dp))
+                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.card_remove_example), modifier = Modifier.size(18.dp))
                 }
             }
             OutlinedTextField(
                 value = sentence,
                 onValueChange = onSentenceChange,
-                label = { Text("Sentence") },
+                label = { Text(stringResource(R.string.card_sentence)) },
                 modifier = Modifier.fillMaxWidth()
             )
             OutlinedTextField(
                 value = translation,
                 onValueChange = onTranslationChange,
-                label = { Text("Translation") },
+                label = { Text(stringResource(R.string.card_translation)) },
                 modifier = Modifier.fillMaxWidth()
             )
         }
@@ -463,20 +465,20 @@ private fun WordFormEditor(
             OutlinedTextField(
                 value = label,
                 onValueChange = onLabelChange,
-                label = { Text("Form") },
-                placeholder = { Text("past, plural…") },
+                label = { Text(stringResource(R.string.card_form)) },
+                placeholder = { Text(stringResource(R.string.card_form_placeholder)) },
                 singleLine = true,
                 modifier = Modifier.weight(1f)
             )
             OutlinedTextField(
                 value = value,
                 onValueChange = onValueChange,
-                label = { Text("Word") },
+                label = { Text(stringResource(R.string.card_word)) },
                 singleLine = true,
                 modifier = Modifier.weight(1f)
             )
             IconButton(onClick = onRemove) {
-                Icon(Icons.Filled.Close, contentDescription = "Remove word form", modifier = Modifier.size(18.dp))
+                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.card_remove_word_form), modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -492,7 +494,7 @@ private fun ImagePickerField(
         Box(modifier = Modifier.fillMaxWidth()) {
             AsyncImage(
                 model = imageUri,
-                contentDescription = "Card image",
+                contentDescription = stringResource(R.string.card_image_cd),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -504,14 +506,14 @@ private fun ImagePickerField(
                 modifier = Modifier.align(Alignment.TopEnd)
             ) {
                 Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surface) {
-                    Icon(Icons.Filled.Close, contentDescription = "Remove image", modifier = Modifier.padding(4.dp))
+                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.card_remove_image), modifier = Modifier.padding(4.dp))
                 }
             }
         }
     } else {
         OutlinedButton(onClick = onPick, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Filled.Image, contentDescription = null)
-            Text("  Add image from gallery")
+            Text("  " + stringResource(R.string.card_add_image))
         }
     }
 }
@@ -551,7 +553,7 @@ private fun LinkedCardsEditor(
                         trailingIcon = {
                             Icon(
                                 Icons.Filled.Close,
-                                contentDescription = "Unlink ${card.word}",
+                                contentDescription = stringResource(R.string.card_unlink, card.word),
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -564,7 +566,7 @@ private fun LinkedCardsEditor(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it; expanded = true },
-                label = { Text("+ Link card") },
+                label = { Text(stringResource(R.string.card_link_card)) },
                 singleLine = true,
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                 modifier = Modifier.menuAnchor().fillMaxWidth()
@@ -572,7 +574,7 @@ private fun LinkedCardsEditor(
             ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 if (matches.isEmpty()) {
                     DropdownMenuItem(
-                        text = { Text("No other cards to link") },
+                        text = { Text(stringResource(R.string.card_no_cards_to_link)) },
                         onClick = { expanded = false }
                     )
                 } else {
@@ -607,7 +609,7 @@ private fun DuplicateWarning() {
         ) {
             Icon(Icons.Filled.Warning, contentDescription = null, modifier = Modifier.size(18.dp))
             Text(
-                "This word with the same part of speech is already in this deck — it can't be saved twice.",
+                stringResource(R.string.card_duplicate_warning),
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Medium
             )

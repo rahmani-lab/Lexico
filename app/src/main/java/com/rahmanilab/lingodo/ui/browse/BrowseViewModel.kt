@@ -1,11 +1,13 @@
 package com.rahmanilab.lingodo.ui.browse
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.rahmanilab.lingodo.R
 import com.rahmanilab.lingodo.data.local.entity.DeckEntity
 import com.rahmanilab.lingodo.data.local.relation.CardWithDetails
 import com.rahmanilab.lingodo.data.preferences.SettingsRepository
@@ -25,12 +27,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-enum class BrowseFilter(val label: String) {
-    ALL("All"),
-    NEW("New"),
-    LEARNING("Learning"),
-    DUE("Due"),
-    DIFFICULT("Difficult")
+enum class BrowseFilter(@StringRes val labelRes: Int) {
+    ALL(R.string.browse_filter_all),
+    NEW(R.string.browse_filter_new),
+    LEARNING(R.string.browse_filter_learning),
+    DUE(R.string.browse_filter_due),
+    DIFFICULT(R.string.browse_filter_difficult)
 }
 
 data class BrowseUiState(

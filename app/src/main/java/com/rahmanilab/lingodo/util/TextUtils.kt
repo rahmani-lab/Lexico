@@ -12,6 +12,18 @@ object TextUtils {
     /** Key used to compare words / parts of speech: trimmed, whitespace-collapsed, lowercase. */
     fun normalizeKey(input: String): String = normalizeAnswer(input)
 
+    /**
+     * [base] if it is free, otherwise "[base] (2)", "(3)"… — the first name for which [taken] is
+     * false. A blank base becomes "Workspace".
+     */
+    fun uniqueName(base: String, taken: (String) -> Boolean): String {
+        val root = base.ifBlank { "Workspace" }
+        if (base.isNotBlank() && !taken(base)) return base
+        var n = 2
+        while (taken("$root ($n)")) n++
+        return "$root ($n)"
+    }
+
     fun answersMatch(a: String, b: String): Boolean =
         normalizeAnswer(a) == normalizeAnswer(b)
 

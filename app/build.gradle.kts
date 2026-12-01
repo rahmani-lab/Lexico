@@ -102,6 +102,9 @@ dependencies {
     // Image loading
     implementation(libs.coil.compose)
 
+    // On-device (offline) translation — no API key; language models are downloaded once
+    implementation(libs.mlkit.translate)
+
     // Serialization (Room type converters)
     implementation(libs.kotlinx.serialization.json)
 

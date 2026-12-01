@@ -8,6 +8,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.rahmanilab.lingodo.R
 
 /** Round "speaker" button that plays a word's pronunciation. */
 @Composable
@@ -19,7 +21,7 @@ fun PronunciationButton(
     FilledTonalIconButton(onClick = onClick, enabled = enabled, modifier = modifier) {
         Icon(
             imageVector = Icons.Filled.VolumeUp,
-            contentDescription = "Play pronunciation"
+            contentDescription = stringResource(R.string.reading_pronounce)
         )
     }
 }
@@ -34,7 +36,7 @@ fun SlowPlayButton(
     OutlinedIconButton(onClick = onClick, enabled = enabled, modifier = modifier) {
         Icon(
             imageVector = Icons.Filled.SlowMotionVideo,
-            contentDescription = "Play slowly"
+            contentDescription = stringResource(R.string.pronunciation_play_slow)
         )
     }
 }

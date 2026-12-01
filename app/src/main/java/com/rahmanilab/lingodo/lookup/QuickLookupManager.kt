@@ -2,6 +2,7 @@ package com.rahmanilab.lingodo.lookup
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import com.rahmanilab.lingodo.data.preferences.SettingsRepository
 import com.rahmanilab.lingodo.domain.model.QuickLookupMode
@@ -27,25 +28,44 @@ class QuickLookupManager(
     suspend fun currentMode(): QuickLookupMode =
         QuickLookupMode.fromName(settings.currentQuickLookupModeName())
 
-    /** Persist [mode] and enable/disable the PROCESS_TEXT activity to match. */
-    suspend fun setMode(mode: QuickLookupMode) {
+    /**
+     * Persist [mode] and enable/disable the PROCESS_TEXT activity to match. Returns true when the
+     * system now agrees with the mode (the entry is resolvable exactly when system-wide is on).
+     */
+    suspend fun setMode(mode: QuickLookupMode): Boolean {
         settings.setQuickLookupModeName(mode.name)
-        applyComponentState(mode)
+        return applyComponentState(mode)
     }
 
-    /** Re-apply the stored mode (app start; the component state can be lost on reinstall/restore). */
-    suspend fun syncComponentState() = applyComponentState(currentMode())
+    /** Re-apply the stored mode (app start/resume; component state can be lost on reinstall/restore). */
+    suspend fun syncComponentState(): Boolean = applyComponentState(currentMode())
 
-    private fun applyComponentState(mode: QuickLookupMode) {
-        val state = if (mode == QuickLookupMode.SYSTEM_WIDE) {
+    /**
+     * Whether the system currently resolves our PROCESS_TEXT activity — i.e. whether "LingoDo"
+     * will be offered in other apps' text-selection menus. A disabled component is not returned.
+     */
+    fun isRegistered(): Boolean {
+        val intent = Intent(Intent.ACTION_PROCESS_TEXT)
+            .setType("text/plain")
+            .setPackage(appContext.packageName)
+        return appContext.packageManager.queryIntentActivities(intent, 0)
+            .any { it.activityInfo?.name == QuickLookupActivity::class.java.name }
+    }
+
+    private fun applyComponentState(mode: QuickLookupMode): Boolean {
+        val wanted = mode == QuickLookupMode.SYSTEM_WIDE
+        val component = ComponentName(appContext, QuickLookupActivity::class.java)
+        val state = if (wanted) {
             PackageManager.COMPONENT_ENABLED_STATE_ENABLED
         } else {
             PackageManager.COMPONENT_ENABLED_STATE_DISABLED
         }
-        appContext.packageManager.setComponentEnabledSetting(
-            ComponentName(appContext, QuickLookupActivity::class.java),
-            state,
-            PackageManager.DONT_KILL_APP
-        )
+        runCatching {
+            // Only touch the package manager when the state actually has to change.
+            if (appContext.packageManager.getComponentEnabledSetting(component) != state) {
+                appContext.packageManager.setComponentEnabledSetting(component, state, PackageManager.DONT_KILL_APP)
+            }
+        }
+        return isRegistered() == wanted
     }
 }

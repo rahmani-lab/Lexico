@@ -91,10 +91,10 @@ fun BrowseScreen(
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Browse") }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_browse)) }) },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddCard) {
-                Icon(Icons.Filled.Add, contentDescription = "Add card")
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.card_add_title))
             }
         }
     ) { padding ->
@@ -108,7 +108,7 @@ fun BrowseScreen(
                     searchText = it
                     viewModel.setQuery(it.text)
                 },
-                placeholder = { Text("Search words, meanings, notes…") },
+                placeholder = { Text(stringResource(R.string.browse_search_hint)) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = {
                     if (searchText.text.isNotEmpty()) {
@@ -116,7 +116,7 @@ fun BrowseScreen(
                             searchText = TextFieldValue("")
                             viewModel.setQuery("")
                         }) {
-                            Icon(Icons.Filled.Clear, contentDescription = "Clear")
+                            Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.browse_clear))
                         }
                     }
                 },
@@ -143,7 +143,7 @@ fun BrowseScreen(
                     FilterChip(
                         selected = state.stateFilter == filter,
                         onClick = { viewModel.setStateFilter(filter) },
-                        label = { Text(filter.label) }
+                        label = { Text(stringResource(filter.labelRes)) }
                     )
                 }
             }
@@ -172,9 +172,9 @@ fun BrowseScreen(
             if (state.cards.isEmpty() && !state.loading) {
                 EmptyState(
                     icon = Icons.Filled.Search,
-                    title = "No cards found",
-                    message = "Try a different search or filter, or add a new card.",
-                    actionLabel = "Add card",
+                    title = stringResource(R.string.browse_empty_title),
+                    message = stringResource(R.string.browse_empty_message),
+                    actionLabel = stringResource(R.string.card_add_title),
                     onAction = onAddCard
                 )
             } else {
@@ -209,7 +209,7 @@ private fun DeckFilterChip(
     onSelect: (Long?) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val label = decks.firstOrNull { it.id == selected }?.name ?: "All decks"
+    val label = decks.firstOrNull { it.id == selected }?.name ?: stringResource(R.string.browse_all_decks)
     Row {
         FilterChip(
             selected = selected != null,
@@ -219,7 +219,7 @@ private fun DeckFilterChip(
         )
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text("All decks") },
+                text = { Text(stringResource(R.string.browse_all_decks)) },
                 onClick = { onSelect(null); expanded = false }
             )
             decks.forEach { deck ->
@@ -258,8 +258,16 @@ private fun BrowseCardRow(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
-                    val stateLabel = card.schedule?.state ?: "NEW"
-                    Pill(stateLabel.lowercase().replaceFirstChar { it.uppercase() })
+                    Pill(
+                        stringResource(
+                            when (card.schedule?.state) {
+                                "LEARNING" -> R.string.browse_state_learning
+                                "RELEARNING" -> R.string.browse_state_relearning
+                                "REVIEW" -> R.string.browse_state_review
+                                else -> R.string.browse_state_new
+                            }
+                        )
+                    )
                 }
                 val subtitle = listOf(card.card.partOfSpeech, card.card.phonetic)
                     .filter { it.isNotBlank() }

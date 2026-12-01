@@ -208,31 +208,33 @@ private fun WorkspaceDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.workspace_mode_label), style = MaterialTheme.typography.labelLarge)
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    WorkspaceMode.entries.forEachIndexed { index, option ->
-                        SegmentedButton(
-                            selected = mode == option,
-                            onClick = { mode = option },
-                            shape = SegmentedButtonDefaults.itemShape(index, WorkspaceMode.entries.size)
-                        ) {
+                // One full-width row per mode (a cramped segmented control clipped the labels).
+                WorkspaceMode.entries.forEach { option ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clickable { mode = option },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = mode == option, onClick = { mode = option })
+                        Column(Modifier.weight(1f)) {
                             Text(
                                 stringResource(
                                     if (option == WorkspaceMode.GENERAL) R.string.workspace_mode_general
                                     else R.string.workspace_mode_language
                                 ),
-                                maxLines = 1
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                stringResource(
+                                    if (option == WorkspaceMode.GENERAL) R.string.workspace_mode_general_desc
+                                    else R.string.workspace_mode_language_desc
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
                 }
-                Text(
-                    stringResource(
-                        if (mode == WorkspaceMode.GENERAL) R.string.workspace_mode_general_desc
-                        else R.string.workspace_mode_language_desc
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
