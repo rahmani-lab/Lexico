@@ -19,10 +19,11 @@ interface ReadingDao {
         """
         SELECT b.*, (SELECT COUNT(*) FROM reading_chapters c WHERE c.bookId = b.id) AS chapterCount
         FROM reading_books b
+        WHERE b.workspaceId = :workspaceId
         ORDER BY b.updatedAt DESC, b.id DESC
         """
     )
-    fun observeBookSummaries(): Flow<List<ReadingBookSummary>>
+    fun observeBookSummaries(workspaceId: Long): Flow<List<ReadingBookSummary>>
 
     @Query("SELECT * FROM reading_books WHERE id = :id")
     fun observeBook(id: Long): Flow<ReadingBookEntity?>
@@ -42,6 +43,10 @@ interface ReadingDao {
 
     @Query("UPDATE reading_books SET updatedAt = :now WHERE id = :id")
     suspend fun touchBook(id: Long, now: Long)
+
+    /** Removes a workspace's whole Reading library; chapters go with their books (foreign-key cascade). */
+    @Query("DELETE FROM reading_books WHERE workspaceId = :workspaceId")
+    suspend fun deleteBooksForWorkspace(workspaceId: Long)
 
     // --- chapters ---
 

@@ -42,7 +42,7 @@ import com.rahmanilab.lingodo.data.local.entity.TagEntity
         ReadingChapterEntity::class,
         DictionaryCacheEntity::class
     ],
-    version = 8,
+    version = 9,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -213,13 +213,31 @@ abstract class LingoDoDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v8 → v9: Reading books are scoped per workspace. Adds `workspaceId` to `reading_books`
+         * (+ index). Existing books go to the workspace of their linked deck when it still exists,
+         * otherwise to the first workspace. No foreign key on purpose: SQLite can't add one with a
+         * non-null default, and rebuilding the parent table would cascade-delete every chapter.
+         */
+        private val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `reading_books` ADD COLUMN `workspaceId` INTEGER NOT NULL DEFAULT 1")
+                db.execSQL(
+                    "UPDATE `reading_books` SET `workspaceId` = COALESCE(" +
+                        "(SELECT d.`languagePairId` FROM `decks` d WHERE d.`id` = `reading_books`.`deckId`), " +
+                        "(SELECT MIN(p.`id`) FROM `language_pairs` p), 1)"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_reading_books_workspaceId` ON `reading_books` (`workspaceId`)")
+            }
+        }
+
         fun build(context: Context): LingoDoDatabase =
             Room.databaseBuilder(
                 context.applicationContext,
                 LingoDoDatabase::class.java,
                 DATABASE_NAME
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
                 .build()
     }
 }

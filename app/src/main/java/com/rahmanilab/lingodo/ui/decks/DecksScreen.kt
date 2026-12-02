@@ -243,7 +243,9 @@ private fun DeckCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = deck.name,
-                        style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content)
+                        style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.SemiBold
                     )
                     if (deck.description.isNotBlank()) {
                         Text(
@@ -314,7 +316,9 @@ private fun BookCard(
                 Column(modifier = Modifier.weight(1f).clickable(onClick = onOpenBook)) {
                     Text(
                         text = group.parent.name,
-                        style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content)
+                        style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = stringResource(R.string.deck_lessons_count, group.children.size),
@@ -390,6 +394,8 @@ private fun LessonRow(
                 Text(
                     text = lesson.name,
                     style = MaterialTheme.typography.titleSmall.copy(textDirection = TextDirection.Content),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f)
                 )
                 DeckOverflowMenu(onEdit = onEdit, onDelete = onDelete)

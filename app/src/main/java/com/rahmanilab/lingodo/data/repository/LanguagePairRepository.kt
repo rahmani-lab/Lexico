@@ -169,6 +169,8 @@ class LanguagePairRepository(
     suspend fun deletePair(pair: LanguagePairEntity): String? {
         if (pairDao.count() <= 1) return "You need at least one language pair."
         if (deckDao.countByPair(pair.id) > 0) return "This pair still has decks. Move or delete them first."
+        // Its Reading library goes with it (chapters cascade); nothing may point at a deleted workspace.
+        db.readingDao().deleteBooksForWorkspace(pair.id)
         pairDao.delete(pair)
         if (settingsRepository.currentActivePairId() == pair.id) {
             pairDao.getAll().firstOrNull()?.let { settingsRepository.setActivePairId(it.id) }

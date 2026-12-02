@@ -264,6 +264,8 @@ private fun WordSide(
         Text(
             text = card.card.word,
             style = MaterialTheme.typography.headlineLarge.copy(textDirection = TextDirection.Content),
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
         )
         // General (Q&A) workspaces: just the question — no POS/phonetic, speaker or hints.
@@ -325,6 +327,8 @@ private fun MeaningPrompt(card: CardWithDetails) {
         Text(
             text = card.card.meaning,
             style = MaterialTheme.typography.headlineSmall.copy(textDirection = TextDirection.Content),
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center
         )
         if (card.card.englishDefinition.isNotBlank()) {
@@ -364,6 +368,8 @@ private fun ClozePrompt(card: CardWithDetails) {
             Text(
                 text = card.card.meaning,
                 style = MaterialTheme.typography.headlineSmall.copy(textDirection = TextDirection.Content),
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center
             )
             Text(

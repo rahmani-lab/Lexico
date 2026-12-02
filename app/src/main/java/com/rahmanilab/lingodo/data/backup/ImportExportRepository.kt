@@ -256,11 +256,14 @@ class ImportExportRepository(
         val now = System.currentTimeMillis()
         var added = 0
         db.withTransaction {
-            val booksByTitle = dao.getAllBooks().associateBy { it.title.trim().lowercase() }.toMutableMap()
+            // Merged books land in the active workspace and are matched against its own library only.
+            val workspaceId = settingsRepository.currentActivePairId()
+            val booksByTitle = dao.getAllBooks().filter { it.workspaceId == workspaceId }
+                .associateBy { it.title.trim().lowercase() }.toMutableMap()
             for (book in backup.readingBooks) {
                 val key = book.title.trim().lowercase()
                 val bookId = booksByTitle[key]?.id ?: dao.insertBook(
-                    book.copy(id = 0, createdAt = now, updatedAt = now, deckId = null)
+                    book.copy(id = 0, createdAt = now, updatedAt = now, deckId = null, workspaceId = workspaceId)
                 ).also { booksByTitle[key] = book.copy(id = it) }
                 val existingTitles = dao.getChapters(bookId).map { it.title.trim().lowercase() }.toMutableSet()
                 var next = dao.maxOrderIndex(bookId) + 1

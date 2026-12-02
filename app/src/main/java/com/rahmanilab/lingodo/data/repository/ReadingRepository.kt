@@ -7,7 +7,9 @@ import com.rahmanilab.lingodo.data.local.entity.ReadingBookEntity
 import com.rahmanilab.lingodo.data.local.entity.ReadingChapterEntity
 import com.rahmanilab.lingodo.data.local.projection.ReadingBookSummary
 import com.rahmanilab.lingodo.data.preferences.SettingsRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
 
 /** The Reading library: books and their chapters. */
 class ReadingRepository(
@@ -23,7 +25,10 @@ class ReadingRepository(
 
     // --- books ---
 
-    fun observeBooks(): Flow<List<ReadingBookSummary>> = dao.observeBookSummaries()
+    /** The Reading library of the *active* workspace; it switches when the workspace does. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeBooks(): Flow<List<ReadingBookSummary>> =
+        settingsRepository.activePairId.flatMapLatest { dao.observeBookSummaries(it) }
 
     fun observeBook(id: Long): Flow<ReadingBookEntity?> = dao.observeBook(id)
 
@@ -35,15 +40,16 @@ class ReadingRepository(
      */
     suspend fun createBook(title: String, description: String): Long = db.withTransaction {
         val now = System.currentTimeMillis()
+        val workspaceId = settingsRepository.currentActivePairId()
         val deckId = deckRepository.createDeck(
             name = title,
             description = description,
-            languagePairId = settingsRepository.currentActivePairId()
+            languagePairId = workspaceId
         )
         dao.insertBook(
             ReadingBookEntity(
                 title = title.trim(), description = description.trim(),
-                createdAt = now, updatedAt = now, deckId = deckId
+                createdAt = now, updatedAt = now, deckId = deckId, workspaceId = workspaceId
             )
         )
     }
@@ -98,7 +104,7 @@ class ReadingRepository(
         val newId = deckRepository.createDeck(
             name = book.title,
             description = book.description,
-            languagePairId = settingsRepository.currentActivePairId()
+            languagePairId = book.workspaceId // the book's own workspace, not whichever is active now
         )
         dao.updateBook(book.copy(deckId = newId))
         return deckRepository.getDeck(newId)!!

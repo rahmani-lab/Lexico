@@ -96,7 +96,8 @@ fun onColorFor(background: Color): Color {
 /** Builds the full Material 3 colour scheme from a brand palette and a surface mode. */
 fun buildColorScheme(palette: BrandPalette, surface: SurfaceColors): ColorScheme {
     val side = paletteColors(palette).let { if (surface.dark) it.dark else it.light }
-    val onSurface = if (surface.dark) Color(0xFFE6E8EE) else Color(0xFF1A1D24)
+    // Crisp ink on light surfaces so bold titles pop; metadata keeps the softer onSurfaceVariant.
+    val onSurface = if (surface.dark) Color(0xFFE6E8EE) else Color(0xFF0F172A)
     val onSurfaceVariant = if (surface.dark) Color(0xFFA9AFBD) else Color(0xFF5A6272)
     val outline = if (surface.dark) Color(0xFF8A91A3) else Color(0xFF7C8497)
     val outlineVariant = if (surface.dark) Color(0xFF363C4B) else Color(0xFFD5DAE4)
