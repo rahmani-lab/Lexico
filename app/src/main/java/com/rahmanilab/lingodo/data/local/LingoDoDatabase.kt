@@ -42,7 +42,7 @@ import com.rahmanilab.lingodo.data.local.entity.TagEntity
         ReadingChapterEntity::class,
         DictionaryCacheEntity::class
     ],
-    version = 7,
+    version = 8,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -202,13 +202,24 @@ abstract class LingoDoDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v7 → v8: reading books and chapters get a nullable `deckId` linking them to their
+         * auto-created deck / sub-deck. Purely additive; existing rows keep deckId = NULL.
+         */
+        private val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `reading_books` ADD COLUMN `deckId` INTEGER")
+                db.execSQL("ALTER TABLE `reading_chapters` ADD COLUMN `deckId` INTEGER")
+            }
+        }
+
         fun build(context: Context): LingoDoDatabase =
             Room.databaseBuilder(
                 context.applicationContext,
                 LingoDoDatabase::class.java,
                 DATABASE_NAME
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
                 .build()
     }
 }

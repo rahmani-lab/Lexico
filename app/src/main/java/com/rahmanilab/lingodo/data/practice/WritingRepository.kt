@@ -59,7 +59,7 @@ class WritingRepository(
         }
         val ctx = practiceRepository.buildContext()
         if (!aiChat.isConfigured()) {
-            return Result.failure(IllegalStateException("Add an AI key in Settings → AI Auto-fill."))
+            return Result.failure(IllegalStateException(aiChat.unavailableReason()))
         }
 
         val system = """

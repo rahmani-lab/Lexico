@@ -30,5 +30,11 @@ data class ReadingChapterEntity(
     /** The full reading text. */
     val content: String,
     val createdAt: Long,
-    val updatedAt: Long
+    val updatedAt: Long,
+    /**
+     * The deck auto-created for this chapter (a sub-deck of its book's deck) (null for ones that predate the feature). It is not a
+     * foreign key on purpose: the user may delete the deck, and the reader then falls back to its
+     * normal default deck instead of failing.
+     */
+    val deckId: Long? = null
 )

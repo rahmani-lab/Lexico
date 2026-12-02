@@ -34,23 +34,32 @@
         </activity>
 
         <!--
-            Quick Word Lookup: shows "LingoDo" in other apps' text-selection menu. Disabled here and
-            enabled at runtime (QuickLookupManager) only in "In-app + system-wide" mode, so it stays
-            invisible to the system otherwise.
+            Quick Word Lookup. The lookup screen itself is not exported; the system-facing entry for
+            "LingoDo" in other apps' text-selection menus is the activity-alias below. The alias is
+            switched on/off at runtime (QuickLookupManager) so it is only offered in
+            "In-app + system-wide" mode. It carries its own label and icon, which is what the
+            selection menu shows.
         -->
         <activity
             android:name=".lookup.QuickLookupActivity"
-            android:enabled="false"
-            android:exported="true"
+            android:exported="false"
             android:excludeFromRecents="true"
             android:label="@string/app_name"
-            android:theme="@style/Theme.LingoDo.Lookup">
+            android:theme="@style/Theme.LingoDo.Lookup" />
+
+        <activity-alias
+            android:name=".lookup.QuickLookupEntry"
+            android:targetActivity=".lookup.QuickLookupActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.intent.action.PROCESS_TEXT" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
-        </activity>
+        </activity-alias>
 
         <!-- Persist the in-app UI language across restarts on API < 33 (AppCompat locale storage). -->
         <service

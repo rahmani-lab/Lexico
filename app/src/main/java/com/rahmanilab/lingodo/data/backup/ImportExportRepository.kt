@@ -260,7 +260,7 @@ class ImportExportRepository(
             for (book in backup.readingBooks) {
                 val key = book.title.trim().lowercase()
                 val bookId = booksByTitle[key]?.id ?: dao.insertBook(
-                    book.copy(id = 0, createdAt = now, updatedAt = now)
+                    book.copy(id = 0, createdAt = now, updatedAt = now, deckId = null)
                 ).also { booksByTitle[key] = book.copy(id = it) }
                 val existingTitles = dao.getChapters(bookId).map { it.title.trim().lowercase() }.toMutableSet()
                 var next = dao.maxOrderIndex(bookId) + 1
@@ -269,7 +269,7 @@ class ImportExportRepository(
                     .sortedBy { it.orderIndex }
                     .forEach { chapter ->
                         if (existingTitles.add(chapter.title.trim().lowercase())) {
-                            dao.insertChapter(chapter.copy(id = 0, bookId = bookId, orderIndex = next++, createdAt = now, updatedAt = now))
+                            dao.insertChapter(chapter.copy(id = 0, bookId = bookId, orderIndex = next++, createdAt = now, updatedAt = now, deckId = null))
                             added++
                         }
                     }

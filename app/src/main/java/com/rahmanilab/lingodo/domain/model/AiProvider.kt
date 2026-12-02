@@ -17,7 +17,7 @@ enum class AiProvider(
     GEMINI(
         "Google Gemini (free tier)", "gemini-2.5-flash",
         "https://generativelanguage.googleapis.com/v1beta", "https://aistudio.google.com/app/apikey",
-        listOf("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-flash-latest")
+        listOf("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash")
     ),
     GROQ(
         "Groq (free tier)", "llama-3.3-70b-versatile",
@@ -25,14 +25,15 @@ enum class AiProvider(
         listOf("llama-3.3-70b-versatile", "llama-3.1-8b-instant", "openai/gpt-oss-120b", "openai/gpt-oss-20b")
     ),
     OPENROUTER(
-        "OpenRouter (free models)", "meta-llama/llama-3.3-70b-instruct:free",
+        // "openrouter/free" is OpenRouter's own router: it picks a currently available free model, so
+        // it keeps working when an individual ":free" model is rate-limited or removed.
+        "OpenRouter (free models)", "openrouter/free",
         "https://openrouter.ai/api/v1", "https://openrouter.ai/keys",
         listOf(
+            "openrouter/free",
             "meta-llama/llama-3.3-70b-instruct:free",
-            "deepseek/deepseek-chat-v3-0324:free",
-            "qwen/qwen3-235b-a22b:free",
             "google/gemma-3-27b-it:free",
-            "mistralai/mistral-small-3.2-24b-instruct:free",
+            "deepseek/deepseek-chat-v3-0324:free",
             "openai/gpt-oss-20b:free"
         )
     ),

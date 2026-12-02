@@ -18,6 +18,8 @@ import com.rahmanilab.lingodo.domain.model.CardType
 import com.rahmanilab.lingodo.domain.model.WorkspaceMode
 import com.rahmanilab.lingodo.domain.model.Example
 import com.rahmanilab.lingodo.domain.model.WordForm
+import com.rahmanilab.lingodo.R
+import com.rahmanilab.lingodo.ui.UiText
 import com.rahmanilab.lingodo.ui.appContainer
 import androidx.lifecycle.createSavedStateHandle
 import com.rahmanilab.lingodo.ui.navigation.Routes
@@ -89,8 +91,8 @@ class EditCardViewModel(
     private var activeSourceCode: String = "fa"
     private var activeTargetCode: String = "en"
 
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 2)
-    val messages: SharedFlow<String> = _messages.asSharedFlow()
+    private val _messages = MutableSharedFlow<UiText>(extraBufferCapacity = 2)
+    val messages: SharedFlow<UiText> = _messages.asSharedFlow()
 
     private val cardId: Long = savedStateHandle[Routes.ARG_CARD_ID] ?: Routes.NO_ID
     private val initialDeckId: Long = savedStateHandle[Routes.ARG_DECK_ID] ?: Routes.NO_ID
@@ -275,7 +277,7 @@ class EditCardViewModel(
         val form = _uiState.value.form
         val word = form.word.trim()
         if (word.isBlank()) {
-            _messages.tryEmit("Type a word first, then tap auto-fill.")
+            _messages.tryEmit(UiText.of(R.string.card_type_word_first))
             return
         }
         // A part of speech the user already chose pins the sense the engine must describe.
@@ -286,13 +288,18 @@ class EditCardViewModel(
                 is AutoFillOutcome.Success -> {
                     mergeIntoEmptyFields(outcome.data)
                     refreshDuplicate() // the filled-in part of speech may now collide
+                    // A non-fatal AI problem (rate limit, bad model…) is reported with what was filled.
+                    val note = outcome.data.warning
                     _messages.tryEmit(
-                        if (pinnedPos.isBlank()) "Auto-filled the empty fields."
-                        else "Auto-filled the empty fields for \"$pinnedPos\"."
+                        when {
+                            note.isNotBlank() -> UiText.of(R.string.card_autofilled_with_note, note)
+                            pinnedPos.isBlank() -> UiText.of(R.string.card_autofilled)
+                            else -> UiText.of(R.string.card_autofilled_for_pos, pinnedPos)
+                        }
                     )
                 }
-                is AutoFillOutcome.Unavailable -> _messages.tryEmit(outcome.reason)
-                is AutoFillOutcome.Error -> _messages.tryEmit(outcome.message)
+                is AutoFillOutcome.Unavailable -> _messages.tryEmit(UiText.raw(outcome.reason))
+                is AutoFillOutcome.Error -> _messages.tryEmit(UiText.raw(outcome.message))
             }
             _uiState.update { it.copy(autoFilling = false) }
         }
@@ -337,7 +344,13 @@ class EditCardViewModel(
             // Same deck + word + part of speech is blocked; a different part of speech is fine.
             if (cardRepository.isDuplicate(deckId, form.word, form.partOfSpeech, if (state.isEditing) cardId else 0)) {
                 _uiState.update { it.copy(duplicateWarning = true) }
-                _messages.tryEmit(CardRepository.duplicateMessage(form.word, form.partOfSpeech))
+                _messages.tryEmit(
+                    UiText.of(
+                        R.string.lookup_duplicate_message,
+                        form.word.trim(),
+                        form.partOfSpeech.trim().let { if (it.isEmpty()) "" else " ($it)" }
+                    )
+                )
                 return@launch
             }
             val entity = CardEntity(

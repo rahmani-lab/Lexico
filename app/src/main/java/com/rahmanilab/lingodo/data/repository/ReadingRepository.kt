@@ -2,13 +2,19 @@ package com.rahmanilab.lingodo.data.repository
 
 import androidx.room.withTransaction
 import com.rahmanilab.lingodo.data.local.LingoDoDatabase
+import com.rahmanilab.lingodo.data.local.entity.DeckEntity
 import com.rahmanilab.lingodo.data.local.entity.ReadingBookEntity
 import com.rahmanilab.lingodo.data.local.entity.ReadingChapterEntity
 import com.rahmanilab.lingodo.data.local.projection.ReadingBookSummary
+import com.rahmanilab.lingodo.data.preferences.SettingsRepository
 import kotlinx.coroutines.flow.Flow
 
 /** The Reading library: books and their chapters. */
-class ReadingRepository(private val db: LingoDoDatabase) {
+class ReadingRepository(
+    private val db: LingoDoDatabase,
+    private val deckRepository: DeckRepository,
+    private val settingsRepository: SettingsRepository
+) {
 
     private val dao get() = db.readingDao()
 
@@ -20,17 +26,32 @@ class ReadingRepository(private val db: LingoDoDatabase) {
 
     suspend fun getBook(id: Long): ReadingBookEntity? = dao.getBook(id)
 
-    suspend fun createBook(title: String, description: String): Long {
+    /**
+     * Creates the book **and** a parent deck with the same title in the active workspace, so the
+     * words saved while reading it have a home. The two are linked through [ReadingBookEntity.deckId].
+     */
+    suspend fun createBook(title: String, description: String): Long = db.withTransaction {
         val now = System.currentTimeMillis()
-        return dao.insertBook(
-            ReadingBookEntity(title = title.trim(), description = description.trim(), createdAt = now, updatedAt = now)
+        val deckId = deckRepository.createDeck(
+            name = title,
+            description = description,
+            languagePairId = settingsRepository.currentActivePairId()
+        )
+        dao.insertBook(
+            ReadingBookEntity(
+                title = title.trim(), description = description.trim(),
+                createdAt = now, updatedAt = now, deckId = deckId
+            )
         )
     }
 
-    suspend fun updateBook(book: ReadingBookEntity, title: String, description: String) =
+    suspend fun updateBook(book: ReadingBookEntity, title: String, description: String) = db.withTransaction {
         dao.updateBook(
             book.copy(title = title.trim(), description = description.trim(), updatedAt = System.currentTimeMillis())
         )
+        // Keep the linked deck's name in step (if the user has not deleted it).
+        book.deckId?.let { id -> deckRepository.getDeck(id)?.let { deckRepository.updateDeck(it.copy(name = title.trim())) } }
+    }
 
     /** Deletes the book and, through the foreign-key cascade, all of its chapters. */
     suspend fun deleteBook(id: Long) = dao.deleteBook(id)
@@ -41,9 +62,18 @@ class ReadingRepository(private val db: LingoDoDatabase) {
 
     suspend fun getChapter(id: Long): ReadingChapterEntity? = dao.getChapter(id)
 
-    /** Adds a chapter at the end of the book. */
+    /**
+     * Adds a chapter at the end of the book and creates a matching **sub-deck** under the book's
+     * deck. A book without a (still existing) deck — an older book, or one whose deck the user
+     * deleted — gets a fresh parent deck first.
+     */
     suspend fun addChapter(bookId: Long, title: String, content: String): Long = db.withTransaction {
         val now = System.currentTimeMillis()
+        val book = dao.getBook(bookId)
+        val bookDeck = book?.let { ensureBookDeck(it) }
+        val chapterDeckId = bookDeck?.let {
+            deckRepository.createDeck(name = title, languagePairId = it.languagePairId, parentId = it.id)
+        }
         val id = dao.insertChapter(
             ReadingChapterEntity(
                 bookId = bookId,
@@ -51,11 +81,24 @@ class ReadingRepository(private val db: LingoDoDatabase) {
                 orderIndex = dao.maxOrderIndex(bookId) + 1,
                 content = content.trim(),
                 createdAt = now,
-                updatedAt = now
+                updatedAt = now,
+                deckId = chapterDeckId
             )
         )
         dao.touchBook(bookId, now)
         id
+    }
+
+    /** The book's deck, re-created (and re-linked) when it is missing or was deleted. */
+    private suspend fun ensureBookDeck(book: ReadingBookEntity): DeckEntity {
+        book.deckId?.let { id -> deckRepository.getDeck(id)?.let { return it } }
+        val newId = deckRepository.createDeck(
+            name = book.title,
+            description = book.description,
+            languagePairId = settingsRepository.currentActivePairId()
+        )
+        dao.updateBook(book.copy(deckId = newId))
+        return deckRepository.getDeck(newId)!!
     }
 
     suspend fun updateChapter(chapter: ReadingChapterEntity, title: String, content: String) =
@@ -63,6 +106,7 @@ class ReadingRepository(private val db: LingoDoDatabase) {
             val now = System.currentTimeMillis()
             dao.updateChapter(chapter.copy(title = title.trim(), content = content.trim(), updatedAt = now))
             dao.touchBook(chapter.bookId, now)
+            chapter.deckId?.let { id -> deckRepository.getDeck(id)?.let { deckRepository.updateDeck(it.copy(name = title.trim())) } }
         }
 
     suspend fun deleteChapter(chapter: ReadingChapterEntity) = db.withTransaction {

@@ -6,6 +6,11 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * A minimal BYOK chat client. OpenAI, Groq, OpenRouter and DeepSeek share the OpenAI-compatible
@@ -31,6 +36,22 @@ class LlmClient {
         AiProvider.CLAUDE -> anthropic(provider, model, apiKey, systemPrompt, userPrompt)
         AiProvider.GEMINI -> gemini(provider, model, apiKey, systemPrompt, userPrompt, jsonMode)
         else -> openAiCompatible(provider, model, apiKey, systemPrompt, userPrompt)
+    }
+
+    /**
+     * The ids of OpenRouter's currently free models (public endpoint, no key needed): those whose
+     * prompt and completion price are both zero. Lets Settings offer models that exist *today*.
+     */
+    suspend fun openRouterFreeModels(): List<String> {
+        val text = HttpJson.get("${AiProvider.OPENROUTER.defaultBaseUrl.trimEnd('/')}/models")
+        val data = json.parseToJsonElement(text).jsonObject["data"]?.jsonArray ?: return emptyList()
+        fun JsonObject.price(key: String) =
+            (this["pricing"] as? JsonObject)?.get(key)?.jsonPrimitive?.contentOrNull?.toDoubleOrNull()
+        return data.mapNotNull { m ->
+            val obj = m as? JsonObject ?: return@mapNotNull null
+            val id = obj["id"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+            if (obj.price("prompt") == 0.0 && obj.price("completion") == 0.0) id else null
+        }.sorted()
     }
 
     private suspend fun openAiCompatible(

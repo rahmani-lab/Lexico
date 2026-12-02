@@ -36,4 +36,12 @@ class TextUtilsTest {
         assertEquals("give up", TextUtils.normalizeKey("  GIVE   up "))
         assertEquals("", TextUtils.normalizeKey("   "))
     }
+
+    @Test
+    fun uniqueName_appendsCounterOnlyWhenTaken() {
+        assertEquals("Biology", TextUtils.uniqueName("Biology") { false })
+        assertEquals("Biology (2)", TextUtils.uniqueName("Biology") { it == "Biology" })
+        assertEquals("Biology (3)", TextUtils.uniqueName("Biology") { it == "Biology" || it == "Biology (2)" })
+        assertEquals("Workspace (2)", TextUtils.uniqueName("") { false })
+    }
 }

@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
@@ -22,6 +21,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -106,12 +106,27 @@ fun WordLookupSheet(state: WordLookupUiState, viewModel: WordLookupViewModel) {
                 modifier = Modifier.fillMaxWidth()
             )
 
+            // Both sides in one view: the studied language's own definition (dictionary / AI, or an
+            // on-device English gloss) and the native-language meaning (AI and/or offline).
+            val definition = lookup.definition.ifBlank { lookup.offlineEnglish }
+            if (definition.isNotBlank()) {
+                LabeledLine(
+                    label = stringResource(
+                        if (lookup.definition.isNotBlank()) R.string.lookup_label_definition
+                        else R.string.lookup_label_english
+                    ),
+                    text = definition
+                )
+            }
             if (lookup.meaning.isNotBlank()) {
-                Text(lookup.meaning, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                LabeledLine(
+                    label = stringResource(R.string.lookup_label_meaning, lookup.offlineLanguage),
+                    text = lookup.meaning,
+                    emphasized = true
+                )
             }
-            if (lookup.definition.isNotBlank()) {
-                Text(lookup.definition, style = MaterialTheme.typography.bodyMedium)
-            }
+            OfflineTranslationBlock(lookup, onDownload = viewModel::downloadOfflineModels)
+
             if (lookup.sentence.isNotBlank()) {
                 Text(
                     "“${lookup.sentence}”",
@@ -144,6 +159,52 @@ fun WordLookupSheet(state: WordLookupUiState, viewModel: WordLookupViewModel) {
                 modifier = Modifier.fillMaxWidth()
             ) { Text(stringResource(R.string.reading_save_to_deck)) }
         }
+    }
+}
+
+@Composable
+private fun LabeledLine(label: String, text: String, emphasized: Boolean = false) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        if (emphasized) {
+            Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        } else {
+            Text(text, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+/** The always-on, key-free ML Kit translation: result, or a one-time download prompt / progress. */
+@Composable
+private fun OfflineTranslationBlock(lookup: WordLookup, onDownload: () -> Unit) {
+    when (lookup.offlineStatus) {
+        OfflineStatus.READY -> if (lookup.offlineText.isNotBlank() &&
+            !lookup.offlineText.equals(lookup.meaning, ignoreCase = true)
+        ) {
+            LabeledLine(
+                label = stringResource(R.string.lookup_offline_title) + " · " + lookup.offlineLanguage,
+                text = lookup.offlineText,
+                emphasized = true
+            )
+        }
+        OfflineStatus.NEEDS_DOWNLOAD -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                stringResource(R.string.lookup_offline_needs_download, lookup.offlineLanguage),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            OutlinedButton(onClick = onDownload) { Text(stringResource(R.string.lookup_offline_download)) }
+        }
+        OfflineStatus.DOWNLOADING -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+            Text(stringResource(R.string.lookup_offline_downloading), style = MaterialTheme.typography.bodySmall)
+        }
+        OfflineStatus.FAILED -> Text(
+            stringResource(R.string.lookup_offline_failed),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        else -> Unit
     }
 }
 

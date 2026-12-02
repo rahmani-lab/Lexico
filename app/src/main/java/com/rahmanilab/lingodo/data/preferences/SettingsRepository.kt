@@ -93,6 +93,14 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setActivePracticeStyleId(id: String) = edit { it[Keys.ACTIVE_PRACTICE_STYLE] = id }
 
+    // --- Master switch for every cloud AI feature (default on) ---
+
+    val aiEnabled: Flow<Boolean> = context.dataStore.data.map { it[Keys.AI_ENABLED] ?: true }
+
+    suspend fun currentAiEnabled(): Boolean = context.dataStore.data.first()[Keys.AI_ENABLED] ?: true
+
+    suspend fun setAiEnabled(enabled: Boolean) = edit { it[Keys.AI_ENABLED] = enabled }
+
     // --- AI model per provider, and the optional fallback provider ---
 
     fun aiModel(providerName: String): Flow<String> =
@@ -244,6 +252,7 @@ class SettingsRepository(private val context: Context) {
         val SEEDED = booleanPreferencesKey("seeded")
         val NEW_STUDIED_DAY = longPreferencesKey("new_studied_day")
         val NEW_STUDIED_COUNT = intPreferencesKey("new_studied_count")
+        val AI_ENABLED = booleanPreferencesKey("ai_enabled")
         val AI_FALLBACK = stringPreferencesKey("ai_fallback_provider")
         val WRITING_PROMPTS = stringPreferencesKey("writing_prompts")
         val ACTIVE_WRITING_PROMPT = stringPreferencesKey("active_writing_prompt")

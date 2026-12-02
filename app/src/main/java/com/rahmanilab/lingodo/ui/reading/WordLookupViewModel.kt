@@ -12,6 +12,7 @@ import com.rahmanilab.lingodo.data.repository.CardRepository
 import com.rahmanilab.lingodo.data.repository.DeckRepository
 import com.rahmanilab.lingodo.data.repository.LanguagePairRepository
 import com.rahmanilab.lingodo.data.repository.displayTitle
+import com.rahmanilab.lingodo.data.translate.OfflineTranslator
 import com.rahmanilab.lingodo.data.repository.workspaceMode
 import com.rahmanilab.lingodo.domain.autofill.AutoFillEngine
 import com.rahmanilab.lingodo.domain.autofill.AutoFillOutcome
@@ -19,6 +20,8 @@ import com.rahmanilab.lingodo.domain.model.Example
 import com.rahmanilab.lingodo.domain.model.Language
 import com.rahmanilab.lingodo.domain.model.WorkspaceMode
 import com.rahmanilab.lingodo.tts.PronunciationManager
+import com.rahmanilab.lingodo.R
+import com.rahmanilab.lingodo.ui.UiText
 import com.rahmanilab.lingodo.ui.appContainer
 import com.rahmanilab.lingodo.ui.navigation.Routes
 import com.rahmanilab.lingodo.util.TextUtils
@@ -56,12 +59,25 @@ data class WordLookup(
     val tags: List<String> = emptyList(),
     /** The deck already holds this word with this part of speech. */
     val duplicate: Boolean = false,
-    val saving: Boolean = false
+    val saving: Boolean = false,
+    /** On-device (ML Kit) translation of the word into the native language, shown with every lookup. */
+    val offlineText: String = "",
+    val offlineStatus: OfflineStatus = OfflineStatus.IDLE,
+    /** Name of the language the offline translation is into (for the download prompt). */
+    val offlineLanguage: String = "",
+    /**
+     * On-device English gloss, only when neither the studied nor the native language is English:
+     * it stands in for the dictionary definition that exists only for English words.
+     */
+    val offlineEnglish: String = ""
 ) {
-    /** Native-language meaning if the lookup produced one, otherwise the English definition. */
-    val backText: String get() = meaning.ifBlank { definition }
+    /** The card's back: cloud meaning, else the on-device translation, else the English definition. */
+    val backText: String get() = meaning.ifBlank { offlineText }.ifBlank { definition }
     val canSave: Boolean get() = !loading && !saving && !duplicate && backText.isNotBlank()
 }
+
+/** State of the on-device translation shown in the lookup sheet. */
+enum class OfflineStatus { IDLE, TRANSLATING, READY, NEEDS_DOWNLOAD, DOWNLOADING, UNSUPPORTED, FAILED }
 
 /** A selectable deck in the picker. */
 data class DeckOption(val id: Long, val label: String)
@@ -98,14 +114,15 @@ class WordLookupViewModel(
     private val languagePairRepository: LanguagePairRepository,
     private val autoFillEngine: AutoFillEngine,
     private val settingsRepository: SettingsRepository,
-    private val pronunciationManager: PronunciationManager
+    private val pronunciationManager: PronunciationManager,
+    private val offlineTranslator: OfflineTranslator
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(WordLookupUiState())
     val uiState: StateFlow<WordLookupUiState> = _uiState.asStateFlow()
 
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
-    val messages: SharedFlow<String> = _messages.asSharedFlow()
+    private val _messages = MutableSharedFlow<UiText>(extraBufferCapacity = 4)
+    val messages: SharedFlow<UiText> = _messages.asSharedFlow()
 
     private var pairs: List<LanguagePairEntity> = emptyList()
     private var decks: List<DeckEntity> = emptyList()
@@ -196,6 +213,7 @@ class WordLookupViewModel(
         viewModelScope.launch {
             ready.await()
             _uiState.update { it.copy(lookup = lookup) }
+            translateOffline()
             runLookup(pinnedPos = "", refresh = false)
         }
     }
@@ -245,6 +263,86 @@ class WordLookupViewModel(
         }
     }
 
+    // --- on-device translation (ML Kit) ---
+
+    private var offlineJob: Job? = null
+
+    /** Translate the looked-up word into the native language on the device (no key, no network). */
+    private fun translateOffline() {
+        val lookup = _uiState.value.lookup ?: return
+        val pair = lookupPair ?: return
+        val from = pair.targetCode
+        val to = pair.sourceCode
+        val toName = Language.fromCode(to).displayName.substringBefore(" —").trim()
+        offlineJob?.cancel()
+        offlineJob = viewModelScope.launch {
+            setLookup { it.copy(offlineStatus = OfflineStatus.TRANSLATING, offlineLanguage = toName, offlineText = "", offlineEnglish = "") }
+            val status = try {
+                when (offlineTranslator.availability(from, to)) {
+                    OfflineTranslator.Availability.Ready -> {
+                        val text = offlineTranslator.translate(lookup.word, from, to)
+                        setLookup { it.copy(offlineText = text) }
+                        // Also give an English gloss (the English model is already required as pivot).
+                        if (from != ENGLISH && to != ENGLISH) {
+                            runCatching { offlineTranslator.translate(lookup.word, from, ENGLISH) }
+                                .getOrNull()?.takeIf { it.isNotBlank() }
+                                ?.let { gloss -> setLookup { it.copy(offlineEnglish = gloss) } }
+                        }
+                        OfflineStatus.READY
+                    }
+                    is OfflineTranslator.Availability.NeedsDownload -> OfflineStatus.NEEDS_DOWNLOAD
+                    OfflineTranslator.Availability.Unsupported -> OfflineStatus.UNSUPPORTED
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                OfflineStatus.FAILED
+            }
+            setLookup { it.copy(offlineStatus = status) }
+        }
+    }
+
+    /** One-time model download for the current language pair, then translate. */
+    fun downloadOfflineModels() {
+        val pair = lookupPair ?: return
+        offlineJob?.cancel()
+        offlineJob = viewModelScope.launch {
+            setLookup { it.copy(offlineStatus = OfflineStatus.DOWNLOADING) }
+            try {
+                offlineTranslator.downloadFor(pair.targetCode, pair.sourceCode)
+                translateOffline()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                setLookup { it.copy(offlineStatus = OfflineStatus.FAILED) }
+            }
+        }
+    }
+
+    // --- default destination deck ---
+
+    /**
+     * Pre-select [deckId] (e.g. the chapter's own sub-deck) as the destination. Ignored when the
+     * deck no longer exists, so a deleted linked deck just leaves the usual default in place. The
+     * picker stays editable.
+     */
+    fun setPreferredDeck(deckId: Long?) {
+        if (deckId == null) return
+        viewModelScope.launch {
+            ready.await()
+            val deck = decks.firstOrNull { it.id == deckId } ?: return@launch
+            _uiState.update { it.copy(selectedDeckId = deck.id) }
+            pairs.firstOrNull { it.id == deck.languagePairId }
+                ?.takeIf { it.workspaceMode == WorkspaceMode.LANGUAGE }
+                ?.let { lookupPair = it }
+        }
+    }
+
+    private fun duplicateText(word: String, partOfSpeech: String): UiText {
+        val pos = partOfSpeech.trim()
+        return UiText.of(R.string.lookup_duplicate_message, word.trim(), if (pos.isEmpty()) "" else " ($pos)")
+    }
+
     fun setPartOfSpeech(value: String) {
         setLookup { it.copy(partOfSpeech = value) }
         viewModelScope.launch { refreshDuplicate() }
@@ -258,6 +356,7 @@ class WordLookupViewModel(
             lookupPair = pair
             val lookup = _uiState.value.lookup
             if (lookup != null) {
+                translateOffline()
                 runLookup(pinnedPos = lookup.partOfSpeech.trim(), refresh = false)
                 return
             }
@@ -291,11 +390,11 @@ class WordLookupViewModel(
         val state = _uiState.value
         val lookup = state.lookup ?: return
         if (state.selectedDeckId <= 0) {
-            _messages.tryEmit("Create a deck first, then save words to it.")
+            _messages.tryEmit(UiText.of(R.string.reading_no_decks))
             return
         }
         if (lookup.backText.isBlank()) {
-            _messages.tryEmit("No definition yet — look it up again before saving.")
+            _messages.tryEmit(UiText.of(R.string.lookup_no_definition))
             return
         }
         viewModelScope.launch {
@@ -321,12 +420,12 @@ class WordLookupViewModel(
             val id = cardRepository.addCardIfNew(card, lookup.tags)
             if (id == null) {
                 setLookup { it.copy(saving = false, duplicate = true) }
-                _messages.tryEmit(CardRepository.duplicateMessage(lookup.word, lookup.partOfSpeech))
+                _messages.tryEmit(duplicateText(lookup.word, lookup.partOfSpeech))
             } else {
                 // Remembered separately from the general "last deck" so a General workspace's own
                 // decks never become the default vocabulary destination.
                 settingsRepository.setLastVocabularyDeckId(state.selectedDeckId)
-                _messages.tryEmit("Saved “${lookup.word}” to ${state.selectedLabel}.")
+                _messages.tryEmit(UiText.of(R.string.lookup_saved, lookup.word, state.selectedLabel))
                 _uiState.update { it.copy(lookup = null) }
             }
         }
@@ -339,6 +438,7 @@ class WordLookupViewModel(
     companion object {
         /** Selections up to this many words are looked up as a phrase. */
         const val MAX_PHRASE_WORDS = 4
+        private const val ENGLISH = "en"
 
         val Factory = viewModelFactory {
             initializer {
@@ -348,7 +448,8 @@ class WordLookupViewModel(
                     appContainer.languagePairRepository,
                     appContainer.autoFillEngine,
                     appContainer.settingsRepository,
-                    appContainer.pronunciationManager
+                    appContainer.pronunciationManager,
+                    appContainer.offlineTranslator
                 )
             }
         }

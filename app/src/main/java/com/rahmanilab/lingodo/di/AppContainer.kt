@@ -16,6 +16,7 @@ import com.rahmanilab.lingodo.data.practice.WritingRepository
 import com.rahmanilab.lingodo.data.practice.PracticeStyleRepository
 import com.rahmanilab.lingodo.data.preferences.SettingsRepository
 import com.rahmanilab.lingodo.data.repository.AiConfigRepository
+import com.rahmanilab.lingodo.data.translate.OfflineTranslator
 import com.rahmanilab.lingodo.data.repository.DictionaryCacheRepository
 import com.rahmanilab.lingodo.data.repository.DictionaryConfigRepository
 import com.rahmanilab.lingodo.data.repository.CardRepository
@@ -63,7 +64,7 @@ class AppContainer(context: Context) {
 
     val cardRepository: CardRepository by lazy { CardRepository(database) }
 
-    val readingRepository: ReadingRepository by lazy { ReadingRepository(database) }
+    val readingRepository: ReadingRepository by lazy { ReadingRepository(database, deckRepository, settingsRepository) }
 
     val languagePairRepository: LanguagePairRepository by lazy {
         LanguagePairRepository(database, settingsRepository)
@@ -93,6 +94,8 @@ class AppContainer(context: Context) {
         DictionaryConfigRepository(settingsRepository, secureKeyStore)
     }
 
+    val offlineTranslator: OfflineTranslator by lazy { OfflineTranslator() }
+
     val dictionaryCacheRepository: DictionaryCacheRepository by lazy { DictionaryCacheRepository(database) }
 
     val llmClient: LlmClient by lazy { LlmClient() }
@@ -108,7 +111,8 @@ class AppContainer(context: Context) {
             merriamWebsterClient,
             dictionaryConfigRepository,
             aiEnricher,
-            dictionaryCacheRepository
+            dictionaryCacheRepository,
+            offlineTranslator
         )
     }
 

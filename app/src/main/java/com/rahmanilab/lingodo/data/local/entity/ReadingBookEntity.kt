@@ -16,5 +16,11 @@ data class ReadingBookEntity(
     val title: String,
     val description: String = "",
     val createdAt: Long,
-    val updatedAt: Long
+    val updatedAt: Long,
+    /**
+     * The deck auto-created for this book (null for ones that predate the feature). It is not a
+     * foreign key on purpose: the user may delete the deck, and the reader then falls back to its
+     * normal default deck instead of failing.
+     */
+    val deckId: Long? = null
 )

@@ -47,8 +47,14 @@ class WorkspaceViewModel(
             _messages.tryEmit("Source and target languages must differ.")
             return@launch
         }
-        val id = repository.createWorkspace(mode, source.code, target.code, name)
-        repository.setActive(id)
+        val created = repository.createWorkspace(mode, source.code, target.code, name)
+        if (created.id < 0) {
+            _messages.tryEmit("Couldn't create the workspace.")
+            return@launch
+        }
+        // Switch to it right away; the app-wide mode follows the active workspace.
+        repository.setActive(created.id)
+        if (created.existed) _messages.tryEmit("That workspace already exists — switched to it.")
     }
 
     /** Workspace settings: rename and/or switch between Language and General mode. */

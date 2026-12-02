@@ -5,6 +5,7 @@ import com.rahmanilab.lingodo.data.local.entity.LanguagePairEntity
 import com.rahmanilab.lingodo.data.preferences.SettingsRepository
 import com.rahmanilab.lingodo.domain.model.Language
 import com.rahmanilab.lingodo.domain.model.WorkspaceMode
+import com.rahmanilab.lingodo.util.TextUtils
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -29,6 +30,9 @@ data class LanguagePair(
     }
 }
 
+/** Result of [LanguagePairRepository.createWorkspace]: the workspace id and whether it already existed. */
+data class WorkspaceCreation(val id: Long, val existed: Boolean)
+
 /** The workspace's [WorkspaceMode]. */
 val LanguagePairEntity.workspaceMode: WorkspaceMode get() = WorkspaceMode.fromName(mode)
 
@@ -39,6 +43,8 @@ val LanguagePairEntity.displayTitle: String
         val tgt = Language.fromCode(targetCode).displayName.substringBefore(" —").trim()
         "$src → $tgt"
     }
+
+private const val MAX_NAME_ATTEMPTS = 50
 
 class LanguagePairRepository(
     private val db: LingoDoDatabase,
@@ -81,22 +87,37 @@ class LanguagePairRepository(
 
     /** Create (or reuse) a language pair and return its id. */
     suspend fun createPair(sourceCode: String, targetCode: String): Long =
-        createWorkspace(WorkspaceMode.LANGUAGE, sourceCode, targetCode, name = "")
+        createWorkspace(WorkspaceMode.LANGUAGE, sourceCode, targetCode, name = "").id
 
     /**
-     * Create (or reuse) a workspace and return its id. A GENERAL workspace is identified by its
-     * [name] (languages are irrelevant there and stored as English→English).
+     * Create a workspace of the requested [mode]. A GENERAL workspace is identified by its [name]
+     * (languages are irrelevant there and stored as English→English); a LANGUAGE one by its
+     * (source, target) pair.
+     *
+     * An existing workspace is only reused when it has the same identity **and the same mode**.
+     * If the identity is taken by a workspace of the other mode, a distinct name ("… (2)") is used,
+     * so the new workspace is never silently replaced by one of the wrong type. The stored row is
+     * read back and corrected if it does not carry the requested mode.
      */
     suspend fun createWorkspace(
         mode: WorkspaceMode,
         sourceCode: String,
         targetCode: String,
         name: String
-    ): Long {
+    ): WorkspaceCreation {
         val (src, tgt) = if (mode == WorkspaceMode.GENERAL) "en" to "en" else sourceCode to targetCode
-        val title = name.trim()
-        pairDao.find(src, tgt, title)?.let { return it.id }
-        val id = pairDao.insert(
+        var title = name.trim()
+        val existing = pairDao.find(src, tgt, title)
+        if (existing != null) {
+            if (existing.workspaceMode == mode) return WorkspaceCreation(existing.id, existed = true)
+            // uniqueName's predicate is not suspending, so look the taken names up first.
+            val taken = (1..MAX_NAME_ATTEMPTS)
+                .map { n -> if (n == 1) title else "${title.ifBlank { "Workspace" }} ($n)" }
+                .filter { pairDao.find(src, tgt, it) != null }
+                .toSet()
+            title = TextUtils.uniqueName(title) { it in taken }
+        }
+        var id = pairDao.insert(
             LanguagePairEntity(
                 sourceCode = src,
                 targetCode = tgt,
@@ -105,7 +126,14 @@ class LanguagePairRepository(
                 mode = mode.name
             )
         )
-        return if (id != -1L) id else pairDao.find(src, tgt, title)!!.id
+        if (id == -1L) id = pairDao.find(src, tgt, title)?.id ?: return WorkspaceCreation(-1L, existed = false)
+        // Read back: whatever was stored must be the type (and languages) the user picked.
+        pairDao.getById(id)?.let { stored ->
+            if (stored.mode != mode.name || stored.sourceCode != src || stored.targetCode != tgt) {
+                pairDao.update(stored.copy(sourceCode = src, targetCode = tgt, mode = mode.name))
+            }
+        }
+        return WorkspaceCreation(id, existed = false)
     }
 
     /**

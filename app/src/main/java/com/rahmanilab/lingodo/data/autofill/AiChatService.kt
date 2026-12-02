@@ -16,8 +16,16 @@ class AiChatService(
     private val llm: LlmClient
 ) {
 
-    /** True when the selected provider has an API key. */
-    suspend fun isConfigured(): Boolean = aiConfig.hasKeyForCurrent()
+    /** OpenRouter's currently free model ids (public endpoint). */
+    suspend fun openRouterFreeModels(): List<String> = llm.openRouterFreeModels()
+
+    /** True when AI is switched on in Settings **and** the selected provider has an API key. */
+    suspend fun isConfigured(): Boolean = aiConfig.isEnabled() && aiConfig.hasKeyForCurrent()
+
+    /** Why [isConfigured] is false, as a user-facing sentence. */
+    suspend fun unavailableReason(): String =
+        if (!aiConfig.isEnabled()) "AI features are turned off in Settings → AI."
+        else "Add an AI key in Settings → AI Auto-fill."
 
     /**
      * @param jsonMode the reply must be a JSON document (lets Gemini return bare JSON).
@@ -26,9 +34,10 @@ class AiChatService(
      *   provider's failure, since that is the one the user can act on.
      */
     suspend fun chat(system: String, user: String, jsonMode: Boolean = false): String {
+        if (!aiConfig.isEnabled()) throw IllegalStateException(unavailableReason())
         val primary = aiConfig.currentProvider()
         val key = aiConfig.getKey(primary)?.takeIf { it.isNotBlank() }
-            ?: throw IllegalStateException("Add an AI key in Settings → AI Auto-fill.")
+            ?: throw IllegalStateException(unavailableReason())
         val primaryError = try {
             return call(primary, key, system, user, jsonMode)
         } catch (e: CancellationException) {
@@ -51,6 +60,12 @@ class AiChatService(
         throw primaryError
     }
 
+    /**
+     * One request to [provider]. When the configured model is one of the provider's own presets and
+     * the provider answers "no such model" (HTTP 404, or 400 mentioning the model — presets go
+     * stale as free tiers rotate), the other presets are tried in turn and the first one that works
+     * becomes the stored choice. A model the user typed in themselves is never swapped silently.
+     */
     private suspend fun call(
         provider: AiProvider,
         key: String,
@@ -59,12 +74,39 @@ class AiChatService(
         jsonMode: Boolean
     ): String {
         val model = aiConfig.currentModel(provider)
-        return try {
-            llm.chat(provider, model, key, system, user, jsonMode)
+        try {
+            return llm.chat(provider, model, key, system, user, jsonMode)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            if (isModelNotFound(e) && model in provider.presetModels) {
+                for (alt in provider.presetModels.filter { it != model }.take(MAX_MODEL_RETRIES)) {
+                    try {
+                        val reply = llm.chat(provider, alt, key, system, user, jsonMode)
+                        aiConfig.setModel(provider, alt)
+                        return reply
+                    } catch (c: CancellationException) {
+                        throw c
+                    } catch (_: Exception) {
+                        // try the next preset
+                    }
+                }
+            }
             throw AiException(provider, model, e)
+        }
+    }
+
+    private companion object {
+        const val MAX_MODEL_RETRIES = 2
+
+        fun isModelNotFound(e: Exception): Boolean {
+            val http = generateSequence<Throwable>(e) { it.cause }
+                .filterIsInstance<com.rahmanilab.lingodo.data.net.HttpJson.HttpException>().firstOrNull()
+                ?: return false
+            val body = http.bodySnippet.lowercase()
+            return http.code == 404 ||
+                (http.code == 400 && ("model" in body)) ||
+                "no endpoints found" in body || "model_not_found" in body
         }
     }
 }

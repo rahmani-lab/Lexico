@@ -12,6 +12,13 @@ class AiConfigRepository(
     private val secureKeyStore: SecureKeyStore
 ) {
 
+    /** Master switch: when off, no cloud AI request is ever made. */
+    val enabled: Flow<Boolean> = settings.aiEnabled
+
+    suspend fun isEnabled(): Boolean = settings.currentAiEnabled()
+
+    suspend fun setEnabled(value: Boolean) = settings.setAiEnabled(value)
+
     val provider: Flow<AiProvider> = settings.aiProviderName.map { AiProvider.fromName(it) }
 
     suspend fun currentProvider(): AiProvider = AiProvider.fromName(settings.currentAiProviderName())

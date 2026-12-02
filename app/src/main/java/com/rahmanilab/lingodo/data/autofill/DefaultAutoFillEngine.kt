@@ -4,6 +4,7 @@ import com.rahmanilab.lingodo.data.net.AiErrors
 import com.rahmanilab.lingodo.data.repository.AiConfigRepository
 import com.rahmanilab.lingodo.data.repository.DictionaryCacheRepository
 import com.rahmanilab.lingodo.data.repository.DictionaryConfigRepository
+import com.rahmanilab.lingodo.data.translate.OfflineTranslator
 import com.rahmanilab.lingodo.domain.autofill.AutoFillData
 import com.rahmanilab.lingodo.domain.autofill.AutoFillEngine
 import com.rahmanilab.lingodo.domain.autofill.AutoFillOutcome
@@ -24,7 +25,8 @@ class DefaultAutoFillEngine(
     private val merriamWebsterClient: MerriamWebsterClient,
     private val dictionaryConfig: DictionaryConfigRepository,
     private val aiEnricher: AiEnricher,
-    private val cache: DictionaryCacheRepository
+    private val cache: DictionaryCacheRepository,
+    private val offlineTranslator: OfflineTranslator
 ) : AutoFillEngine {
 
     /**
@@ -70,35 +72,60 @@ class DefaultAutoFillEngine(
 
         val dictionary = lookUpDictionary(trimmed, targetCode, pos)
 
+        // Master switch off → no cloud call at all: Free Dictionary + on-device ML Kit only.
+        val aiOn = aiConfig.isEnabled()
         val aiResult = runCatching { aiEnricher.enrich(trimmed, sourceName, targetName, pos, context.trim()) }
         val aiData = aiResult.getOrNull()
 
-        if (dictionary == null && aiData == null) {
-            return if (!aiConfig.hasKeyForCurrent()) {
-                AutoFillOutcome.Unavailable(
-                    "No dictionary result. Add an AI provider key in Settings → AI Auto-fill for full auto-fill."
-                )
-            } else {
-                val error = aiResult.exceptionOrNull()
-                AutoFillOutcome.Error(
-                    if (error != null) AiErrors.friendlyMessage(error)
-                    else "Auto-fill couldn't find data for this word."
-                )
+        // No translation from the cloud (no key, or the AI failed / returned nothing): fall back to
+        // on-device ML Kit so the meaning is still filled. It never downloads by itself, so when a
+        // language model is missing the user is told how to get it instead.
+        val needsMeaning = (aiData?.meaning ?: "").isBlank()
+        var offlineMeaning: String? = null
+        var offlineHint = ""
+        if (needsMeaning) {
+            when (runCatching { offlineTranslator.availability(targetCode, sourceCode) }.getOrNull()) {
+                OfflineTranslator.Availability.Ready ->
+                    offlineMeaning = offlineTranslator.translateIfReady(trimmed, targetCode, sourceCode)
+                is OfflineTranslator.Availability.NeedsDownload ->
+                    offlineHint = "Offline translation needs a one-time model download — open Settings → Offline translation."
+                else -> Unit
             }
         }
 
-        val merged = merge(dictionary, aiData, pos, contextual = context.isNotBlank() && aiData != null)
+        if (dictionary == null && aiData == null) {
+            val failure = aiResult.exceptionOrNull()
+            if (offlineMeaning != null) {
+                // Nothing from the dictionary or the AI, but the on-device translation still helps.
+                val warning = failure?.let { AiErrors.friendlyMessage(it) }.orEmpty()
+                return AutoFillOutcome.Success(AutoFillData(meaning = offlineMeaning, warning = warning))
+            }
+            val message = when {
+                !aiOn -> "No dictionary or offline result for this word."
+                !aiConfig.hasKeyForCurrent() ->
+                    "No dictionary result. Add an AI provider key in Settings → AI Auto-fill for full auto-fill."
+                failure != null -> AiErrors.friendlyMessage(failure)
+                else -> "Auto-fill couldn't find data for this word."
+            }
+            val full = listOf(message, offlineHint).filter { it.isNotBlank() }.joinToString(" ")
+            return if (!aiOn || !aiConfig.hasKeyForCurrent()) AutoFillOutcome.Unavailable(full) else AutoFillOutcome.Error(full)
+        }
+
+        var merged = merge(dictionary, aiData, pos, contextual = context.isNotBlank() && aiData != null)
+        if (merged.meaning.isBlank() && offlineMeaning != null) merged = merged.copy(meaning = offlineMeaning)
 
         // The AI was configured but failed (rate limit, bad model…): show what we have plus the
         // reason, and don't cache the incomplete result.
         val aiFailure = aiResult.exceptionOrNull()
         if (aiFailure != null) {
-            return AutoFillOutcome.Success(merged.copy(warning = AiErrors.friendlyMessage(aiFailure)))
+            val warning = listOf(AiErrors.friendlyMessage(aiFailure), offlineHint).filter { it.isNotBlank() }.joinToString(" ")
+            return AutoFillOutcome.Success(merged.copy(warning = warning))
         }
+        if (offlineHint.isNotBlank()) return AutoFillOutcome.Success(merged.copy(warning = offlineHint))
 
         // 2. Remember the successful lookup for next time — but not a dictionary-only result when an
         // AI key is configured yet the AI gave nothing usable (it would hide the AI data later).
-        if (aiData != null || !aiConfig.hasKeyForCurrent()) {
+        if (aiData != null || !aiOn || !aiConfig.hasKeyForCurrent()) {
             runCatching { cache.put(trimmed, pos, sourceCode, targetCode, merged) }
         }
         return AutoFillOutcome.Success(merged)
