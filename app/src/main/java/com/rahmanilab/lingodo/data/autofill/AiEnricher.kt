@@ -1,5 +1,6 @@
 package com.rahmanilab.lingodo.data.autofill
 
+import com.rahmanilab.lingodo.domain.autofill.AutoFillData
 import com.rahmanilab.lingodo.util.AiJson
 
 /**

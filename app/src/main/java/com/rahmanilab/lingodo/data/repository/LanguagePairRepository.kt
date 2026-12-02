@@ -44,6 +44,8 @@ val LanguagePairEntity.displayTitle: String
         "$src → $tgt"
     }
 
+private const val MAX_NAME_ATTEMPTS = 50
+
 class LanguagePairRepository(
     private val db: LingoDoDatabase,
     private val settingsRepository: SettingsRepository
@@ -108,7 +110,12 @@ class LanguagePairRepository(
         val existing = pairDao.find(src, tgt, title)
         if (existing != null) {
             if (existing.workspaceMode == mode) return WorkspaceCreation(existing.id, existed = true)
-            title = TextUtils.uniqueName(title) { pairDao.find(src, tgt, it) != null }
+            // uniqueName's predicate is not suspending, so look the taken names up first.
+            val taken = (1..MAX_NAME_ATTEMPTS)
+                .map { n -> if (n == 1) title else "${title.ifBlank { "Workspace" }} ($n)" }
+                .filter { pairDao.find(src, tgt, it) != null }
+                .toSet()
+            title = TextUtils.uniqueName(title) { it in taken }
         }
         var id = pairDao.insert(
             LanguagePairEntity(
