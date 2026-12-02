@@ -372,6 +372,7 @@
     <string name="action_collapse">Daralt</string>
     <string name="action_expand">Genişlet</string>
     <string name="home_daily_progress">Günlük ilerleme</string>
+    <string name="palette_indigo_slate">Çivit Arduvaz (Varsayılan)</string>
     <string name="palette_indigo">Modern Çivit</string>
     <string name="palette_teal">Derin Petrol (Sakin Okuma)</string>
     <string name="palette_terracotta">Sıcak Kiremit (Editoryal)</string>

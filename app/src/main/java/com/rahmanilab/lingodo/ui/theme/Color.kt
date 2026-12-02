@@ -17,7 +17,10 @@ data class PaletteSide(
     val primary: Color,
     val secondary: Color,
     val primaryContainer: Color,
-    val onPrimaryContainer: Color
+    val onPrimaryContainer: Color,
+    /** Optional explicit secondary container; when null it is derived by tinting the surface. */
+    val secondaryContainer: Color? = null,
+    val onSecondaryContainer: Color? = null
 )
 
 @Immutable
@@ -32,8 +35,21 @@ data class SurfaceColors(
     val dark: Boolean
 )
 
-/** Brand palettes. The first (Indigo Modern) is the default. */
+/** Brand palettes. The first (Indigo Slate) is the default. */
 fun paletteColors(palette: BrandPalette): PaletteColors = when (palette) {
+    // Indigo Modern's primary and containers with a neutral cool slate-gray secondary.
+    BrandPalette.INDIGO_SLATE -> PaletteColors(
+        light = PaletteSide(
+            primary = Color(0xFF3B5BDB), secondary = Color(0xFF475569),
+            primaryContainer = Color(0xFFE7ECFF), onPrimaryContainer = Color(0xFF162B87),
+            secondaryContainer = Color(0xFFE2E8F0), onSecondaryContainer = Color(0xFF1E293B)
+        ),
+        dark = PaletteSide(
+            primary = Color(0xFF748FFC), secondary = Color(0xFF94A3B8),
+            primaryContainer = Color(0xFF25346B), onPrimaryContainer = Color(0xFFE7ECFF),
+            secondaryContainer = Color(0xFF334155), onSecondaryContainer = Color(0xFFF1F5F9)
+        )
+    )
     BrandPalette.INDIGO -> PaletteColors(
         light = PaletteSide(Color(0xFF3B5BDB), Color(0xFF0CA678), Color(0xFFE7ECFF), Color(0xFF162B87)),
         dark = PaletteSide(Color(0xFF748FFC), Color(0xFF38D9A9), Color(0xFF25346B), Color(0xFFE7ECFF))
@@ -92,7 +108,9 @@ fun buildColorScheme(palette: BrandPalette, surface: SurfaceColors): ColorScheme
     val high = lerp(s.surface, s.surfaceVariant, 0.80f)
     val highest = s.surfaceVariant
 
-    val secondaryContainer = side.secondary.copy(alpha = if (s.dark) 0.24f else 0.16f).compositeOver(s.surface)
+    val secondaryContainer = side.secondaryContainer
+        ?: side.secondary.copy(alpha = if (s.dark) 0.24f else 0.16f).compositeOver(s.surface)
+    val onSecondaryContainer = side.onSecondaryContainer ?: onColorFor(secondaryContainer)
     val errorColor = if (s.dark) Color(0xFFFF8A80) else Color(0xFFBA1A1A)
     val errorContainer = if (s.dark) Color(0xFF5C1A17) else Color(0xFFFFDAD6)
 
@@ -106,11 +124,11 @@ fun buildColorScheme(palette: BrandPalette, surface: SurfaceColors): ColorScheme
         secondary = side.secondary,
         onSecondary = onColorFor(side.secondary),
         secondaryContainer = secondaryContainer,
-        onSecondaryContainer = onColorFor(secondaryContainer),
+        onSecondaryContainer = onSecondaryContainer,
         tertiary = side.secondary,
         onTertiary = onColorFor(side.secondary),
         tertiaryContainer = secondaryContainer,
-        onTertiaryContainer = onColorFor(secondaryContainer),
+        onTertiaryContainer = onSecondaryContainer,
         background = s.background,
         onBackground = onSurface,
         surface = s.surface,

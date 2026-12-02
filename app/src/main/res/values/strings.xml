@@ -374,6 +374,7 @@
     <string name="action_collapse">Collapse</string>
     <string name="action_expand">Expand</string>
     <string name="home_daily_progress">Daily progress</string>
+    <string name="palette_indigo_slate">Indigo Slate (Default)</string>
     <string name="palette_indigo">Indigo Modern</string>
     <string name="palette_teal">Deep Teal (Calm Reading)</string>
     <string name="palette_terracotta">Warm Terracotta (Editorial)</string>

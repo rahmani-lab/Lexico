@@ -372,6 +372,7 @@
     <string name="action_collapse">بستن</string>
     <string name="action_expand">باز کردن</string>
     <string name="home_daily_progress">پیشرفت روزانه</string>
+    <string name="palette_indigo_slate">نیلی خاکستری (پیش‌فرض)</string>
     <string name="palette_indigo">نیلی مدرن</string>
     <string name="palette_teal">سبزآبی عمیق (مطالعهٔ آرام)</string>
     <string name="palette_terracotta">سفال گرم (نشریه‌ای)</string>

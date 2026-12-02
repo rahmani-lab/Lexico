@@ -375,6 +375,7 @@
     <string name="action_collapse">طيّ</string>
     <string name="action_expand">توسيع</string>
     <string name="home_daily_progress">التقدم اليومي</string>
+    <string name="palette_indigo_slate">نيلي رمادي أردوازي (الافتراضي)</string>
     <string name="palette_indigo">نيلي عصري</string>
     <string name="palette_teal">أخضر مزرق عميق (قراءة هادئة)</string>
     <string name="palette_terracotta">طيني دافئ (تحريري)</string>

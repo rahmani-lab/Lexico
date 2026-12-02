@@ -1,13 +1,14 @@
 package com.rahmanilab.lingodo.data.preferences.model
 
-/** The three selectable brand palettes. [INDIGO] is the default. */
+/** The selectable brand palettes. [INDIGO_SLATE] is the default. */
 enum class BrandPalette {
+    INDIGO_SLATE,
     INDIGO,
     TEAL,
     TERRACOTTA;
 
     companion object {
-        fun fromName(name: String?): BrandPalette = entries.firstOrNull { it.name == name } ?: INDIGO
+        fun fromName(name: String?): BrandPalette = entries.firstOrNull { it.name == name } ?: INDIGO_SLATE
     }
 }
 

@@ -6,7 +6,7 @@ package com.rahmanilab.lingodo.data.preferences.model
  */
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val brandPalette: BrandPalette = BrandPalette.INDIGO,
+    val brandPalette: BrandPalette = BrandPalette.INDIGO_SLATE,
     val surfaceMode: SurfaceMode = SurfaceMode.SYSTEM,
     /** Reader text scale, 0.8 – 1.8 (1.0 = default). */
     val readerTextScale: Float = 1.0f,

@@ -961,6 +961,7 @@ private fun PaletteRow(palette: BrandPalette, selected: Boolean, onSelect: () ->
         Text(
             stringResource(
                 when (palette) {
+                    BrandPalette.INDIGO_SLATE -> R.string.palette_indigo_slate
                     BrandPalette.INDIGO -> R.string.palette_indigo
                     BrandPalette.TEAL -> R.string.palette_teal
                     BrandPalette.TERRACOTTA -> R.string.palette_terracotta

@@ -372,6 +372,7 @@
     <string name="action_collapse">Einklappen</string>
     <string name="action_expand">Ausklappen</string>
     <string name="home_daily_progress">Tagesfortschritt</string>
+    <string name="palette_indigo_slate">Indigo Schiefer (Standard)</string>
     <string name="palette_indigo">Indigo Modern</string>
     <string name="palette_teal">Tiefes Petrol (ruhiges Lesen)</string>
     <string name="palette_terracotta">Warmes Terrakotta (Editorial)</string>

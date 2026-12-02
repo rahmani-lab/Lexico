@@ -39,7 +39,7 @@ fun resolveDark(themeMode: ThemeMode, surfaceMode: SurfaceMode, systemDark: Bool
 @Composable
 fun LingoDoTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
-    palette: BrandPalette = BrandPalette.INDIGO,
+    palette: BrandPalette = BrandPalette.INDIGO_SLATE,
     surfaceMode: SurfaceMode = SurfaceMode.SYSTEM,
     content: @Composable () -> Unit
 ) {

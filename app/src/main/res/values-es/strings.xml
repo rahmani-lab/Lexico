@@ -372,6 +372,7 @@
     <string name="action_collapse">Contraer</string>
     <string name="action_expand">Expandir</string>
     <string name="home_daily_progress">Progreso diario</string>
+    <string name="palette_indigo_slate">Índigo pizarra (predeterminado)</string>
     <string name="palette_indigo">Índigo moderno</string>
     <string name="palette_teal">Verde azulado profundo (lectura tranquila)</string>
     <string name="palette_terracotta">Terracota cálido (editorial)</string>

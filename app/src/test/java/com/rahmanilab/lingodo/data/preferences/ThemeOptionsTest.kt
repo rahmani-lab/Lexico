@@ -9,9 +9,11 @@ import org.junit.Test
 class ThemeOptionsTest {
 
     @Test
-    fun defaultsAreIndigoAndSystemSurface() {
-        assertEquals(BrandPalette.INDIGO, BrandPalette.fromName(null))
-        assertEquals(BrandPalette.INDIGO, BrandPalette.fromName("nope"))
+    fun defaultsAreIndigoSlateAndSystemSurface() {
+        assertEquals(BrandPalette.INDIGO_SLATE, BrandPalette.fromName(null))
+        assertEquals(BrandPalette.INDIGO_SLATE, BrandPalette.fromName("nope"))
+        // Existing users who chose Indigo Modern keep it.
+        assertEquals(BrandPalette.INDIGO, BrandPalette.fromName("INDIGO"))
         assertEquals(SurfaceMode.SYSTEM, SurfaceMode.fromName(null))
         assertEquals(BrandPalette.TERRACOTTA, BrandPalette.fromName("TERRACOTTA"))
     }

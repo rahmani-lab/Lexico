@@ -372,6 +372,7 @@
     <string name="action_collapse">Réduire</string>
     <string name="action_expand">Développer</string>
     <string name="home_daily_progress">Progression du jour</string>
+    <string name="palette_indigo_slate">Indigo ardoise (par défaut)</string>
     <string name="palette_indigo">Indigo moderne</string>
     <string name="palette_teal">Bleu-vert profond (lecture calme)</string>
     <string name="palette_terracotta">Terre cuite chaude (éditorial)</string>
