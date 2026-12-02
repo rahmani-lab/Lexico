@@ -57,6 +57,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rahmanilab.lingodo.R
 import com.rahmanilab.lingodo.data.local.projection.DeckStats
+import com.rahmanilab.lingodo.domain.model.WorkspaceMode
+import com.rahmanilab.lingodo.ui.LocalWorkspaceMode
 import com.rahmanilab.lingodo.ui.components.EmptyState
 import com.rahmanilab.lingodo.ui.components.Pill
 
@@ -88,7 +90,10 @@ fun DecksScreen(
             EmptyState(
                 icon = Icons.Filled.Style,
                 title = stringResource(R.string.decks_empty_title),
-                message = stringResource(R.string.decks_empty_message),
+                message = stringResource(
+                    if (LocalWorkspaceMode.current == WorkspaceMode.GENERAL) R.string.decks_empty_message_general
+                    else R.string.decks_empty_message
+                ),
                 actionLabel = stringResource(R.string.decks_new),
                 onAction = { creating = true },
                 modifier = Modifier.padding(padding)

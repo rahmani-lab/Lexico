@@ -22,6 +22,7 @@
     <!-- Home -->
     <string name="home_welcome_title">Welcome to LingoDo</string>
     <string name="home_welcome_message">Add your first card to start building your vocabulary.</string>
+    <string name="home_welcome_message_general">Add your first card to start learning anything you want.</string>
     <string name="home_add_card">Add a card</string>
     <string name="home_review_ready">You have cards to review</string>
     <string name="home_caught_up">You\'re all caught up!</string>
@@ -37,6 +38,7 @@
     <string name="decks_new">New deck</string>
     <string name="decks_empty_title">No decks yet</string>
     <string name="decks_empty_message">Create a deck to group related words together.</string>
+    <string name="decks_empty_message_general">Create a deck to group related cards together.</string>
     <string name="deck_edit">Edit deck</string>
     <string name="deck_delete_title">Delete deck?</string>
     <string name="deck_delete_message">“%1$s” and its %2$d card(s) will be permanently deleted.</string>

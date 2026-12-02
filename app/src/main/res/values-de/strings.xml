@@ -20,6 +20,7 @@
     <!-- Home -->
     <string name="home_welcome_title">Willkommen bei LingoDo</string>
     <string name="home_welcome_message">Füge deine erste Karte hinzu, um deinen Wortschatz aufzubauen.</string>
+    <string name="home_welcome_message_general">Füge deine erste Karte hinzu und lerne, was immer du willst.</string>
     <string name="home_add_card">Karte hinzufügen</string>
     <string name="home_review_ready">Du hast Karten zum Wiederholen</string>
     <string name="home_caught_up">Alles erledigt!</string>
@@ -35,6 +36,7 @@
     <string name="decks_new">Neuer Stapel</string>
     <string name="decks_empty_title">Noch keine Stapel</string>
     <string name="decks_empty_message">Erstelle einen Stapel, um verwandte Wörter zu gruppieren.</string>
+    <string name="decks_empty_message_general">Erstelle einen Stapel, um zusammengehörige Karten zu gruppieren.</string>
     <string name="deck_edit">Stapel bearbeiten</string>
     <string name="deck_delete_title">Stapel löschen?</string>
     <string name="deck_delete_message">„%1$s“ und seine %2$d Karte(n) werden dauerhaft gelöscht.</string>

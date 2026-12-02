@@ -20,6 +20,7 @@
     <!-- Home -->
     <string name="home_welcome_title">مرحبًا بك في LingoDo</string>
     <string name="home_welcome_message">أضف بطاقتك الأولى لتبدأ في بناء مفرداتك.</string>
+    <string name="home_welcome_message_general">أضف بطاقتك الأولى لتبدأ بتعلّم ما تريد.</string>
     <string name="home_add_card">إضافة بطاقة</string>
     <string name="home_review_ready">لديك بطاقات للمراجعة</string>
     <string name="home_caught_up">أنجزت كل شيء!</string>
@@ -35,6 +36,7 @@
     <string name="decks_new">مجموعة جديدة</string>
     <string name="decks_empty_title">لا توجد مجموعات بعد</string>
     <string name="decks_empty_message">أنشئ مجموعة لتجميع الكلمات المرتبطة معًا.</string>
+    <string name="decks_empty_message_general">أنشئ مجموعة لتجميع البطاقات ذات الصلة.</string>
     <string name="deck_edit">تعديل المجموعة</string>
     <string name="deck_delete_title">حذف المجموعة؟</string>
     <string name="deck_delete_message">سيتم حذف «%1$s» و%2$d بطاقة فيها نهائيًا.</string>

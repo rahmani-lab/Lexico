@@ -20,6 +20,7 @@
     <!-- Home -->
     <string name="home_welcome_title">LingoDo\'ya hoş geldiniz</string>
     <string name="home_welcome_message">Kelime dağarcığınızı oluşturmaya başlamak için ilk kartınızı ekleyin.</string>
+    <string name="home_welcome_message_general">İstediğiniz her şeyi öğrenmeye başlamak için ilk kartınızı ekleyin.</string>
     <string name="home_add_card">Kart ekle</string>
     <string name="home_review_ready">Tekrar edilecek kartlarınız var</string>
     <string name="home_caught_up">Her şey tamam!</string>
@@ -35,6 +36,7 @@
     <string name="decks_new">Yeni deste</string>
     <string name="decks_empty_title">Henüz deste yok</string>
     <string name="decks_empty_message">İlgili kelimeleri gruplamak için bir deste oluşturun.</string>
+    <string name="decks_empty_message_general">İlgili kartları gruplamak için bir deste oluşturun.</string>
     <string name="deck_edit">Desteyi düzenle</string>
     <string name="deck_delete_title">Deste silinsin mi?</string>
     <string name="deck_delete_message">“%1$s” ve içindeki %2$d kart kalıcı olarak silinecek.</string>

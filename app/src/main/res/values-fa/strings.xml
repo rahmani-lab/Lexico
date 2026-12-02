@@ -20,6 +20,7 @@
     <!-- Home -->
     <string name="home_welcome_title">به LingoDo خوش آمدید</string>
     <string name="home_welcome_message">برای شروع ساخت واژگان خود، اولین کارت را اضافه کنید.</string>
+    <string name="home_welcome_message_general">اولین کارت خود را اضافه کنید و هر چیزی را که می‌خواهید یاد بگیرید.</string>
     <string name="home_add_card">افزودن کارت</string>
     <string name="home_review_ready">کارت‌هایی برای مرور دارید</string>
     <string name="home_caught_up">همه‌چیز مرور شد!</string>
@@ -35,6 +36,7 @@
     <string name="decks_new">دستهٔ جدید</string>
     <string name="decks_empty_title">هنوز دسته‌ای نیست</string>
     <string name="decks_empty_message">برای گروه‌بندی واژه‌های مرتبط، یک دسته بسازید.</string>
+    <string name="decks_empty_message_general">یک دسته بسازید تا کارت‌های مرتبط را کنار هم نگه دارید.</string>
     <string name="deck_edit">ویرایش دسته</string>
     <string name="deck_delete_title">دسته حذف شود؟</string>
     <string name="deck_delete_message">«%1$s» و %2$d کارت آن برای همیشه حذف می‌شوند.</string>

@@ -20,6 +20,7 @@
     <!-- Home -->
     <string name="home_welcome_title">Bienvenue dans LingoDo</string>
     <string name="home_welcome_message">Ajoutez votre première carte pour commencer à enrichir votre vocabulaire.</string>
+    <string name="home_welcome_message_general">Ajoutez votre première carte pour apprendre tout ce que vous voulez.</string>
     <string name="home_add_card">Ajouter une carte</string>
     <string name="home_review_ready">Vous avez des cartes à réviser</string>
     <string name="home_caught_up">Tout est à jour !</string>
@@ -35,6 +36,7 @@
     <string name="decks_new">Nouveau paquet</string>
     <string name="decks_empty_title">Aucun paquet</string>
     <string name="decks_empty_message">Créez un paquet pour regrouper des mots liés.</string>
+    <string name="decks_empty_message_general">Créez un paquet pour regrouper des cartes liées.</string>
     <string name="deck_edit">Modifier le paquet</string>
     <string name="deck_delete_title">Supprimer le paquet ?</string>
     <string name="deck_delete_message">« %1$s » et ses %2$d carte(s) seront définitivement supprimés.</string>

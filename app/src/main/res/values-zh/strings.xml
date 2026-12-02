@@ -20,6 +20,7 @@
     <!-- Home -->
     <string name="home_welcome_title">欢迎使用 LingoDo</string>
     <string name="home_welcome_message">添加你的第一张卡片，开始积累词汇。</string>
+    <string name="home_welcome_message_general">添加你的第一张卡片，开始学习任何你想学的内容。</string>
     <string name="home_add_card">添加卡片</string>
     <string name="home_review_ready">你有卡片待复习</string>
     <string name="home_caught_up">全部复习完毕！</string>
@@ -35,6 +36,7 @@
     <string name="decks_new">新建卡组</string>
     <string name="decks_empty_title">还没有卡组</string>
     <string name="decks_empty_message">创建一个卡组来归类相关词汇。</string>
+    <string name="decks_empty_message_general">创建一个牌组，把相关卡片归在一起。</string>
     <string name="deck_edit">编辑卡组</string>
     <string name="deck_delete_title">删除卡组？</string>
     <string name="deck_delete_message">“%1$s”及其 %2$d 张卡片将被永久删除。</string>

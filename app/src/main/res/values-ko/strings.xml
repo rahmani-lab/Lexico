@@ -20,6 +20,7 @@
     <!-- Home -->
     <string name="home_welcome_title">LingoDo에 오신 것을 환영합니다</string>
     <string name="home_welcome_message">첫 카드를 추가하여 어휘를 쌓기 시작하세요.</string>
+    <string name="home_welcome_message_general">첫 카드를 추가하고 배우고 싶은 무엇이든 학습을 시작하세요.</string>
     <string name="home_add_card">카드 추가</string>
     <string name="home_review_ready">복습할 카드가 있습니다</string>
     <string name="home_caught_up">모두 완료했어요!</string>
@@ -35,6 +36,7 @@
     <string name="decks_new">새 덱</string>
     <string name="decks_empty_title">아직 덱이 없습니다</string>
     <string name="decks_empty_message">관련 단어를 묶을 덱을 만드세요.</string>
+    <string name="decks_empty_message_general">관련된 카드를 묶을 덱을 만드세요.</string>
     <string name="deck_edit">덱 편집</string>
     <string name="deck_delete_title">덱을 삭제할까요?</string>
     <string name="deck_delete_message">“%1$s” 및 해당 카드 %2$d장이 영구적으로 삭제됩니다.</string>

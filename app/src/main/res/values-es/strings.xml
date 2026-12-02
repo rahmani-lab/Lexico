@@ -20,6 +20,7 @@
     <!-- Home -->
     <string name="home_welcome_title">Bienvenido a LingoDo</string>
     <string name="home_welcome_message">Añade tu primera tarjeta para empezar a construir tu vocabulario.</string>
+    <string name="home_welcome_message_general">Añade tu primera tarjeta para empezar a aprender lo que quieras.</string>
     <string name="home_add_card">Añadir tarjeta</string>
     <string name="home_review_ready">Tienes tarjetas para repasar</string>
     <string name="home_caught_up">¡Todo al día!</string>
@@ -35,6 +36,7 @@
     <string name="decks_new">Nuevo mazo</string>
     <string name="decks_empty_title">Aún no hay mazos</string>
     <string name="decks_empty_message">Crea un mazo para agrupar palabras relacionadas.</string>
+    <string name="decks_empty_message_general">Crea un mazo para agrupar tarjetas relacionadas.</string>
     <string name="deck_edit">Editar mazo</string>
     <string name="deck_delete_title">¿Eliminar mazo?</string>
     <string name="deck_delete_message">«%1$s» y sus %2$d tarjeta(s) se eliminarán permanentemente.</string>

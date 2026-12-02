@@ -101,7 +101,7 @@ fun HomeScreen(
             }
 
             if (!state.loading && !state.hasCards) {
-                WelcomeCard(onAddCard)
+                WelcomeCard(languageMode, onAddCard)
             }
 
             ProgressCard(
@@ -143,7 +143,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun WelcomeCard(onAddCard: () -> Unit) {
+private fun WelcomeCard(languageMode: Boolean, onAddCard: () -> Unit) {
     ElevatedCard(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
@@ -151,7 +151,8 @@ private fun WelcomeCard(onAddCard: () -> Unit) {
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
-                stringResource(R.string.home_welcome_message),
+                // General (non-language) workspaces are not about vocabulary.
+                stringResource(if (languageMode) R.string.home_welcome_message else R.string.home_welcome_message_general),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
