@@ -412,4 +412,31 @@
     <string name="theme_dark">다크</string>
     <string name="theme_light">라이트</string>
     <string name="theme_system">시스템 설정 따르기</string>
+
+    <!-- Selective export / import -->
+    <string name="action_export">내보내기</string>
+    <string name="settings_selective_title">선택적 내보내기 및 가져오기</string>
+    <string name="settings_selective_export">선택해서 내보내기…</string>
+    <string name="settings_import_bundle">파일에서 가져오기(항목 선택)…</string>
+    <string name="selective_export_title">선택적 내보내기</string>
+    <string name="selective_export_desc">공유할 파일 하나에 담을 읽기 책과 덱을 고르세요. 하위 덱과 챕터는 상위 항목과 함께 포함됩니다.</string>
+    <string name="selective_include_progress">복습 진행 상황 포함</string>
+    <string name="selective_include_progress_desc">끄면: 카드가 새 카드로 가져와져 공유에 적합합니다. 켜면: 각 카드의 일정이 유지됩니다.</string>
+    <string name="selective_selected_count">%1$d개 선택됨</string>
+    <string name="selective_reading_books">읽기 책</string>
+    <string name="selective_regular_decks">일반 덱</string>
+    <string name="selective_nothing_selected">아직 선택한 항목이 없습니다.</string>
+    <string name="export_include_vocab_deck">연결된 단어 덱과 그 카드도 포함</string>
+    <string name="export_options_title">“%s” 내보내기</string>
+    <string name="bundle_exported">덱 %1$d개와 책 %2$d권을 내보냈습니다.</string>
+    <string name="bundle_export_failed">내보내기에 실패했습니다. 다시 시도해 주세요.</string>
+    <string name="import_preview_title">가져오기 미리보기</string>
+    <string name="import_preview_desc">현재 작업 공간에 추가할 항목을 선택하세요. 기존 항목은 덮어쓰지 않습니다.</string>
+    <string name="import_books_header">읽기 책</string>
+    <string name="import_decks_header">덱</string>
+    <string name="import_reset_progress">복습 진행 상황 초기화(카드를 새 카드로 가져오기)</string>
+    <string name="import_confirm">가져오기</string>
+    <string name="import_done">새 카드 %1$d장을 덱 %2$d개와 책 %3$d권으로 가져왔습니다. 중복 %4$d개는 건너뛰었습니다.</string>
+    <string name="import_invalid">올바른 LingoDo 파일이 아닙니다.</string>
+    <string name="import_empty">이 파일에는 가져올 내용이 없습니다.</string>
 </resources>

@@ -412,4 +412,31 @@
     <string name="theme_dark">深色</string>
     <string name="theme_light">浅色</string>
     <string name="theme_system">跟随系统</string>
+
+    <!-- Selective export / import -->
+    <string name="action_export">导出</string>
+    <string name="settings_selective_title">选择性导出与导入</string>
+    <string name="settings_selective_export">选择性导出…</string>
+    <string name="settings_import_bundle">从文件导入（选择项目）…</string>
+    <string name="selective_export_title">选择性导出</string>
+    <string name="selective_export_desc">选择要放入同一个可分享文件的阅读书籍和卡组。子卡组和章节会随其父项一起导出。</string>
+    <string name="selective_include_progress">包含复习进度</string>
+    <string name="selective_include_progress_desc">关闭：卡片将作为新卡导入，适合分享。开启：保留每张卡片的复习计划。</string>
+    <string name="selective_selected_count">已选择 %1$d 项</string>
+    <string name="selective_reading_books">阅读书籍</string>
+    <string name="selective_regular_decks">普通卡组</string>
+    <string name="selective_nothing_selected">尚未选择任何内容。</string>
+    <string name="export_include_vocab_deck">同时包含关联的词汇卡组及其卡片</string>
+    <string name="export_options_title">导出“%s”</string>
+    <string name="bundle_exported">已导出 %1$d 个卡组和 %2$d 本书。</string>
+    <string name="bundle_export_failed">导出失败，请重试。</string>
+    <string name="import_preview_title">导入预览</string>
+    <string name="import_preview_desc">选择要添加到当前工作区的内容。现有项目绝不会被覆盖。</string>
+    <string name="import_books_header">阅读书籍</string>
+    <string name="import_decks_header">卡组</string>
+    <string name="import_reset_progress">重置复习进度（将卡片作为新卡导入）</string>
+    <string name="import_confirm">导入</string>
+    <string name="import_done">已将 %1$d 张新卡导入 %2$d 个卡组和 %3$d 本书。跳过 %4$d 个重复项。</string>
+    <string name="import_invalid">这不是有效的 LingoDo 文件。</string>
+    <string name="import_empty">此文件没有可导入的内容。</string>
 </resources>

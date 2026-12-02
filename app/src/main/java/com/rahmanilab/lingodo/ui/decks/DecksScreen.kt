@@ -1,6 +1,15 @@
 package com.rahmanilab.lingodo.ui.decks
 
 import androidx.compose.foundation.clickable
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.IosShare
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import com.rahmanilab.lingodo.ui.backup.ExportOptionsDialog
+import com.rahmanilab.lingodo.ui.backup.exportFileName
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -78,8 +87,27 @@ fun DecksScreen(
     var deletingBook by remember { mutableStateOf<DeckGroup?>(null) }
     var expandedIds by remember { mutableStateOf(setOf<Long>()) }
 
+    // Quick export: pick options -> pick a file -> write the deck (+ sub-decks) there.
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    var exportOptionsFor by remember { mutableStateOf<DeckStats?>(null) }
+    var pendingExport by remember { mutableStateOf<Pair<DeckStats, Boolean>?>(null) }
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        val request = pendingExport
+        pendingExport = null
+        if (uri != null && request != null) {
+            viewModel.exportDeck(context.contentResolver, uri, request.first.id, request.second)
+        }
+    }
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { snackbarHostState.showSnackbar(it.resolve(context)) }
+    }
+
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_decks)) }) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(onClick = { creating = true }) {
                 Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.decks_new))
@@ -123,10 +151,12 @@ fun DecksScreen(
                             onEditBook = { editing = group.parent },
                             onDeleteBook = { deletingBook = group },
                             onAddLesson = { addingLessonTo = group.parent },
+                            onExportBook = { exportOptionsFor = group.parent },
                             onStudyLesson = onStudyDeck,
                             onOpenLesson = onOpenDeck,
                             onEditLesson = { editing = it },
-                            onDeleteLesson = { deleting = it }
+                            onDeleteLesson = { deleting = it },
+                            onExportLesson = { exportOptionsFor = it }
                         )
                     } else {
                         DeckCard(
@@ -135,12 +165,26 @@ fun DecksScreen(
                             onStudy = { onStudyDeck(group.parent.id) },
                             onEdit = { editing = group.parent },
                             onDelete = { deleting = group.parent },
-                            onAddLesson = { addingLessonTo = group.parent }
+                            onAddLesson = { addingLessonTo = group.parent },
+                            onExport = { exportOptionsFor = group.parent }
                         )
                     }
                 }
             }
         }
+    }
+
+    exportOptionsFor?.let { deck ->
+        ExportOptionsDialog(
+            name = deck.name,
+            offerLinkedDeck = false,
+            onDismiss = { exportOptionsFor = null },
+            onConfirm = { includeProgress, _ ->
+                exportOptionsFor = null
+                pendingExport = deck to includeProgress
+                exportLauncher.launch(exportFileName(deck.name))
+            }
+        )
     }
 
     if (creating) {
@@ -230,6 +274,7 @@ private fun DeckCard(
     onStudy: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    onExport: () -> Unit,
     onAddLesson: (() -> Unit)? = null
 ) {
     Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
@@ -255,7 +300,7 @@ private fun DeckCard(
                         )
                     }
                 }
-                DeckOverflowMenu(onEdit = onEdit, onDelete = onDelete, onAddLesson = onAddLesson)
+                DeckOverflowMenu(onEdit = onEdit, onDelete = onDelete, onAddLesson = onAddLesson, onExport = onExport)
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -297,7 +342,9 @@ private fun BookCard(
     onStudyLesson: (Long) -> Unit,
     onOpenLesson: (Long) -> Unit,
     onEditLesson: (DeckStats) -> Unit,
-    onDeleteLesson: (DeckStats) -> Unit
+    onDeleteLesson: (DeckStats) -> Unit,
+    onExportBook: () -> Unit,
+    onExportLesson: (DeckStats) -> Unit
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -326,7 +373,7 @@ private fun BookCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                DeckOverflowMenu(onEdit = onEditBook, onDelete = onDeleteBook, onAddLesson = onAddLesson)
+                DeckOverflowMenu(onEdit = onEditBook, onDelete = onDeleteBook, onAddLesson = onAddLesson, onExport = onExportBook)
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -363,7 +410,8 @@ private fun BookCard(
                             onStudy = { onStudyLesson(lesson.id) },
                             onOpen = { onOpenLesson(lesson.id) },
                             onEdit = { onEditLesson(lesson) },
-                            onDelete = { onDeleteLesson(lesson) }
+                            onDelete = { onDeleteLesson(lesson) },
+                            onExport = { onExportLesson(lesson) }
                         )
                     }
                 }
@@ -379,7 +427,8 @@ private fun LessonRow(
     onStudy: () -> Unit,
     onOpen: () -> Unit,
     onEdit: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onExport: () -> Unit
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -398,7 +447,7 @@ private fun LessonRow(
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f)
                 )
-                DeckOverflowMenu(onEdit = onEdit, onDelete = onDelete)
+                DeckOverflowMenu(onEdit = onEdit, onDelete = onDelete, onExport = onExport)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Pill(stringResource(R.string.deck_count_due, lesson.dueCount))
@@ -421,6 +470,7 @@ private fun LessonRow(
 private fun DeckOverflowMenu(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    onExport: () -> Unit,
     onAddLesson: (() -> Unit)? = null
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -440,6 +490,11 @@ private fun DeckOverflowMenu(
                 onClick = { expanded = false; onAddLesson() }
             )
         }
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.action_export)) },
+            leadingIcon = { Icon(Icons.Filled.IosShare, contentDescription = null) },
+            onClick = { expanded = false; onExport() }
+        )
         DropdownMenuItem(
             text = { Text(stringResource(R.string.action_delete)) },
             leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },

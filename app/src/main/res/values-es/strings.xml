@@ -413,4 +413,31 @@
     <string name="theme_dark">Oscuro</string>
     <string name="theme_light">Claro</string>
     <string name="theme_system">Seguir el sistema</string>
+
+    <!-- Selective export / import -->
+    <string name="action_export">Exportar</string>
+    <string name="settings_selective_title">Exportación e importación selectiva</string>
+    <string name="settings_selective_export">Exportación selectiva…</string>
+    <string name="settings_import_bundle">Importar desde archivo (elegir elementos)…</string>
+    <string name="selective_export_title">Exportación selectiva</string>
+    <string name="selective_export_desc">Elige los libros de lectura y los mazos para un único archivo para compartir. Los submazos y capítulos acompañan a su elemento principal.</string>
+    <string name="selective_include_progress">Incluir progreso de repaso</string>
+    <string name="selective_include_progress_desc">Desactivado: las tarjetas se importan como Nuevas, ideal para compartir. Activado: conserva la programación de cada tarjeta.</string>
+    <string name="selective_selected_count">%1$d seleccionados</string>
+    <string name="selective_reading_books">Libros de lectura</string>
+    <string name="selective_regular_decks">Mazos normales</string>
+    <string name="selective_nothing_selected">Aún no hay nada seleccionado.</string>
+    <string name="export_include_vocab_deck">Incluir también el mazo de vocabulario vinculado y sus tarjetas</string>
+    <string name="export_options_title">Exportar «%s»</string>
+    <string name="bundle_exported">Se exportaron %1$d mazos y %2$d libros.</string>
+    <string name="bundle_export_failed">La exportación falló. Inténtalo de nuevo.</string>
+    <string name="import_preview_title">Vista previa de importación</string>
+    <string name="import_preview_desc">Elige qué añadir a tu espacio de trabajo actual. Nunca se sobrescribe lo existente.</string>
+    <string name="import_books_header">Libros de lectura</string>
+    <string name="import_decks_header">Mazos</string>
+    <string name="import_reset_progress">Restablecer el progreso de repaso (importar tarjetas como Nuevas)</string>
+    <string name="import_confirm">Importar</string>
+    <string name="import_done">Se importaron %1$d tarjetas nuevas en %2$d mazos y %3$d libros. Se omitieron %4$d duplicados.</string>
+    <string name="import_invalid">Este no es un archivo válido de LingoDo.</string>
+    <string name="import_empty">Este archivo no tiene nada que importar.</string>
 </resources>

@@ -4,7 +4,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import android.content.ContentResolver
+import android.net.Uri
+import com.rahmanilab.lingodo.R
+import com.rahmanilab.lingodo.data.backup.BundleRepository
 import com.rahmanilab.lingodo.data.local.projection.DeckStats
+import com.rahmanilab.lingodo.ui.UiText
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import com.rahmanilab.lingodo.data.preferences.SettingsRepository
 import com.rahmanilab.lingodo.data.repository.DeckRepository
 import com.rahmanilab.lingodo.ui.appContainer
@@ -33,8 +41,27 @@ data class DeckGroup(
 
 class DecksViewModel(
     private val deckRepository: DeckRepository,
-    private val settings: SettingsRepository
+    private val settings: SettingsRepository,
+    private val bundleRepository: BundleRepository
 ) : ViewModel() {
+
+    private val _messages = MutableSharedFlow<UiText>(extraBufferCapacity = 4)
+    val messages: SharedFlow<UiText> = _messages.asSharedFlow()
+
+    /** Export one deck together with its sub-decks and cards to [uri]. */
+    fun exportDeck(resolver: ContentResolver, uri: Uri, deckId: Long, includeProgress: Boolean) {
+        viewModelScope.launch {
+            bundleRepository.exportToUri(
+                resolver, uri,
+                deckIds = setOf(deckId), bookIds = emptySet(),
+                includeLinkedDecks = false, includeProgress = includeProgress
+            ).onSuccess {
+                _messages.tryEmit(UiText.of(R.string.bundle_exported, it.decks, it.books))
+            }.onFailure {
+                _messages.tryEmit(UiText.of(R.string.bundle_export_failed))
+            }
+        }
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val groups: StateFlow<List<DeckGroup>> =
@@ -89,7 +116,11 @@ class DecksViewModel(
     companion object {
         val Factory = viewModelFactory {
             initializer {
-                DecksViewModel(appContainer.deckRepository, appContainer.settingsRepository)
+                DecksViewModel(
+                    appContainer.deckRepository,
+                    appContainer.settingsRepository,
+                    appContainer.bundleRepository
+                )
             }
         }
     }

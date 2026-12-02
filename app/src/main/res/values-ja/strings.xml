@@ -412,4 +412,31 @@
     <string name="theme_dark">ダーク</string>
     <string name="theme_light">ライト</string>
     <string name="theme_system">システムに従う</string>
+
+    <!-- Selective export / import -->
+    <string name="action_export">エクスポート</string>
+    <string name="settings_selective_title">選択式エクスポート／インポート</string>
+    <string name="settings_selective_export">選択してエクスポート…</string>
+    <string name="settings_import_bundle">ファイルからインポート（項目を選択）…</string>
+    <string name="selective_export_title">選択式エクスポート</string>
+    <string name="selective_export_desc">共有用の1つのファイルにまとめる読書ブックとデッキを選びます。サブデッキと章は親と一緒に含まれます。</string>
+    <string name="selective_include_progress">復習の進捗を含める</string>
+    <string name="selective_include_progress_desc">オフ：カードは新規としてインポートされ、共有に最適です。オン：各カードのスケジュールを保持します。</string>
+    <string name="selective_selected_count">%1$d 件選択中</string>
+    <string name="selective_reading_books">読書ブック</string>
+    <string name="selective_regular_decks">通常のデッキ</string>
+    <string name="selective_nothing_selected">まだ何も選択されていません。</string>
+    <string name="export_include_vocab_deck">リンクされた単語デッキとそのカードも含める</string>
+    <string name="export_options_title">「%s」をエクスポート</string>
+    <string name="bundle_exported">%1$d 個のデッキと %2$d 冊のブックをエクスポートしました。</string>
+    <string name="bundle_export_failed">エクスポートに失敗しました。もう一度お試しください。</string>
+    <string name="import_preview_title">インポートのプレビュー</string>
+    <string name="import_preview_desc">現在のワークスペースに追加する項目を選んでください。既存の項目は上書きされません。</string>
+    <string name="import_books_header">読書ブック</string>
+    <string name="import_decks_header">デッキ</string>
+    <string name="import_reset_progress">復習の進捗をリセット（カードを新規としてインポート）</string>
+    <string name="import_confirm">インポート</string>
+    <string name="import_done">新規カード %1$d 枚を %2$d 個のデッキと %3$d 冊のブックにインポートしました。重複 %4$d 件はスキップしました。</string>
+    <string name="import_invalid">有効な LingoDo ファイルではありません。</string>
+    <string name="import_empty">このファイルにはインポートできる内容がありません。</string>
 </resources>

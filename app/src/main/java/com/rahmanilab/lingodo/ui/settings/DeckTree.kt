@@ -1,14 +1,16 @@
 package com.rahmanilab.lingodo.ui.settings
 
 /** Just what the Study-decks tree needs from a deck. */
-data class DeckLite(val id: Long, val name: String, val parentId: Long?)
+data class DeckLite(val id: Long, val name: String, val parentId: Long?, val cardCount: Int = 0)
 
 /** A deck in the tree with its sub-decks and whether it takes part in global review/practice. */
 data class DeckNode(
     val id: Long,
     val name: String,
     val included: Boolean,
-    val children: List<DeckNode>
+    val children: List<DeckNode>,
+    /** Cards directly in this deck (shown in the export/import pickers). */
+    val cardCount: Int = 0
 ) {
     /** This deck and every descendant. */
     val subtree: List<DeckNode> get() = listOf(this) + children.flatMap { it.subtree }
@@ -47,7 +49,7 @@ fun buildDeckForest(decks: List<DeckLite>, excluded: Set<Long>): List<DeckNode> 
             .filter { it.id !in visited }
             .sortedBy { it.name.lowercase() }
             .map { node(it) }
-        return DeckNode(deck.id, deck.name, deck.id !in excluded, children)
+        return DeckNode(deck.id, deck.name, deck.id !in excluded, children, deck.cardCount)
     }
 
     return decks

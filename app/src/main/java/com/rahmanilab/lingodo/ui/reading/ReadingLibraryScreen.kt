@@ -1,6 +1,15 @@
 package com.rahmanilab.lingodo.ui.reading
 
 import androidx.compose.foundation.clickable
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.IosShare
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import com.rahmanilab.lingodo.ui.backup.ExportOptionsDialog
+import com.rahmanilab.lingodo.ui.backup.exportFileName
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,7 +71,28 @@ fun ReadingLibraryScreen(
     var editing by remember { mutableStateOf<ReadingBookEntity?>(null) }
     var deleting by remember { mutableStateOf<ReadingBookSummary?>(null) }
 
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    var exportOptionsFor by remember { mutableStateOf<ReadingBookEntity?>(null) }
+    var pendingExport by remember { mutableStateOf<Triple<ReadingBookEntity, Boolean, Boolean>?>(null) }
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        val request = pendingExport
+        pendingExport = null
+        if (uri != null && request != null) {
+            viewModel.exportBook(
+                context.contentResolver, uri, request.first.id,
+                includeLinkedDeck = request.second, includeProgress = request.third
+            )
+        }
+    }
+    LaunchedEffect(viewModel) {
+        viewModel.messages.collect { snackbarHostState.showSnackbar(it.resolve(context)) }
+    }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.reading_title)) },
@@ -100,12 +130,26 @@ fun ReadingLibraryScreen(
                             summary = summary,
                             onClick = { onOpenBook(summary.book.id) },
                             onEdit = { editing = summary.book },
+                            onExport = { exportOptionsFor = summary.book },
                             onDelete = { deleting = summary }
                         )
                     }
                 }
             }
         }
+    }
+
+    exportOptionsFor?.let { book ->
+        ExportOptionsDialog(
+            name = book.title,
+            offerLinkedDeck = true,
+            onDismiss = { exportOptionsFor = null },
+            onConfirm = { includeProgress, includeLinkedDeck ->
+                exportOptionsFor = null
+                pendingExport = Triple(book, includeLinkedDeck, includeProgress)
+                exportLauncher.launch(exportFileName(book.title))
+            }
+        )
     }
 
     if (creating) {
@@ -153,6 +197,7 @@ private fun BookRow(
     summary: ReadingBookSummary,
     onClick: () -> Unit,
     onEdit: () -> Unit,
+    onExport: () -> Unit,
     onDelete: () -> Unit
 ) {
     var menu by remember { mutableStateOf(false) }
@@ -187,6 +232,11 @@ private fun BookRow(
                         text = { Text(stringResource(R.string.action_edit)) },
                         leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
                         onClick = { menu = false; onEdit() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.action_export)) },
+                        leadingIcon = { Icon(Icons.Filled.IosShare, contentDescription = null) },
+                        onClick = { menu = false; onExport() }
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.action_delete)) },

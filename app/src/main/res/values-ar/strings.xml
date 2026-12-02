@@ -416,4 +416,31 @@
     <string name="theme_dark">داكن</string>
     <string name="theme_light">فاتح</string>
     <string name="theme_system">اتباع النظام</string>
+
+    <!-- Selective export / import -->
+    <string name="action_export">تصدير</string>
+    <string name="settings_selective_title">تصدير واستيراد انتقائي</string>
+    <string name="settings_selective_export">تصدير انتقائي…</string>
+    <string name="settings_import_bundle">استيراد من ملف (اختيار العناصر)…</string>
+    <string name="selective_export_title">التصدير الانتقائي</string>
+    <string name="selective_export_desc">اختر كتب القراءة والمجموعات لوضعها في ملف واحد قابل للمشاركة. تُضاف المجموعات الفرعية والفصول مع العنصر الأب.</string>
+    <string name="selective_include_progress">تضمين تقدّم المراجعة</string>
+    <string name="selective_include_progress_desc">إيقاف: تُستورد البطاقات كجديدة، مثالي للمشاركة. تشغيل: يُحتفظ بجدولة كل بطاقة.</string>
+    <string name="selective_selected_count">تم اختيار %1$d</string>
+    <string name="selective_reading_books">كتب القراءة</string>
+    <string name="selective_regular_decks">المجموعات العادية</string>
+    <string name="selective_nothing_selected">لم يتم اختيار شيء بعد.</string>
+    <string name="export_include_vocab_deck">تضمين مجموعة المفردات المرتبطة وبطاقاتها أيضًا</string>
+    <string name="export_options_title">تصدير «%s»</string>
+    <string name="bundle_exported">تم تصدير %1$d مجموعات و%2$d كتب.</string>
+    <string name="bundle_export_failed">فشل التصدير. يرجى المحاولة مجددًا.</string>
+    <string name="import_preview_title">معاينة الاستيراد</string>
+    <string name="import_preview_desc">اختر ما سيُضاف إلى مساحة العمل الحالية. لا يتم استبدال العناصر الموجودة أبدًا.</string>
+    <string name="import_books_header">كتب القراءة</string>
+    <string name="import_decks_header">المجموعات</string>
+    <string name="import_reset_progress">إعادة ضبط تقدّم المراجعة (استيراد البطاقات كجديدة)</string>
+    <string name="import_confirm">استيراد</string>
+    <string name="import_done">تم استيراد %1$d بطاقة جديدة إلى %2$d مجموعات و%3$d كتب. تم تخطي %4$d مكررة.</string>
+    <string name="import_invalid">هذا ليس ملف LingoDo صالحًا.</string>
+    <string name="import_empty">لا يحتوي هذا الملف على شيء للاستيراد.</string>
 </resources>

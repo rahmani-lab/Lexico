@@ -413,4 +413,31 @@
     <string name="theme_dark">Sombre</string>
     <string name="theme_light">Clair</string>
     <string name="theme_system">Suivre le système</string>
+
+    <!-- Selective export / import -->
+    <string name="action_export">Exporter</string>
+    <string name="settings_selective_title">Export et import sélectifs</string>
+    <string name="settings_selective_export">Export sélectif…</string>
+    <string name="settings_import_bundle">Importer depuis un fichier (choisir)…</string>
+    <string name="selective_export_title">Export sélectif</string>
+    <string name="selective_export_desc">Choisissez les livres de lecture et les paquets à placer dans un fichier partageable. Les sous-paquets et chapitres suivent leur parent.</string>
+    <string name="selective_include_progress">Inclure la progression de révision</string>
+    <string name="selective_include_progress_desc">Désactivé : les cartes sont importées comme Nouvelles, idéal pour partager. Activé : conserve la planification de chaque carte.</string>
+    <string name="selective_selected_count">%1$d sélectionné(s)</string>
+    <string name="selective_reading_books">Livres de lecture</string>
+    <string name="selective_regular_decks">Paquets classiques</string>
+    <string name="selective_nothing_selected">Rien n\'est encore sélectionné.</string>
+    <string name="export_include_vocab_deck">Inclure aussi le paquet de vocabulaire lié et ses cartes</string>
+    <string name="export_options_title">Exporter « %s »</string>
+    <string name="bundle_exported">%1$d paquets et %2$d livres exportés.</string>
+    <string name="bundle_export_failed">Échec de l\'export. Veuillez réessayer.</string>
+    <string name="import_preview_title">Aperçu de l\'import</string>
+    <string name="import_preview_desc">Choisissez ce qu\'il faut ajouter à votre espace actuel. Les éléments existants ne sont jamais écrasés.</string>
+    <string name="import_books_header">Livres de lecture</string>
+    <string name="import_decks_header">Paquets</string>
+    <string name="import_reset_progress">Réinitialiser la progression (importer les cartes comme Nouvelles)</string>
+    <string name="import_confirm">Importer</string>
+    <string name="import_done">%1$d nouvelles cartes importées dans %2$d paquets et %3$d livres. %4$d doublons ignorés.</string>
+    <string name="import_invalid">Ce n\'est pas un fichier LingoDo valide.</string>
+    <string name="import_empty">Ce fichier ne contient rien à importer.</string>
 </resources>

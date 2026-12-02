@@ -8,6 +8,7 @@ import com.rahmanilab.lingodo.data.autofill.DefaultAutoFillEngine
 import com.rahmanilab.lingodo.data.autofill.DictionaryClient
 import com.rahmanilab.lingodo.data.autofill.MerriamWebsterClient
 import com.rahmanilab.lingodo.data.autofill.LlmClient
+import com.rahmanilab.lingodo.data.backup.BundleRepository
 import com.rahmanilab.lingodo.data.backup.ImportExportRepository
 import com.rahmanilab.lingodo.data.local.LingoDoDatabase
 import com.rahmanilab.lingodo.data.practice.PracticeRepository
@@ -78,6 +79,10 @@ class AppContainer(context: Context) {
 
     val importExportRepository: ImportExportRepository by lazy {
         ImportExportRepository(database, deckRepository, cardRepository, settingsRepository)
+    }
+
+    val bundleRepository: BundleRepository by lazy {
+        BundleRepository(database, cardRepository, deckRepository, settingsRepository)
     }
 
     val secureKeyStore: SecureKeyStore by lazy { SecureKeyStore(appContext) }

@@ -413,4 +413,31 @@
     <string name="theme_dark">Dunkel</string>
     <string name="theme_light">Hell</string>
     <string name="theme_system">System folgen</string>
+
+    <!-- Selective export / import -->
+    <string name="action_export">Exportieren</string>
+    <string name="settings_selective_title">Auswahl-Export &amp; -Import</string>
+    <string name="settings_selective_export">Auswahl exportieren…</string>
+    <string name="settings_import_bundle">Aus Datei importieren (Auswahl)…</string>
+    <string name="selective_export_title">Auswahl-Export</string>
+    <string name="selective_export_desc">Wähle Lesebücher und Stapel für eine teilbare Datei. Unterstapel und Kapitel werden mit ihrem Elternelement exportiert.</string>
+    <string name="selective_include_progress">Lernfortschritt einschließen</string>
+    <string name="selective_include_progress_desc">Aus: Karten werden als Neu importiert, ideal zum Teilen. An: Der Lernplan jeder Karte bleibt erhalten.</string>
+    <string name="selective_selected_count">%1$d ausgewählt</string>
+    <string name="selective_reading_books">Lesebücher</string>
+    <string name="selective_regular_decks">Normale Stapel</string>
+    <string name="selective_nothing_selected">Noch nichts ausgewählt.</string>
+    <string name="export_include_vocab_deck">Auch den verknüpften Vokabelstapel samt Karten einschließen</string>
+    <string name="export_options_title">„%s“ exportieren</string>
+    <string name="bundle_exported">%1$d Stapel und %2$d Bücher exportiert.</string>
+    <string name="bundle_export_failed">Export fehlgeschlagen. Bitte erneut versuchen.</string>
+    <string name="import_preview_title">Import-Vorschau</string>
+    <string name="import_preview_desc">Wähle, was zum aktuellen Arbeitsbereich hinzugefügt wird. Vorhandenes wird nie überschrieben.</string>
+    <string name="import_books_header">Lesebücher</string>
+    <string name="import_decks_header">Stapel</string>
+    <string name="import_reset_progress">Lernfortschritt zurücksetzen (Karten als Neu importieren)</string>
+    <string name="import_confirm">Importieren</string>
+    <string name="import_done">%1$d neue Karten in %2$d Stapel und %3$d Bücher importiert. %4$d Duplikate übersprungen.</string>
+    <string name="import_invalid">Das ist keine gültige LingoDo-Datei.</string>
+    <string name="import_empty">Diese Datei enthält nichts zum Importieren.</string>
 </resources>

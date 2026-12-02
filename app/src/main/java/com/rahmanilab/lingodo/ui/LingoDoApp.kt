@@ -38,6 +38,7 @@ import com.rahmanilab.lingodo.ui.reading.ReaderScreen
 import com.rahmanilab.lingodo.ui.reading.ReadingBookScreen
 import com.rahmanilab.lingodo.ui.reading.ReadingLibraryScreen
 import com.rahmanilab.lingodo.ui.review.ReviewScreen
+import com.rahmanilab.lingodo.ui.backup.SelectiveExportScreen
 import com.rahmanilab.lingodo.ui.settings.SettingsScreen
 import com.rahmanilab.lingodo.ui.statistics.StatisticsScreen
 import com.rahmanilab.lingodo.ui.workspace.WorkspaceScreen
@@ -137,8 +138,13 @@ private fun LingoDoAppContent() {
             composable(Routes.SETTINGS) {
                 SettingsScreen(
                     onOpenWorkspace = { navController.navigate(Routes.WORKSPACE) },
-                    onOpenHelp = { navController.navigate(Routes.HELP) }
+                    onOpenHelp = { navController.navigate(Routes.HELP) },
+                    onOpenSelectiveExport = { navController.navigate(Routes.SELECTIVE_EXPORT) }
                 )
+            }
+
+            composable(Routes.SELECTIVE_EXPORT) {
+                SelectiveExportScreen(onBack = { navController.popBackStack() })
             }
 
             composable(Routes.WORKSPACE) {

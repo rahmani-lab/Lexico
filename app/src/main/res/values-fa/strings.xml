@@ -413,4 +413,31 @@
     <string name="theme_dark">تیره</string>
     <string name="theme_light">روشن</string>
     <string name="theme_system">پیروی از سیستم</string>
+
+    <!-- Selective export / import -->
+    <string name="action_export">خروجی گرفتن</string>
+    <string name="settings_selective_title">خروجی و ورودی انتخابی</string>
+    <string name="settings_selective_export">خروجی انتخابی…</string>
+    <string name="settings_import_bundle">وارد کردن از فایل (انتخاب موارد)…</string>
+    <string name="selective_export_title">خروجی انتخابی</string>
+    <string name="selective_export_desc">کتاب‌های مطالعه و دسته‌هایی را که می‌خواهید در یک فایل قابل اشتراک بگذارید انتخاب کنید. زیردسته‌ها و فصل‌ها همراه والد خود می‌آیند.</string>
+    <string name="selective_include_progress">شامل پیشرفت مرور</string>
+    <string name="selective_include_progress_desc">خاموش: کارت‌ها به‌صورت جدید وارد می‌شوند، مناسب اشتراک‌گذاری. روشن: زمان‌بندی هر کارت حفظ می‌شود.</string>
+    <string name="selective_selected_count">%1$d مورد انتخاب شد</string>
+    <string name="selective_reading_books">کتاب‌های مطالعه</string>
+    <string name="selective_regular_decks">دسته‌های معمولی</string>
+    <string name="selective_nothing_selected">هنوز چیزی انتخاب نشده است.</string>
+    <string name="export_include_vocab_deck">دستهٔ واژگان مرتبط و کارت‌های آن هم شامل شود</string>
+    <string name="export_options_title">خروجی گرفتن از «%s»</string>
+    <string name="bundle_exported">%1$d دسته و %2$d کتاب خروجی گرفته شد.</string>
+    <string name="bundle_export_failed">خروجی گرفتن ناموفق بود. دوباره تلاش کنید.</string>
+    <string name="import_preview_title">پیش‌نمایش ورودی</string>
+    <string name="import_preview_desc">انتخاب کنید چه چیزی به فضای کاری فعلی اضافه شود. موارد موجود هرگز بازنویسی نمی‌شوند.</string>
+    <string name="import_books_header">کتاب‌های مطالعه</string>
+    <string name="import_decks_header">دسته‌ها</string>
+    <string name="import_reset_progress">بازنشانی پیشرفت مرور (وارد کردن کارت‌ها به‌صورت جدید)</string>
+    <string name="import_confirm">وارد کردن</string>
+    <string name="import_done">%1$d کارت جدید در %2$d دسته و %3$d کتاب وارد شد. %4$d مورد تکراری رد شد.</string>
+    <string name="import_invalid">این فایل LingoDo معتبر نیست.</string>
+    <string name="import_empty">این فایل چیزی برای وارد کردن ندارد.</string>
 </resources>

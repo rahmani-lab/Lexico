@@ -88,6 +88,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rahmanilab.lingodo.BuildConfig
 import com.rahmanilab.lingodo.R
+import com.rahmanilab.lingodo.ui.backup.BundleImportViewModel
+import com.rahmanilab.lingodo.ui.backup.ImportPreviewDialog
 import com.rahmanilab.lingodo.data.preferences.model.SchedulerType
 import com.rahmanilab.lingodo.data.preferences.model.ThemeMode
 import com.rahmanilab.lingodo.data.preferences.model.TtsAccent
@@ -98,6 +100,7 @@ import java.util.Locale
 fun SettingsScreen(
     onOpenWorkspace: () -> Unit = {},
     onOpenHelp: () -> Unit = {},
+    onOpenSelectiveExport: () -> Unit = {},
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -179,6 +182,14 @@ fun SettingsScreen(
     val importAnkiFile = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri -> if (uri != null) viewModel.importAnki(resolver, uri) }
+    val importViewModel: BundleImportViewModel = viewModel(factory = BundleImportViewModel.Factory)
+    val pickBundleFile = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> if (uri != null) importViewModel.load(resolver, uri) }
+    LaunchedEffect(importViewModel) {
+        importViewModel.messages.collect { snackbarHostState.showSnackbar(it.resolve(context)) }
+    }
+    ImportPreviewDialog(importViewModel)
     val restoreBackupFile = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri -> if (uri != null) pendingRestore = uri }
@@ -689,6 +700,18 @@ fun SettingsScreen(
                     onClick = { importAnkiFile.launch(arrayOf("text/*", "application/octet-stream")) },
                     modifier = Modifier.fillMaxWidth()
                 ) { Text(stringResource(R.string.settings_import_anki)) }
+
+                HorizontalDivider()
+
+                Text(stringResource(R.string.settings_selective_title), style = MaterialTheme.typography.bodyMedium)
+                OutlinedButton(
+                    onClick = onOpenSelectiveExport,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(stringResource(R.string.settings_selective_export)) }
+                OutlinedButton(
+                    onClick = { pickBundleFile.launch(arrayOf("application/json", "text/*", "application/octet-stream")) },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(stringResource(R.string.settings_import_bundle)) }
 
                 HorizontalDivider()
 

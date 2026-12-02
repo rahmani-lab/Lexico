@@ -415,4 +415,31 @@
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
     <string name="theme_system">Follow system</string>
+
+    <!-- Selective export / import -->
+    <string name="action_export">Export</string>
+    <string name="settings_selective_title">Selective export &amp; import</string>
+    <string name="settings_selective_export">Selective export…</string>
+    <string name="settings_import_bundle">Import from file (choose items)…</string>
+    <string name="selective_export_title">Selective export</string>
+    <string name="selective_export_desc">Pick the Reading books and decks to put in one shareable file. Sub-decks and chapters come along with their parent.</string>
+    <string name="selective_include_progress">Include review progress</string>
+    <string name="selective_include_progress_desc">Off: cards import as New, ideal for sharing. On: keeps each card's schedule.</string>
+    <string name="selective_selected_count">%1$d selected</string>
+    <string name="selective_reading_books">Reading books</string>
+    <string name="selective_regular_decks">Regular decks</string>
+    <string name="selective_nothing_selected">Nothing selected yet.</string>
+    <string name="export_include_vocab_deck">Also include the linked vocabulary deck and its cards</string>
+    <string name="export_options_title">Export “%s”</string>
+    <string name="bundle_exported">Exported %1$d decks and %2$d books.</string>
+    <string name="bundle_export_failed">Export failed. Please try again.</string>
+    <string name="import_preview_title">Import preview</string>
+    <string name="import_preview_desc">Choose what to add to your current workspace. Existing items are never overwritten.</string>
+    <string name="import_books_header">Reading books</string>
+    <string name="import_decks_header">Decks</string>
+    <string name="import_reset_progress">Reset review progress (import cards as New)</string>
+    <string name="import_confirm">Import</string>
+    <string name="import_done">Imported %1$d new cards into %2$d decks and %3$d books. Skipped %4$d duplicates.</string>
+    <string name="import_invalid">This isn\'t a valid LingoDo file.</string>
+    <string name="import_empty">This file has nothing to import.</string>
 </resources>

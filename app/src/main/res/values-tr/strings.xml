@@ -413,4 +413,31 @@
     <string name="theme_dark">Koyu</string>
     <string name="theme_light">Açık</string>
     <string name="theme_system">Sistemi izle</string>
+
+    <!-- Selective export / import -->
+    <string name="action_export">Dışa aktar</string>
+    <string name="settings_selective_title">Seçmeli dışa/içe aktarma</string>
+    <string name="settings_selective_export">Seçmeli dışa aktar…</string>
+    <string name="settings_import_bundle">Dosyadan içe aktar (öğe seç)…</string>
+    <string name="selective_export_title">Seçmeli dışa aktarma</string>
+    <string name="selective_export_desc">Paylaşılabilir tek bir dosyaya koyulacak okuma kitaplarını ve desteleri seçin. Alt desteler ve bölümler üst öğeleriyle birlikte gelir.</string>
+    <string name="selective_include_progress">Tekrar ilerlemesini dahil et</string>
+    <string name="selective_include_progress_desc">Kapalı: kartlar Yeni olarak içe aktarılır, paylaşım için idealdir. Açık: her kartın programı korunur.</string>
+    <string name="selective_selected_count">%1$d seçili</string>
+    <string name="selective_reading_books">Okuma kitapları</string>
+    <string name="selective_regular_decks">Normal desteler</string>
+    <string name="selective_nothing_selected">Henüz hiçbir şey seçilmedi.</string>
+    <string name="export_include_vocab_deck">Bağlı kelime destesini ve kartlarını da dahil et</string>
+    <string name="export_options_title">“%s” dışa aktar</string>
+    <string name="bundle_exported">%1$d deste ve %2$d kitap dışa aktarıldı.</string>
+    <string name="bundle_export_failed">Dışa aktarma başarısız. Lütfen tekrar deneyin.</string>
+    <string name="import_preview_title">İçe aktarma önizlemesi</string>
+    <string name="import_preview_desc">Geçerli çalışma alanına eklenecekleri seçin. Mevcut öğelerin üzerine asla yazılmaz.</string>
+    <string name="import_books_header">Okuma kitapları</string>
+    <string name="import_decks_header">Desteler</string>
+    <string name="import_reset_progress">Tekrar ilerlemesini sıfırla (kartları Yeni olarak içe aktar)</string>
+    <string name="import_confirm">İçe aktar</string>
+    <string name="import_done">%2$d desteye ve %3$d kitaba %1$d yeni kart aktarıldı. %4$d yinelenen atlandı.</string>
+    <string name="import_invalid">Bu geçerli bir LingoDo dosyası değil.</string>
+    <string name="import_empty">Bu dosyada içe aktarılacak bir şey yok.</string>
 </resources>
