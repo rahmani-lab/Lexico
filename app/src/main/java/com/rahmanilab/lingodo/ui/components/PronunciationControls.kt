@@ -2,7 +2,7 @@ package com.rahmanilab.lingodo.ui.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SlowMotionVideo
-import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedIconButton
@@ -20,7 +20,7 @@ fun PronunciationButton(
 ) {
     FilledTonalIconButton(onClick = onClick, enabled = enabled, modifier = modifier) {
         Icon(
-            imageVector = Icons.Filled.VolumeUp,
+            imageVector = Icons.AutoMirrored.Filled.VolumeUp,
             contentDescription = stringResource(R.string.reading_pronounce)
         )
     }

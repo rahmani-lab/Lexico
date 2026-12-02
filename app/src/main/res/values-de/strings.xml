@@ -367,4 +367,47 @@
     <string name="settings_ai_enabled_desc">Cloud-KI wird für Auto-Ausfüllen, Smart-Übung und den Schreibcoach genutzt.</string>
     <string name="settings_ai_disabled_note">KI ist aus: Es werden keine Cloud-Anfragen gesendet. Nachschlagen nutzt nur das kostenlose Wörterbuch und die Offline-Übersetzung auf dem Gerät.</string>
     <string name="settings_quick_lookup_test">Test: LingoDo im Systemmenü anzeigen</string>
+
+    <!-- Redesign: themes, Study decks tree, review, reader -->
+    <string name="action_collapse">Einklappen</string>
+    <string name="action_expand">Ausklappen</string>
+    <string name="home_daily_progress">Tagesfortschritt</string>
+    <string name="palette_indigo">Indigo Modern</string>
+    <string name="palette_teal">Tiefes Petrol (ruhiges Lesen)</string>
+    <string name="palette_terracotta">Warmes Terrakotta (Editorial)</string>
+    <string name="reader_text_larger">Größerer Text</string>
+    <string name="reader_text_smaller">Kleinerer Text</string>
+    <string name="review_check">Prüfen</string>
+    <string name="review_exit_cd">Wiederholung beenden</string>
+    <string name="review_mode_back_to_front">Bedeutung → Wort</string>
+    <string name="review_mode_cd">Wiederholungsmodus</string>
+    <string name="review_mode_cloze">Lückentext</string>
+    <string name="review_mode_front_to_back">Wort → Bedeutung</string>
+    <string name="review_note">Notiz</string>
+    <string name="review_progress">%1$d erledigt · %2$d übrig</string>
+    <string name="review_recall_word">Erinnere dich an das Wort</string>
+    <string name="review_session_complete">Sitzung abgeschlossen</string>
+    <string name="review_show_answer">Antwort zeigen</string>
+    <string name="review_source">Quelle</string>
+    <string name="review_study_more">Mehr lernen</string>
+    <string name="review_summary_line">%1$d Karten · %2$d%% richtig</string>
+    <string name="review_summary_ratings">Nochmal %1$d · Schwer %2$d · Gut %3$d · Leicht %4$d</string>
+    <string name="review_title">Wiederholen</string>
+    <string name="review_type_word">Wort eintippen</string>
+    <string name="review_you_typed">Du hast getippt: %s</string>
+    <string name="settings_palette">Markenpalette</string>
+    <string name="settings_study_active_count">%1$d / %2$d aktiv</string>
+    <string name="settings_study_reading">Lesen (Bücher &amp; Kapitel)</string>
+    <string name="settings_study_regular">Normale Stapel (Meine Stapel)</string>
+    <string name="settings_study_section_empty">Hier gibt es noch keine Stapel.</string>
+    <string name="settings_surface">Oberfläche</string>
+    <string name="settings_surface_desc">Helle Oberflächen erzwingen das helle, dunkle das dunkle Design; „Systemstandard“ folgt der Design-Einstellung.</string>
+    <string name="surface_amoled">AMOLED-Schwarz</string>
+    <string name="surface_clean_light">Klares Hell</string>
+    <string name="surface_material_dark">Material Dunkel</string>
+    <string name="surface_system">Systemstandard</string>
+    <string name="surface_warm_paper">Warmes Papier (hell)</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_system">System folgen</string>
 </resources>

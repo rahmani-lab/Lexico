@@ -2,6 +2,16 @@ package com.rahmanilab.lingodo.ui.review
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import com.rahmanilab.lingodo.R
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.res.stringResource
+import androidx.compose.material.icons.filled.SlowMotionVideo
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.background
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -108,10 +118,10 @@ fun ReviewScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Review") },
+                title = { Text(stringResource(R.string.review_title)) },
                 navigationIcon = {
                     IconButton(onClick = onExit) {
-                        Icon(Icons.Filled.Close, contentDescription = "Exit review")
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.review_exit_cd))
                     }
                 },
                 actions = {
@@ -163,7 +173,7 @@ private fun ActiveReview(
             modifier = Modifier.fillMaxWidth()
         )
         Text(
-            text = "${state.reviewedCount} done · ${state.remaining} left",
+            text = stringResource(R.string.review_progress, state.reviewedCount, state.remaining),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
@@ -218,7 +228,7 @@ private fun ActiveReview(
                     OutlinedTextField(
                         value = state.typedAnswer,
                         onValueChange = onTypedChange,
-                        label = { Text("Type the word") },
+                        label = { Text(stringResource(R.string.review_type_word)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -226,11 +236,11 @@ private fun ActiveReview(
                         onClick = onCheck,
                         enabled = state.typedAnswer.isNotBlank(),
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Check") }
+                    ) { Text(stringResource(R.string.review_check)) }
                 }
             } else {
                 Button(onClick = onReveal, modifier = Modifier.fillMaxWidth()) {
-                    Text("Show answer")
+                    Text(stringResource(R.string.review_show_answer))
                 }
             }
         }
@@ -248,12 +258,12 @@ private fun WordSide(
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // Each text is aligned by its own script, so Persian/Arabic and Latin/CJK mix cleanly.
         Text(
             text = card.card.word,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.headlineLarge.copy(textDirection = TextDirection.Content),
             textAlign = TextAlign.Center
         )
         // General (Q&A) workspaces: just the question — no POS/phonetic, speaker or hints.
@@ -265,16 +275,35 @@ private fun WordSide(
                 append(card.card.phonetic)
             }
         }
-        if (subtitle.isNotBlank()) {
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PronunciationButton(onClick = { onPlay(card) })
-            SlowPlayButton(onClick = { onPlaySlow(card) })
+        // Pronunciation bar: part of speech · phonetic, with play / slow-play on the end side.
+        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Row(
+                modifier = Modifier.padding(start = 16.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                if (subtitle.isNotBlank()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                IconButton(onClick = { onPlay(card) }) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.VolumeUp,
+                        contentDescription = stringResource(R.string.reading_pronounce),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+                IconButton(onClick = { onPlaySlow(card) }) {
+                    Icon(
+                        Icons.Filled.SlowMotionVideo,
+                        contentDescription = stringResource(R.string.pronunciation_play_slow),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
         if (card.card.pronunciationHint.isNotBlank()) {
             Text(
@@ -295,7 +324,7 @@ private fun MeaningPrompt(card: CardWithDetails) {
     ) {
         Text(
             text = card.card.meaning,
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineSmall.copy(textDirection = TextDirection.Content),
             textAlign = TextAlign.Center
         )
         if (card.card.englishDefinition.isNotBlank()) {
@@ -334,11 +363,11 @@ private fun ClozePrompt(card: CardWithDetails) {
         } else {
             Text(
                 text = card.card.meaning,
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.headlineSmall.copy(textDirection = TextDirection.Content),
                 textAlign = TextAlign.Center
             )
             Text(
-                text = "Recall the word",
+                text = stringResource(R.string.review_recall_word),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -349,14 +378,30 @@ private fun ClozePrompt(card: CardWithDetails) {
 @Composable
 private fun DetailsSide(card: CardWithDetails) {
     val c = card.card
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = c.meaning,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold
-        )
+    val content = TextDirection.Content
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+        // Translation / meaning and the source-language definition, as two separate cards.
+        if (c.meaning.isNotBlank()) {
+            Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = c.meaning,
+                    style = MaterialTheme.typography.titleMedium.copy(textDirection = content),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.padding(14.dp)
+                )
+            }
+        }
         if (c.englishDefinition.isNotBlank()) {
-            Text(c.englishDefinition, style = MaterialTheme.typography.bodyMedium)
+            Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        stringResource(R.string.card_english_definition),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(c.englishDefinition, style = MaterialTheme.typography.bodyMedium.copy(textDirection = content))
+                }
+            }
         }
 
         if (c.imageUri != null) {
@@ -367,45 +412,34 @@ private fun DetailsSide(card: CardWithDetails) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(160.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(MaterialTheme.shapes.medium)
             )
         }
 
         if (c.examples.isNotEmpty()) {
-            SectionHeader("Examples")
-            c.examples.forEach { example ->
-                Column(modifier = Modifier.padding(bottom = 4.dp)) {
-                    Text("• ${example.text}", style = MaterialTheme.typography.bodyMedium)
-                    if (example.translation.isNotBlank()) {
-                        Text(
-                            example.translation,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
+            SectionHeader(stringResource(R.string.card_examples))
+            c.examples.forEach { example -> ExampleCallout(example.text, example.translation) }
         }
 
         if (c.synonyms.isNotEmpty()) {
-            LabelValueRow("Synonyms:", c.synonyms.joinToString(", "))
+            LabelValueRow(stringResource(R.string.card_synonyms) + ":", c.synonyms.joinToString(", "))
         }
         if (c.antonyms.isNotEmpty()) {
-            LabelValueRow("Antonyms:", c.antonyms.joinToString(", "))
+            LabelValueRow(stringResource(R.string.card_antonyms) + ":", c.antonyms.joinToString(", "))
         }
         if (c.collocations.isNotEmpty()) {
-            SectionHeader("Collocations")
+            SectionHeader(stringResource(R.string.card_collocations))
             ChipFlowRow(items = c.collocations)
         }
         if (c.wordForms.isNotEmpty()) {
-            SectionHeader("Word forms")
+            SectionHeader(stringResource(R.string.card_word_forms))
             ChipFlowRow(items = c.wordForms.map { "${it.label}: ${it.form}" })
         }
         if (c.notes.isNotBlank()) {
-            LabelValueRow("Note:", c.notes)
+            LabelValueRow(stringResource(R.string.review_note) + ":", c.notes)
         }
         if (c.source.isNotBlank()) {
-            LabelValueRow("Source:", c.source)
+            LabelValueRow(stringResource(R.string.review_source) + ":", c.source)
         }
         if (card.tags.isNotEmpty()) {
             ChipFlowRow(
@@ -417,23 +451,55 @@ private fun DetailsSide(card: CardWithDetails) {
     }
 }
 
+/** An example sentence as a callout: a coloured bar on the start side, the sentence, its translation. */
+@Composable
+private fun ExampleCallout(text: String, translation: String) {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+        Box(
+            Modifier
+                .width(3.dp)
+                .fillMaxHeight()
+                .clip(RoundedCornerShape(2.dp))
+                .background(MaterialTheme.colorScheme.primary)
+        )
+        Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(text, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content))
+            if (translation.isNotBlank()) {
+                Text(
+                    translation,
+                    style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun CorrectnessBanner(correct: Boolean, answer: String, typed: String) {
     val color = if (correct) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.errorContainer
     val onColor = if (correct) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onErrorContainer
-    Surface(color = color, contentColor = onColor, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
+    Surface(color = color, contentColor = onColor, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
-                text = if (correct) "Correct!" else "Not quite",
+                text = stringResource(if (correct) R.string.practice_correct else R.string.practice_not_quite),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold
             )
             if (!correct) {
-                Text("You typed: $typed", style = MaterialTheme.typography.bodySmall)
-                Text("Answer: $answer", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.review_you_typed, typed), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.practice_answer, answer), style = MaterialTheme.typography.bodySmall)
             }
         }
     }
+}
+
+@StringRes
+private fun reviewModeLabel(mode: ReviewMode): Int = when (mode) {
+    ReviewMode.FRONT_TO_BACK -> R.string.review_mode_front_to_back
+    ReviewMode.BACK_TO_FRONT -> R.string.review_mode_back_to_front
+    ReviewMode.TYPING -> R.string.review_type_word
+    ReviewMode.CLOZE -> R.string.review_mode_cloze
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -441,12 +507,12 @@ private fun CorrectnessBanner(correct: Boolean, answer: String, typed: String) {
 private fun ModeMenu(current: ReviewMode, onSelect: (ReviewMode) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     IconButton(onClick = { expanded = true }) {
-        Icon(Icons.Filled.Tune, contentDescription = "Review mode")
+        Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.review_mode_cd))
     }
     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
         ReviewMode.entries.forEach { mode ->
             DropdownMenuItem(
-                text = { Text(mode.label) },
+                text = { Text(stringResource(reviewModeLabel(mode))) },
                 trailingIcon = {
                     if (mode == current) Icon(Icons.Filled.Check, contentDescription = null)
                 },
@@ -473,21 +539,21 @@ private fun SessionSummaryView(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Session complete", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.review_session_complete), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(
-                "${summary.reviewed} cards · ${summary.accuracyPercent}% correct",
+                stringResource(R.string.review_summary_line, summary.reviewed, summary.accuracyPercent),
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
-                "Again ${summary.again} · Hard ${summary.hard} · Good ${summary.good} · Easy ${summary.easy}",
+                stringResource(R.string.review_summary_ratings, summary.again, summary.hard, summary.good, summary.easy),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text("Done") }
+            Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.action_done)) }
             androidx.compose.material3.OutlinedButton(
                 onClick = onStudyMore,
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Study more") }
+            ) { Text(stringResource(R.string.review_study_more)) }
         }
     }
 }

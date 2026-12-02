@@ -1,72 +1,147 @@
 package com.rahmanilab.lingodo.ui.theme
 
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import com.rahmanilab.lingodo.data.preferences.model.BrandPalette
+import com.rahmanilab.lingodo.data.preferences.model.SurfaceMode
 
-// --- Light scheme ---
-val PrimaryLight = Color(0xFF4C5BD4)
-val OnPrimaryLight = Color(0xFFFFFFFF)
-val PrimaryContainerLight = Color(0xFFE0E0FF)
-val OnPrimaryContainerLight = Color(0xFF00105C)
-val SecondaryLight = Color(0xFF5B5D72)
-val OnSecondaryLight = Color(0xFFFFFFFF)
-val SecondaryContainerLight = Color(0xFFE0E1F9)
-val OnSecondaryContainerLight = Color(0xFF181A2C)
-val TertiaryLight = Color(0xFF00696E)
-val OnTertiaryLight = Color(0xFFFFFFFF)
-val TertiaryContainerLight = Color(0xFF6FF6FD)
-val OnTertiaryContainerLight = Color(0xFF002021)
-val BackgroundLight = Color(0xFFFFFBFF)
-val OnBackgroundLight = Color(0xFF1B1B1F)
-val SurfaceLight = Color(0xFFFFFBFF)
-val OnSurfaceLight = Color(0xFF1B1B1F)
-val SurfaceVariantLight = Color(0xFFE3E1EC)
-val OnSurfaceVariantLight = Color(0xFF46464F)
-val OutlineLight = Color(0xFF777680)
-val ErrorLight = Color(0xFFBA1A1A)
-val OnErrorLight = Color(0xFFFFFFFF)
-val ErrorContainerLight = Color(0xFFFFDAD6)
-val OnErrorContainerLight = Color(0xFF410002)
+/** The four colours a brand palette defines for one brightness. */
+@Immutable
+data class PaletteSide(
+    val primary: Color,
+    val secondary: Color,
+    val primaryContainer: Color,
+    val onPrimaryContainer: Color
+)
 
-// --- Dark scheme ---
-val PrimaryDark = Color(0xFFBEC2FF)
-val OnPrimaryDark = Color(0xFF15218B)
-val PrimaryContainerDark = Color(0xFF3140A6)
-val OnPrimaryContainerDark = Color(0xFFE0E0FF)
-val SecondaryDark = Color(0xFFC4C5DD)
-val OnSecondaryDark = Color(0xFF2D2F42)
-val SecondaryContainerDark = Color(0xFF434559)
-val OnSecondaryContainerDark = Color(0xFFE0E1F9)
-val TertiaryDark = Color(0xFF4CD9E1)
-val OnTertiaryDark = Color(0xFF00373A)
-val TertiaryContainerDark = Color(0xFF004F53)
-val OnTertiaryContainerDark = Color(0xFF6FF6FD)
-val BackgroundDark = Color(0xFF1B1B1F)
-val OnBackgroundDark = Color(0xFFE4E1E6)
-val SurfaceDark = Color(0xFF131316)
-val OnSurfaceDark = Color(0xFFE4E1E6)
-val SurfaceVariantDark = Color(0xFF46464F)
-val OnSurfaceVariantDark = Color(0xFFC7C5D0)
-val OutlineDark = Color(0xFF918F9A)
-val ErrorDark = Color(0xFFFFB4AB)
-val OnErrorDark = Color(0xFF690005)
-val ErrorContainerDark = Color(0xFF93000A)
-val OnErrorContainerDark = Color(0xFFFFDAD6)
+@Immutable
+data class PaletteColors(val light: PaletteSide, val dark: PaletteSide)
+
+/** Background / surface / surface-variant triple of a surface mode. */
+@Immutable
+data class SurfaceColors(
+    val background: Color,
+    val surface: Color,
+    val surfaceVariant: Color,
+    val dark: Boolean
+)
+
+/** Brand palettes. The first (Indigo Modern) is the default. */
+fun paletteColors(palette: BrandPalette): PaletteColors = when (palette) {
+    BrandPalette.INDIGO -> PaletteColors(
+        light = PaletteSide(Color(0xFF3B5BDB), Color(0xFF0CA678), Color(0xFFE7ECFF), Color(0xFF162B87)),
+        dark = PaletteSide(Color(0xFF748FFC), Color(0xFF38D9A9), Color(0xFF25346B), Color(0xFFE7ECFF))
+    )
+    BrandPalette.TEAL -> PaletteColors(
+        light = PaletteSide(Color(0xFF0F766E), Color(0xFFD97706), Color(0xFFCCFBF1), Color(0xFF083D39)),
+        dark = PaletteSide(Color(0xFF2DD4BF), Color(0xFFFBBF24), Color(0xFF134E4A), Color(0xFFCCFBF1))
+    )
+    BrandPalette.TERRACOTTA -> PaletteColors(
+        light = PaletteSide(Color(0xFFC2410C), Color(0xFF334155), Color(0xFFFFEDD5), Color(0xFF6C2205)),
+        dark = PaletteSide(Color(0xFFFB923C), Color(0xFF94A3B8), Color(0xFF5A220B), Color(0xFFFFEDD5))
+    )
+}
+
+private val CleanLight = SurfaceColors(Color(0xFFF8F9FC), Color(0xFFFFFFFF), Color(0xFFEFF2F7), dark = false)
+private val WarmPaper = SurfaceColors(Color(0xFFF7F4EC), Color(0xFFFFFDF8), Color(0xFFEDE7D8), dark = false)
+private val MaterialDark = SurfaceColors(Color(0xFF111318), Color(0xFF1B1E26), Color(0xFF252A36), dark = true)
+private val Amoled = SurfaceColors(Color(0xFF000000), Color(0xFF0E1015), Color(0xFF181B22), dark = true)
 
 /**
- * Brand gradient used on the Home hero, kept in the original indigo family so it stays consistent
- * with the primary colour.
+ * Resolves the surface colours. [SurfaceMode.SYSTEM] follows [systemDark] (Clean Light or Material
+ * Dark); the other modes force their own brightness.
  */
-val BrandGradientStart = Color(0xFF4C5BD4)
-val BrandGradientMid = Color(0xFF5C6BE0)
-val BrandGradientEnd = Color(0xFF6E62E6)
+fun surfaceColors(mode: SurfaceMode, systemDark: Boolean): SurfaceColors = when (mode) {
+    SurfaceMode.SYSTEM -> if (systemDark) MaterialDark else CleanLight
+    SurfaceMode.CLEAN_LIGHT -> CleanLight
+    SurfaceMode.WARM_PAPER -> WarmPaper
+    SurfaceMode.MATERIAL_DARK -> MaterialDark
+    SurfaceMode.AMOLED -> Amoled
+}
+
+private val InkOnLight = Color(0xFF0B0F1A)
+
+/** White or near-black, whichever reads better on [background] (WCAG contrast ratio). */
+fun onColorFor(background: Color): Color {
+    fun ratio(a: Color, b: Color): Float {
+        val l1 = a.luminance() + 0.05f
+        val l2 = b.luminance() + 0.05f
+        return if (l1 > l2) l1 / l2 else l2 / l1
+    }
+    return if (ratio(background, Color.White) >= ratio(background, InkOnLight)) Color.White else InkOnLight
+}
+
+/** Builds the full Material 3 colour scheme from a brand palette and a surface mode. */
+fun buildColorScheme(palette: BrandPalette, surface: SurfaceColors): ColorScheme {
+    val side = paletteColors(palette).let { if (surface.dark) it.dark else it.light }
+    val onSurface = if (surface.dark) Color(0xFFE6E8EE) else Color(0xFF1A1D24)
+    val onSurfaceVariant = if (surface.dark) Color(0xFFA9AFBD) else Color(0xFF5A6272)
+    val outline = if (surface.dark) Color(0xFF8A91A3) else Color(0xFF7C8497)
+    val outlineVariant = if (surface.dark) Color(0xFF363C4B) else Color(0xFFD5DAE4)
+    val s = surface
+
+    // Tonal surface containers: steps between the surface and its variant (flat, no heavy shadows).
+    val low = lerp(s.surface, s.surfaceVariant, 0.35f)
+    val mid = lerp(s.surface, s.surfaceVariant, 0.55f)
+    val high = lerp(s.surface, s.surfaceVariant, 0.80f)
+    val highest = s.surfaceVariant
+
+    val secondaryContainer = side.secondary.copy(alpha = if (s.dark) 0.24f else 0.16f).compositeOver(s.surface)
+    val errorColor = if (s.dark) Color(0xFFFF8A80) else Color(0xFFBA1A1A)
+    val errorContainer = if (s.dark) Color(0xFF5C1A17) else Color(0xFFFFDAD6)
+
+    val base = if (s.dark) darkColorScheme() else lightColorScheme()
+    return base.copy(
+        primary = side.primary,
+        onPrimary = onColorFor(side.primary),
+        primaryContainer = side.primaryContainer,
+        onPrimaryContainer = side.onPrimaryContainer,
+        inversePrimary = if (s.dark) paletteColors(palette).light.primary else paletteColors(palette).dark.primary,
+        secondary = side.secondary,
+        onSecondary = onColorFor(side.secondary),
+        secondaryContainer = secondaryContainer,
+        onSecondaryContainer = onColorFor(secondaryContainer),
+        tertiary = side.secondary,
+        onTertiary = onColorFor(side.secondary),
+        tertiaryContainer = secondaryContainer,
+        onTertiaryContainer = onColorFor(secondaryContainer),
+        background = s.background,
+        onBackground = onSurface,
+        surface = s.surface,
+        onSurface = onSurface,
+        surfaceVariant = s.surfaceVariant,
+        onSurfaceVariant = onSurfaceVariant,
+        surfaceTint = side.primary,
+        surfaceDim = if (s.dark) s.background else lerp(s.background, s.surfaceVariant, 0.6f),
+        surfaceBright = if (s.dark) highest else s.surface,
+        surfaceContainerLowest = s.surface,
+        surfaceContainerLow = low,
+        surfaceContainer = mid,
+        surfaceContainerHigh = high,
+        surfaceContainerHighest = highest,
+        outline = outline,
+        outlineVariant = outlineVariant,
+        error = errorColor,
+        onError = onColorFor(errorColor),
+        errorContainer = errorContainer,
+        onErrorContainer = onColorFor(errorContainer)
+    )
+}
 
 /**
- * Fixed accent colors for the four review ratings. These deliberately sit outside the Material
- * color scheme so Again/Hard/Good/Easy always read the same in light and dark themes.
+ * The four review-rating colours. They sit outside the brand palettes on purpose so Again / Hard /
+ * Good / Easy read the same whichever palette is chosen.
  */
-object RatingColors {
-    val Again = Color(0xFFE0574B)
-    val Hard = Color(0xFFE08A3C)
-    val Good = Color(0xFF3F9A5A)
-    val Easy = Color(0xFF3E7BE0)
+@Immutable
+data class SrsColors(val again: Color, val hard: Color, val good: Color, val easy: Color) {
+    companion object {
+        val Light = SrsColors(Color(0xFFE03131), Color(0xFFE67700), Color(0xFF2F9E44), Color(0xFF1971C2))
+        val Dark = SrsColors(Color(0xFFFF6B6B), Color(0xFFFFA94D), Color(0xFF69DB7C), Color(0xFF4DABF7))
+    }
 }

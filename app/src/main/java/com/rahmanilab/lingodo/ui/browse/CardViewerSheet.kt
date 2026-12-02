@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.rahmanilab.lingodo.R
 import com.rahmanilab.lingodo.data.local.relation.CardWithDetails
@@ -147,27 +148,27 @@ private fun FrontFace(card: CardWithDetails) {
     ) {
         Text(
             card.card.word,
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.headlineMedium.copy(textDirection = TextDirection.Content),
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
         )
         if (card.card.partOfSpeech.isNotBlank()) {
             Text(
                 card.card.partOfSpeech,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelLarge.copy(textDirection = TextDirection.Content),
                 color = MaterialTheme.colorScheme.primary
             )
         }
         if (card.card.phonetic.isNotBlank()) {
             Text(
                 card.card.phonetic,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Text(
             stringResource(R.string.browse_tap_to_flip),
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelSmall.copy(textDirection = TextDirection.Content),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
@@ -179,21 +180,21 @@ private fun BackFace(card: CardWithDetails) {
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(card.card.meaning, style = MaterialTheme.typography.titleMedium)
+        Text(card.card.meaning, style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content))
         if (card.card.englishDefinition.isNotBlank()) {
             Text(
                 card.card.englishDefinition,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         card.card.examples.take(3).forEach { example ->
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("• ${example.text}", style = MaterialTheme.typography.bodyMedium)
+                Text("• ${example.text}", style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content))
                 if (example.translation.isNotBlank()) {
                     Text(
                         example.translation,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

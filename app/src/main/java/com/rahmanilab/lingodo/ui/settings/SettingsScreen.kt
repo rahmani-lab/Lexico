@@ -8,6 +8,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.clickable
+import com.rahmanilab.lingodo.ui.theme.paletteColors
+import com.rahmanilab.lingodo.data.preferences.model.SurfaceMode
+import com.rahmanilab.lingodo.data.preferences.model.BrandPalette
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,13 +27,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -101,7 +109,7 @@ fun SettingsScreen(
     val practiceStyles by viewModel.practiceStyles.collectAsStateWithLifecycle()
     val activeStyleId by viewModel.activePracticeStyleId.collectAsStateWithLifecycle()
     val targetLanguage by viewModel.activeTargetLanguage.collectAsStateWithLifecycle()
-    val deckInclusions by viewModel.deckInclusions.collectAsStateWithLifecycle()
+    val studyDecks by viewModel.studyDecks.collectAsStateWithLifecycle()
     val dictionarySource by viewModel.dictionarySource.collectAsStateWithLifecycle()
     val dictionaryReady by viewModel.dictionaryReady.collectAsStateWithLifecycle()
     var dictKeyInput by remember { mutableStateOf("") }
@@ -204,7 +212,43 @@ fun SettingsScreen(
                             selected = settings.themeMode == mode,
                             onClick = { viewModel.setTheme(mode) },
                             shape = SegmentedButtonDefaults.itemShape(index, ThemeMode.entries.size)
-                        ) { Text(mode.label) }
+                        ) {
+                            Text(
+                                stringResource(
+                                    when (mode) {
+                                        ThemeMode.SYSTEM -> R.string.theme_system
+                                        ThemeMode.LIGHT -> R.string.theme_light
+                                        ThemeMode.DARK -> R.string.theme_dark
+                                    }
+                                ),
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+
+                Text(stringResource(R.string.settings_palette), style = MaterialTheme.typography.bodyMedium)
+                BrandPalette.entries.forEach { palette ->
+                    PaletteRow(
+                        palette = palette,
+                        selected = settings.brandPalette == palette,
+                        onSelect = { viewModel.setBrandPalette(palette) }
+                    )
+                }
+
+                Text(stringResource(R.string.settings_surface), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    stringResource(R.string.settings_surface_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                SurfaceMode.entries.forEach { mode ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clickable { viewModel.setSurfaceMode(mode) },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = settings.surfaceMode == mode, onClick = { viewModel.setSurfaceMode(mode) })
+                        Text(stringResource(surfaceModeLabel(mode)), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
                 LanguageDropdown()
@@ -255,7 +299,7 @@ fun SettingsScreen(
                     )
 
                     OutlinedButton(onClick = viewModel::testVoice) {
-                        Icon(Icons.Filled.VolumeUp, contentDescription = null)
+                        Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null)
                         Text("  " + stringResource(R.string.settings_test_voice))
                     }
                 }
@@ -406,26 +450,7 @@ fun SettingsScreen(
             }
 
             SettingsSection(stringResource(R.string.settings_study_decks)) {
-                Text(
-                    stringResource(R.string.settings_study_decks_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                if (deckInclusions.isEmpty()) {
-                    Text(
-                        stringResource(R.string.settings_study_decks_empty),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    deckInclusions.forEach { deck ->
-                        SettingsSwitchRow(
-                            label = deck.name,
-                            checked = deck.included,
-                            onChange = { viewModel.setDeckIncluded(deck.id, it) }
-                        )
-                    }
-                }
+                StudyDecksContent(tree = studyDecks, onToggle = viewModel::setDecksIncluded)
             }
 
             SettingsSection(stringResource(R.string.settings_offline_translation)) {
@@ -847,7 +872,7 @@ private fun LanguageDropdown() {
             readOnly = true,
             label = { Text(stringResource(R.string.settings_language)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier.menuAnchor().fillMaxWidth()
+            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
@@ -907,6 +932,42 @@ private fun PracticeStyleRow(
                 Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete))
             }
         }
+    }
+}
+
+@StringRes
+private fun surfaceModeLabel(mode: SurfaceMode): Int = when (mode) {
+    SurfaceMode.SYSTEM -> R.string.surface_system
+    SurfaceMode.CLEAN_LIGHT -> R.string.surface_clean_light
+    SurfaceMode.WARM_PAPER -> R.string.surface_warm_paper
+    SurfaceMode.MATERIAL_DARK -> R.string.surface_material_dark
+    SurfaceMode.AMOLED -> R.string.surface_amoled
+}
+
+/** A palette choice: its light & dark primary as swatches, the localized name and a radio button. */
+@Composable
+private fun PaletteRow(palette: BrandPalette, selected: Boolean, onSelect: () -> Unit) {
+    val colors = paletteColors(palette)
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onSelect),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(selected = selected, onClick = onSelect)
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(end = 12.dp)) {
+            listOf(colors.light.primary, colors.light.secondary, colors.dark.primary).forEach { c ->
+                Box(Modifier.size(18.dp).background(c, CircleShape))
+            }
+        }
+        Text(
+            stringResource(
+                when (palette) {
+                    BrandPalette.INDIGO -> R.string.palette_indigo
+                    BrandPalette.TEAL -> R.string.palette_teal
+                    BrandPalette.TERRACOTTA -> R.string.palette_terracotta
+                }
+            ),
+            style = MaterialTheme.typography.bodyMedium
+        )
     }
 }
 
@@ -1123,7 +1184,7 @@ private fun DictionarySourceDropdown(
             readOnly = true,
             label = { Text(stringResource(R.string.settings_dictionary_source)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier.menuAnchor().fillMaxWidth()
+            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DictionarySource.entries.forEach { source ->
@@ -1160,7 +1221,7 @@ private fun AiModelEditor(
                 label = { Text(stringResource(R.string.settings_ai_model)) },
                 singleLine = true,
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                modifier = Modifier.menuAnchor().fillMaxWidth()
+                modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryEditable).fillMaxWidth()
             )
             ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 (provider.presetModels + extraPresets).distinct().forEach { model ->
@@ -1212,7 +1273,7 @@ private fun OptionalProviderDropdown(
             readOnly = true,
             label = { Text(label) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier.menuAnchor().fillMaxWidth()
+            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
@@ -1243,7 +1304,7 @@ private fun AiProviderDropdown(
             readOnly = true,
             label = { Text(stringResource(R.string.settings_ai_provider)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier.menuAnchor().fillMaxWidth()
+            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             AiProvider.entries.forEach { provider ->

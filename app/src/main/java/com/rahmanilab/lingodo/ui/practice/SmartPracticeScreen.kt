@@ -20,6 +20,7 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -176,7 +177,7 @@ private fun StyleDropdown(
             readOnly = true,
             label = { Text(stringResource(R.string.practice_style_label)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier.menuAnchor().fillMaxWidth()
+            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             styles.forEach { style ->
@@ -226,7 +227,7 @@ private fun ExerciseView(
                         exercise.translation,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = if (exercise.translationIsRtl) TextAlign.Right else TextAlign.Start,
+                        textAlign = TextAlign.Start, // Start is the right edge inside the RTL provider above
                         modifier = Modifier.fillMaxWidth()
                     )
                 }

@@ -367,4 +367,47 @@
     <string name="settings_ai_enabled_desc">Bulut yapay zekâsı otomatik doldurma, Akıllı Alıştırma ve yazma koçu için kullanılır.</string>
     <string name="settings_ai_disabled_note">Yapay zekâ kapalı: hiçbir bulut isteği gönderilmez. Aramalar yalnızca ücretsiz sözlüğü ve cihazdaki çevrimdışı çeviriyi kullanır.</string>
     <string name="settings_quick_lookup_test">Test: LingoDo\'yu sistem menüsünde göster</string>
+
+    <!-- Redesign: themes, Study decks tree, review, reader -->
+    <string name="action_collapse">Daralt</string>
+    <string name="action_expand">Genişlet</string>
+    <string name="home_daily_progress">Günlük ilerleme</string>
+    <string name="palette_indigo">Modern Çivit</string>
+    <string name="palette_teal">Derin Petrol (Sakin Okuma)</string>
+    <string name="palette_terracotta">Sıcak Kiremit (Editoryal)</string>
+    <string name="reader_text_larger">Daha büyük metin</string>
+    <string name="reader_text_smaller">Daha küçük metin</string>
+    <string name="review_check">Kontrol et</string>
+    <string name="review_exit_cd">Tekrardan çık</string>
+    <string name="review_mode_back_to_front">Anlam → Kelime</string>
+    <string name="review_mode_cd">Tekrar modu</string>
+    <string name="review_mode_cloze">Boşluk doldurma</string>
+    <string name="review_mode_front_to_back">Kelime → Anlam</string>
+    <string name="review_note">Not</string>
+    <string name="review_progress">%1$d tamam · %2$d kaldı</string>
+    <string name="review_recall_word">Kelimeyi hatırlayın</string>
+    <string name="review_session_complete">Oturum tamamlandı</string>
+    <string name="review_show_answer">Cevabı göster</string>
+    <string name="review_source">Kaynak</string>
+    <string name="review_study_more">Daha fazla çalış</string>
+    <string name="review_summary_line">%1$d kart · %%%2$d doğru</string>
+    <string name="review_summary_ratings">Tekrar %1$d · Zor %2$d · İyi %3$d · Kolay %4$d</string>
+    <string name="review_title">Tekrar</string>
+    <string name="review_type_word">Kelimeyi yazın</string>
+    <string name="review_you_typed">Yazdığınız: %s</string>
+    <string name="settings_palette">Marka paleti</string>
+    <string name="settings_study_active_count">%1$d / %2$d etkin</string>
+    <string name="settings_study_reading">Okuma (Kitaplar ve Bölümler)</string>
+    <string name="settings_study_regular">Normal desteler (Destelerim)</string>
+    <string name="settings_study_section_empty">Burada henüz deste yok.</string>
+    <string name="settings_surface">Yüzey</string>
+    <string name="settings_surface_desc">Açık yüzeyler açık temayı, koyu yüzeyler koyu temayı zorlar; “Sistem varsayılanı” Tema ayarını izler.</string>
+    <string name="surface_amoled">AMOLED Siyah</string>
+    <string name="surface_clean_light">Temiz Açık</string>
+    <string name="surface_material_dark">Material Koyu</string>
+    <string name="surface_system">Sistem varsayılanı</string>
+    <string name="surface_warm_paper">Sıcak Kâğıt (Açık)</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_system">Sistemi izle</string>
 </resources>

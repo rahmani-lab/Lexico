@@ -2,6 +2,11 @@ package com.rahmanilab.lingodo.ui.decks
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -233,8 +238,7 @@ private fun DeckCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = deck.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content)
                     )
                     if (deck.description.isNotBlank()) {
                         Text(
@@ -266,7 +270,7 @@ private fun DeckCard(
 
             OutlinedButton(onClick = onStudy, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                Text("  " + stringResource(R.string.deck_study))
+                Text(stringResource(R.string.deck_study), modifier = Modifier.padding(start = 8.dp))
             }
         }
     }
@@ -305,8 +309,7 @@ private fun BookCard(
                 Column(modifier = Modifier.weight(1f).clickable(onClick = onOpenBook)) {
                     Text(
                         text = group.parent.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Content)
                     )
                     Text(
                         text = stringResource(R.string.deck_lessons_count, group.children.size),
@@ -328,18 +331,32 @@ private fun BookCard(
 
             Button(onClick = onStudyAll, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                Text("  " + stringResource(R.string.deck_study_all))
+                Text(stringResource(R.string.deck_study_all), modifier = Modifier.padding(start = 8.dp))
             }
 
             if (expanded) {
-                group.children.forEach { lesson ->
-                    LessonRow(
-                        lesson = lesson,
-                        onStudy = { onStudyLesson(lesson.id) },
-                        onOpen = { onOpenLesson(lesson.id) },
-                        onEdit = { onEditLesson(lesson) },
-                        onDelete = { onDeleteLesson(lesson) }
-                    )
+                // Sub-decks are indented under the book with a subtle connector on the start side.
+                val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+                val connector = MaterialTheme.colorScheme.outlineVariant
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .drawBehind {
+                            val x = if (rtl) size.width - 6.dp.toPx() else 6.dp.toPx()
+                            drawLine(connector, Offset(x, 0f), Offset(x, size.height), 2.dp.toPx())
+                        }
+                        .padding(start = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    group.children.forEach { lesson ->
+                        LessonRow(
+                            lesson = lesson,
+                            onStudy = { onStudyLesson(lesson.id) },
+                            onOpen = { onOpenLesson(lesson.id) },
+                            onEdit = { onEditLesson(lesson) },
+                            onDelete = { onDeleteLesson(lesson) }
+                        )
+                    }
                 }
             }
         }
@@ -356,7 +373,7 @@ private fun LessonRow(
     onDelete: () -> Unit
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen)
     ) {
@@ -367,8 +384,7 @@ private fun LessonRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = lesson.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Medium,
+                    style = MaterialTheme.typography.titleSmall.copy(textDirection = TextDirection.Content),
                     modifier = Modifier.weight(1f)
                 )
                 DeckOverflowMenu(onEdit = onEdit, onDelete = onDelete)
@@ -377,9 +393,14 @@ private fun LessonRow(
                 Pill(stringResource(R.string.deck_count_due, lesson.dueCount))
                 Pill(stringResource(R.string.deck_count_new, lesson.newCount))
             }
+            LinearProgressIndicator(
+                progress = { if (lesson.total > 0) lesson.learnedCount.toFloat() / lesson.total else 0f },
+                modifier = Modifier.fillMaxWidth(),
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+            )
             OutlinedButton(onClick = onStudy, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                Text("  " + stringResource(R.string.deck_study))
+                Text(stringResource(R.string.deck_study), modifier = Modifier.padding(start = 8.dp))
             }
         }
     }

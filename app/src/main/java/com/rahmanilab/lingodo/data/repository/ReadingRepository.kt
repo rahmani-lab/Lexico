@@ -18,6 +18,9 @@ class ReadingRepository(
 
     private val dao get() = db.readingDao()
 
+    /** Ids of the decks auto-created for books and chapters. */
+    fun observeLinkedDeckIds(): Flow<List<Long>> = dao.observeLinkedDeckIds()
+
     // --- books ---
 
     fun observeBooks(): Flow<List<ReadingBookSummary>> = dao.observeBookSummaries()

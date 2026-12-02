@@ -370,4 +370,47 @@
     <string name="settings_ai_enabled_desc">يُستخدم الذكاء الاصطناعي السحابي للملء التلقائي والتمرين الذكي ومدرّب الكتابة.</string>
     <string name="settings_ai_disabled_note">الذكاء الاصطناعي متوقف: لا تُرسل أي طلبات سحابية. تعتمد عمليات البحث على القاموس المجاني والترجمة دون اتصال على الجهاز فقط.</string>
     <string name="settings_quick_lookup_test">اختبار: عرض LingoDo في قائمة النظام</string>
+
+    <!-- Redesign: themes, Study decks tree, review, reader -->
+    <string name="action_collapse">طيّ</string>
+    <string name="action_expand">توسيع</string>
+    <string name="home_daily_progress">التقدم اليومي</string>
+    <string name="palette_indigo">نيلي عصري</string>
+    <string name="palette_teal">أخضر مزرق عميق (قراءة هادئة)</string>
+    <string name="palette_terracotta">طيني دافئ (تحريري)</string>
+    <string name="reader_text_larger">نص أكبر</string>
+    <string name="reader_text_smaller">نص أصغر</string>
+    <string name="review_check">تحقق</string>
+    <string name="review_exit_cd">إنهاء المراجعة</string>
+    <string name="review_mode_back_to_front">المعنى ← الكلمة</string>
+    <string name="review_mode_cd">وضع المراجعة</string>
+    <string name="review_mode_cloze">املأ الفراغ</string>
+    <string name="review_mode_front_to_back">الكلمة ← المعنى</string>
+    <string name="review_note">ملاحظة</string>
+    <string name="review_progress">تم %1$d · متبقٍ %2$d</string>
+    <string name="review_recall_word">تذكّر الكلمة</string>
+    <string name="review_session_complete">اكتملت الجلسة</string>
+    <string name="review_show_answer">إظهار الإجابة</string>
+    <string name="review_source">المصدر</string>
+    <string name="review_study_more">دراسة المزيد</string>
+    <string name="review_summary_line">%1$d بطاقات · %2$d%% صحيحة</string>
+    <string name="review_summary_ratings">مرة أخرى %1$d · صعب %2$d · جيد %3$d · سهل %4$d</string>
+    <string name="review_title">مراجعة</string>
+    <string name="review_type_word">اكتب الكلمة</string>
+    <string name="review_you_typed">كتبت: %s</string>
+    <string name="settings_palette">لوحة ألوان العلامة</string>
+    <string name="settings_study_active_count">%1$d / %2$d نشطة</string>
+    <string name="settings_study_reading">القراءة (الكتب والفصول)</string>
+    <string name="settings_study_regular">المجموعات العادية (مجموعاتي)</string>
+    <string name="settings_study_section_empty">لا توجد مجموعات هنا بعد.</string>
+    <string name="settings_surface">السطح</string>
+    <string name="settings_surface_desc">الأسطح الفاتحة تفرض السمة الفاتحة والداكنة تفرض السمة الداكنة؛ «افتراضي النظام» يتبع إعداد السمة.</string>
+    <string name="surface_amoled">أسود AMOLED</string>
+    <string name="surface_clean_light">فاتح نظيف</string>
+    <string name="surface_material_dark">داكن Material</string>
+    <string name="surface_system">افتراضي النظام</string>
+    <string name="surface_warm_paper">ورق دافئ (فاتح)</string>
+    <string name="theme_dark">داكن</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_system">اتباع النظام</string>
 </resources>

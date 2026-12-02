@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,7 +18,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.rahmanilab.lingodo.R
 import com.rahmanilab.lingodo.domain.model.Rating
-import com.rahmanilab.lingodo.ui.theme.RatingColors
+import com.rahmanilab.lingodo.ui.theme.onColorFor
+import com.rahmanilab.lingodo.ui.theme.srsColors
 
 /**
  * The four Again / Hard / Good / Easy buttons. Each shows the interval it would schedule, so the
@@ -33,10 +35,10 @@ fun RatingButtonsRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        RatingButton(stringResource(R.string.rating_again), RatingColors.Again, intervals[Rating.AGAIN], { onRate(Rating.AGAIN) }, Modifier.weight(1f))
-        RatingButton(stringResource(R.string.rating_hard), RatingColors.Hard, intervals[Rating.HARD], { onRate(Rating.HARD) }, Modifier.weight(1f))
-        RatingButton(stringResource(R.string.rating_good), RatingColors.Good, intervals[Rating.GOOD], { onRate(Rating.GOOD) }, Modifier.weight(1f))
-        RatingButton(stringResource(R.string.rating_easy), RatingColors.Easy, intervals[Rating.EASY], { onRate(Rating.EASY) }, Modifier.weight(1f))
+        RatingButton(stringResource(R.string.rating_again), MaterialTheme.srsColors.again, intervals[Rating.AGAIN], { onRate(Rating.AGAIN) }, Modifier.weight(1f))
+        RatingButton(stringResource(R.string.rating_hard), MaterialTheme.srsColors.hard, intervals[Rating.HARD], { onRate(Rating.HARD) }, Modifier.weight(1f))
+        RatingButton(stringResource(R.string.rating_good), MaterialTheme.srsColors.good, intervals[Rating.GOOD], { onRate(Rating.GOOD) }, Modifier.weight(1f))
+        RatingButton(stringResource(R.string.rating_easy), MaterialTheme.srsColors.easy, intervals[Rating.EASY], { onRate(Rating.EASY) }, Modifier.weight(1f))
     }
 }
 
@@ -54,7 +56,7 @@ private fun RatingButton(
         contentPadding = PaddingValues(vertical = 10.dp, horizontal = 4.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = color,
-            contentColor = Color.White
+            contentColor = onColorFor(color)
         )
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {

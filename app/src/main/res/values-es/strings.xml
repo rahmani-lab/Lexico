@@ -367,4 +367,47 @@
     <string name="settings_ai_enabled_desc">La IA en la nube se usa para el autorrelleno, la práctica inteligente y el entrenador de escritura.</string>
     <string name="settings_ai_disabled_note">IA desactivada: no se envían solicitudes a la nube. Las búsquedas usan solo el diccionario gratuito y la traducción sin conexión en el dispositivo.</string>
     <string name="settings_quick_lookup_test">Prueba: mostrar LingoDo en el menú del sistema</string>
+
+    <!-- Redesign: themes, Study decks tree, review, reader -->
+    <string name="action_collapse">Contraer</string>
+    <string name="action_expand">Expandir</string>
+    <string name="home_daily_progress">Progreso diario</string>
+    <string name="palette_indigo">Índigo moderno</string>
+    <string name="palette_teal">Verde azulado profundo (lectura tranquila)</string>
+    <string name="palette_terracotta">Terracota cálido (editorial)</string>
+    <string name="reader_text_larger">Texto más grande</string>
+    <string name="reader_text_smaller">Texto más pequeño</string>
+    <string name="review_check">Comprobar</string>
+    <string name="review_exit_cd">Salir del repaso</string>
+    <string name="review_mode_back_to_front">Significado → Palabra</string>
+    <string name="review_mode_cd">Modo de repaso</string>
+    <string name="review_mode_cloze">Rellenar el hueco</string>
+    <string name="review_mode_front_to_back">Palabra → Significado</string>
+    <string name="review_note">Nota</string>
+    <string name="review_progress">%1$d hechas · %2$d restantes</string>
+    <string name="review_recall_word">Recuerda la palabra</string>
+    <string name="review_session_complete">Sesión completada</string>
+    <string name="review_show_answer">Mostrar respuesta</string>
+    <string name="review_source">Fuente</string>
+    <string name="review_study_more">Estudiar más</string>
+    <string name="review_summary_line">%1$d tarjetas · %2$d%% correctas</string>
+    <string name="review_summary_ratings">Otra vez %1$d · Difícil %2$d · Bien %3$d · Fácil %4$d</string>
+    <string name="review_title">Repaso</string>
+    <string name="review_type_word">Escribe la palabra</string>
+    <string name="review_you_typed">Escribiste: %s</string>
+    <string name="settings_palette">Paleta de marca</string>
+    <string name="settings_study_active_count">%1$d / %2$d activos</string>
+    <string name="settings_study_reading">Lectura (libros y capítulos)</string>
+    <string name="settings_study_regular">Mazos normales (mis mazos)</string>
+    <string name="settings_study_section_empty">Aún no hay mazos aquí.</string>
+    <string name="settings_surface">Superficie</string>
+    <string name="settings_surface_desc">Las superficies claras fuerzan el tema claro y las oscuras el oscuro; «Predeterminado del sistema» sigue el ajuste de tema.</string>
+    <string name="surface_amoled">Negro AMOLED</string>
+    <string name="surface_clean_light">Claro limpio</string>
+    <string name="surface_material_dark">Material oscuro</string>
+    <string name="surface_system">Predeterminado del sistema</string>
+    <string name="surface_warm_paper">Papel cálido (claro)</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_system">Seguir el sistema</string>
 </resources>

@@ -4,14 +4,12 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Solid silhouette used for Android 13+ themed (monochrome) icons; the system applies tint. -->
+    <!-- Single-colour silhouette for Android 13+ themed icons (the system applies the tint). -->
     <path
         android:fillColor="#000000"
-        android:pathData="M43,30 L65,30 A11,11 0 0 1 76,41 L76,53 A11,11 0 0 1 65,64 L43,64 A11,11 0 0 1 32,53 L32,41 A11,11 0 0 1 43,30 Z" />
+        android:fillAlpha="0.55"
+        android:pathData="M42,28 L72,28 A8,8 0 0 1 80,36 L80,62 A8,8 0 0 1 72,70 L42,70 A8,8 0 0 1 34,62 L34,36 A8,8 0 0 1 42,28 Z" />
     <path
         android:fillColor="#000000"
-        android:pathData="M45,60 L41,74 L58,61 Z" />
-    <path
-        android:fillColor="#000000"
-        android:pathData="M74,32 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+        android:pathData="M36,38 L66,38 A8,8 0 0 1 74,46 L74,72 A8,8 0 0 1 66,80 L36,80 A8,8 0 0 1 28,72 L28,46 A8,8 0 0 1 36,38 Z" />
 </vector>

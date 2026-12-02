@@ -102,6 +102,9 @@ dependencies {
     // Image loading
     implementation(libs.coil.compose)
 
+    // Native Android 12+ splash screen (with backport)
+    implementation(libs.androidx.core.splashscreen)
+
     // On-device (offline) translation — no API key; language models are downloaded once
     implementation(libs.mlkit.translate)
 

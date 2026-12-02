@@ -6,6 +6,10 @@ package com.rahmanilab.lingodo.data.preferences.model
  */
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val brandPalette: BrandPalette = BrandPalette.INDIGO,
+    val surfaceMode: SurfaceMode = SurfaceMode.SYSTEM,
+    /** Reader text scale, 0.8 – 1.8 (1.0 = default). */
+    val readerTextScale: Float = 1.0f,
     val ttsAccent: TtsAccent = TtsAccent.US,
     /** 0.5f – 1.5f, where 1.0f is the engine's normal speed. */
     val speechRate: Float = 1.0f,

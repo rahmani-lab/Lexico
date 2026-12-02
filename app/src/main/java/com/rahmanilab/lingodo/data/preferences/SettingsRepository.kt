@@ -12,6 +12,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.rahmanilab.lingodo.data.preferences.model.AppSettings
+import com.rahmanilab.lingodo.data.preferences.model.BrandPalette
+import com.rahmanilab.lingodo.data.preferences.model.SurfaceMode
 import com.rahmanilab.lingodo.data.preferences.model.SchedulerType
 import com.rahmanilab.lingodo.data.preferences.model.ThemeMode
 import com.rahmanilab.lingodo.data.preferences.model.TtsAccent
@@ -32,6 +34,9 @@ class SettingsRepository(private val context: Context) {
     suspend fun current(): AppSettings = context.dataStore.data.first().toAppSettings()
 
     suspend fun setThemeMode(mode: ThemeMode) = edit { it[Keys.THEME] = mode.name }
+    suspend fun setBrandPalette(palette: BrandPalette) = edit { it[Keys.PALETTE] = palette.name }
+    suspend fun setSurfaceMode(mode: SurfaceMode) = edit { it[Keys.SURFACE] = mode.name }
+    suspend fun setReaderTextScale(scale: Float) = edit { it[Keys.READER_SCALE] = scale.coerceIn(0.8f, 1.8f) }
     suspend fun setAccent(accent: TtsAccent) = edit { it[Keys.ACCENT] = accent.name }
     suspend fun setSpeechRate(rate: Float) = edit { it[Keys.SPEECH_RATE] = rate.coerceIn(0.5f, 1.5f) }
     suspend fun setSelectedVoice(voice: String?) = edit {
@@ -180,6 +185,13 @@ class SettingsRepository(private val context: Context) {
         prefs[Keys.EXCLUDED_DECKS] = current.map { it.toString() }.toSet()
     }
 
+    /** Include/exclude many decks at once (a parent deck and all its descendants). */
+    suspend fun setDecksIncludedInGlobal(deckIds: Collection<Long>, included: Boolean) = edit { prefs ->
+        val current = prefs[Keys.EXCLUDED_DECKS].toDeckIds().toMutableSet()
+        if (included) current.removeAll(deckIds.toSet()) else current.addAll(deckIds)
+        prefs[Keys.EXCLUDED_DECKS] = current.map { it.toString() }.toSet()
+    }
+
     private fun Set<String>?.toDeckIds(): Set<Long> =
         this.orEmpty().mapNotNull { it.toLongOrNull() }.toSet()
 
@@ -219,6 +231,9 @@ class SettingsRepository(private val context: Context) {
 
     private fun Preferences.toAppSettings() = AppSettings(
         themeMode = ThemeMode.fromName(this[Keys.THEME]),
+        brandPalette = BrandPalette.fromName(this[Keys.PALETTE]),
+        surfaceMode = SurfaceMode.fromName(this[Keys.SURFACE]),
+        readerTextScale = this[Keys.READER_SCALE] ?: 1.0f,
         ttsAccent = TtsAccent.fromName(this[Keys.ACCENT]),
         speechRate = this[Keys.SPEECH_RATE] ?: 1.0f,
         selectedVoice = this[Keys.VOICE],
@@ -234,6 +249,9 @@ class SettingsRepository(private val context: Context) {
 
     private object Keys {
         val THEME = stringPreferencesKey("theme_mode")
+        val PALETTE = stringPreferencesKey("brand_palette")
+        val SURFACE = stringPreferencesKey("surface_mode")
+        val READER_SCALE = floatPreferencesKey("reader_text_scale")
         val ACCENT = stringPreferencesKey("tts_accent")
         val SPEECH_RATE = floatPreferencesKey("speech_rate")
         val VOICE = stringPreferencesKey("tts_voice")

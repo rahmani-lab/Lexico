@@ -14,7 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.ClickableText
+import com.rahmanilab.lingodo.ui.components.OffsetTapText
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -343,10 +344,10 @@ private fun AnnotatedEssay(
         }
     }
 
-    ClickableText(
+    OffsetTapText(
         text = annotated,
-        style = bodyStyle.copy(color = onSurface),
-        onClick = { offset ->
+        style = bodyStyle.copy(color = onSurface, textDirection = TextDirection.Content),
+        onOffsetTap = { offset ->
             annotated.getStringAnnotations(TIP_TAG, offset, offset)
                 .firstOrNull()
                 ?.let { onHighlightTap(it.item.toIntOrNull() ?: 0) }

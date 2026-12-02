@@ -12,6 +12,7 @@ import com.rahmanilab.lingodo.data.practice.WritingPromptRepository
 import com.rahmanilab.lingodo.data.autofill.AiChatService
 import com.rahmanilab.lingodo.data.net.AiErrors
 import com.rahmanilab.lingodo.data.repository.DictionaryCacheRepository
+import com.rahmanilab.lingodo.data.repository.ReadingRepository
 import com.rahmanilab.lingodo.data.translate.OfflineTranslator
 import com.rahmanilab.lingodo.domain.model.QuickLookupMode
 import com.rahmanilab.lingodo.domain.practice.WritingPrompt
@@ -19,6 +20,8 @@ import com.rahmanilab.lingodo.lookup.QuickLookupManager
 import com.rahmanilab.lingodo.data.preferences.SettingsRepository
 import com.rahmanilab.lingodo.data.preferences.model.AppSettings
 import com.rahmanilab.lingodo.data.preferences.model.SchedulerType
+import com.rahmanilab.lingodo.data.preferences.model.BrandPalette
+import com.rahmanilab.lingodo.data.preferences.model.SurfaceMode
 import com.rahmanilab.lingodo.data.preferences.model.ThemeMode
 import com.rahmanilab.lingodo.data.preferences.model.TtsAccent
 import com.rahmanilab.lingodo.data.repository.AiConfigRepository
@@ -48,8 +51,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** A deck row in Settings → Study decks, with its "counts toward global review" switch. */
-data class DeckInclusion(val id: Long, val name: String, val included: Boolean)
 
 class SettingsViewModel(
     private val settingsRepository: SettingsRepository,
@@ -65,7 +66,8 @@ class SettingsViewModel(
     private val quickLookupManager: QuickLookupManager,
     private val dictionaryCacheRepository: DictionaryCacheRepository,
     private val offlineTranslator: OfflineTranslator,
-    private val aiChatService: AiChatService
+    private val aiChatService: AiChatService,
+    private val readingRepository: ReadingRepository
 ) : ViewModel() {
 
     /** The active pair's target language — drives the TTS locale, voice list and voice test. */
@@ -73,17 +75,26 @@ class SettingsViewModel(
         .map { languagePairRepository.activePair().target }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Language.ENGLISH)
 
-    /** Decks in the active pair paired with whether they take part in global review/practice. */
+    /**
+     * The active workspace's decks as two trees — Reading (book/chapter decks) and regular decks —
+     * each deck carrying whether it counts toward global review/practice.
+     */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val deckInclusions: StateFlow<List<DeckInclusion>> = settingsRepository.activePairId
+    val studyDecks: StateFlow<StudyDecksTree> = settingsRepository.activePairId
         .flatMapLatest { pairId -> deckRepository.observeDecksForPair(pairId) }
-        .combine(settingsRepository.excludedDeckIds) { decks, excluded ->
-            decks.map { DeckInclusion(it.id, it.name, it.id !in excluded) }
+        .combine(settingsRepository.excludedDeckIds) { decks, excluded -> decks to excluded }
+        .combine(readingRepository.observeLinkedDeckIds()) { (decks, excluded), readingIds ->
+            buildStudyDecksTree(
+                decks.map { DeckLite(it.id, it.name, it.parentId) },
+                excluded,
+                readingIds.toSet()
+            )
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StudyDecksTree(emptyList(), emptyList()))
 
-    fun setDeckIncluded(deckId: Long, included: Boolean) = launch {
-        settingsRepository.setDeckIncludedInGlobal(deckId, included)
+    /** Switch a deck — and, when [ids] holds a whole subtree, all of its sub-decks — on or off. */
+    fun setDecksIncluded(ids: Collection<Long>, included: Boolean) = launch {
+        settingsRepository.setDecksIncludedInGlobal(ids, included)
     }
 
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
@@ -246,6 +257,8 @@ class SettingsViewModel(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun setTheme(mode: ThemeMode) = launch { settingsRepository.setThemeMode(mode) }
+    fun setBrandPalette(palette: BrandPalette) = launch { settingsRepository.setBrandPalette(palette) }
+    fun setSurfaceMode(mode: SurfaceMode) = launch { settingsRepository.setSurfaceMode(mode) }
     fun setAccent(accent: TtsAccent) = launch { settingsRepository.setAccent(accent) }
     fun setSpeechRate(rate: Float) = launch { settingsRepository.setSpeechRate(rate) }
     fun setVoice(name: String?) = launch { settingsRepository.setSelectedVoice(name) }
@@ -409,7 +422,8 @@ class SettingsViewModel(
                     appContainer.quickLookupManager,
                     appContainer.dictionaryCacheRepository,
                     appContainer.offlineTranslator,
-                    appContainer.aiChatService
+                    appContainer.aiChatService,
+                    appContainer.readingRepository
                 )
             }
         }

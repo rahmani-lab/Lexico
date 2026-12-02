@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,7 +15,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rahmanilab.lingodo.LingoDoApplication
 import com.rahmanilab.lingodo.data.preferences.model.AppSettings
-import com.rahmanilab.lingodo.data.preferences.model.ThemeMode
 import com.rahmanilab.lingodo.ui.reading.WordLookupSheet
 import com.rahmanilab.lingodo.ui.reading.WordLookupViewModel
 import com.rahmanilab.lingodo.ui.theme.LingoDoTheme
@@ -46,13 +44,11 @@ class QuickLookupActivity : ComponentActivity() {
         setContent {
             val settings by container.settingsRepository.settings
                 .collectAsStateWithLifecycle(initialValue = AppSettings())
-            val dark = when (settings.themeMode) {
-                ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                ThemeMode.LIGHT -> false
-                ThemeMode.DARK -> true
-            }
-
-            LingoDoTheme(darkTheme = dark) {
+            LingoDoTheme(
+                themeMode = settings.themeMode,
+                palette = settings.brandPalette,
+                surfaceMode = settings.surfaceMode
+            ) {
                 val viewModel: WordLookupViewModel = viewModel(factory = WordLookupViewModel.Factory)
                 val state by viewModel.uiState.collectAsStateWithLifecycle()
                 var shown by remember { mutableStateOf(false) }

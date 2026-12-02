@@ -10,18 +10,21 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -63,17 +66,17 @@ fun WordLookupSheet(state: WordLookupUiState, viewModel: WordLookupViewModel) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(lookup.word, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(lookup.word, style = MaterialTheme.typography.headlineSmall.copy(textDirection = TextDirection.Content))
                     if (lookup.phonetic.isNotBlank()) {
                         Text(
                             lookup.phonetic,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
                 IconButton(onClick = { viewModel.speak(lookup.word) }) {
-                    Icon(Icons.Filled.VolumeUp, contentDescription = stringResource(R.string.reading_pronounce))
+                    Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = stringResource(R.string.reading_pronounce))
                 }
             }
 
@@ -130,7 +133,7 @@ fun WordLookupSheet(state: WordLookupUiState, viewModel: WordLookupViewModel) {
             if (lookup.sentence.isNotBlank()) {
                 Text(
                     "“${lookup.sentence}”",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content),
                     fontStyle = FontStyle.Italic,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -162,14 +165,32 @@ fun WordLookupSheet(state: WordLookupUiState, viewModel: WordLookupViewModel) {
     }
 }
 
+/**
+ * One scannable block (definition / meaning / translation): a small label over the text, in a tonal
+ * card. The text follows its own script's direction, so RTL and LTR lines can share one sheet.
+ */
 @Composable
 private fun LabeledLine(label: String, text: String, emphasized: Boolean = false) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-        if (emphasized) {
-            Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        } else {
-            Text(text, style = MaterialTheme.typography.bodyMedium)
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = if (emphasized) MaterialTheme.colorScheme.primaryContainer
+        else MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (emphasized) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f)
+                else MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text,
+                style = (if (emphasized) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium)
+                    .copy(textDirection = TextDirection.Content),
+                color = if (emphasized) MaterialTheme.colorScheme.onPrimaryContainer
+                else MaterialTheme.colorScheme.onSurface
+            )
         }
     }
 }
@@ -220,7 +241,7 @@ private fun GroupedDeckPicker(state: WordLookupUiState, onSelect: (Long) -> Unit
             readOnly = true,
             label = { Text(stringResource(R.string.reading_deck)) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            modifier = Modifier.menuAnchor().fillMaxWidth()
+            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth()
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             state.groups.forEach { group ->

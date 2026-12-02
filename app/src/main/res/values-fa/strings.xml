@@ -367,4 +367,47 @@
     <string name="settings_ai_enabled_desc">هوش مصنوعی ابری برای پر کردن خودکار، تمرین هوشمند و مربی نوشتن استفاده می‌شود.</string>
     <string name="settings_ai_disabled_note">هوش مصنوعی خاموش است: هیچ درخواست ابری ارسال نمی‌شود. جستجو فقط از فرهنگ لغت رایگان و ترجمهٔ آفلاین روی دستگاه استفاده می‌کند.</string>
     <string name="settings_quick_lookup_test">آزمایش: نمایش LingoDo در منوی سیستم</string>
+
+    <!-- Redesign: themes, Study decks tree, review, reader -->
+    <string name="action_collapse">بستن</string>
+    <string name="action_expand">باز کردن</string>
+    <string name="home_daily_progress">پیشرفت روزانه</string>
+    <string name="palette_indigo">نیلی مدرن</string>
+    <string name="palette_teal">سبزآبی عمیق (مطالعهٔ آرام)</string>
+    <string name="palette_terracotta">سفال گرم (نشریه‌ای)</string>
+    <string name="reader_text_larger">متن بزرگ‌تر</string>
+    <string name="reader_text_smaller">متن کوچک‌تر</string>
+    <string name="review_check">بررسی</string>
+    <string name="review_exit_cd">خروج از مرور</string>
+    <string name="review_mode_back_to_front">معنی ← کلمه</string>
+    <string name="review_mode_cd">حالت مرور</string>
+    <string name="review_mode_cloze">جای خالی</string>
+    <string name="review_mode_front_to_back">کلمه ← معنی</string>
+    <string name="review_note">یادداشت</string>
+    <string name="review_progress">%1$d انجام شد · %2$d باقی‌مانده</string>
+    <string name="review_recall_word">کلمه را به یاد بیاورید</string>
+    <string name="review_session_complete">جلسه تمام شد</string>
+    <string name="review_show_answer">نمایش پاسخ</string>
+    <string name="review_source">منبع</string>
+    <string name="review_study_more">مطالعهٔ بیشتر</string>
+    <string name="review_summary_line">%1$d کارت · %2$d%% درست</string>
+    <string name="review_summary_ratings">دوباره %1$d · سخت %2$d · خوب %3$d · آسان %4$d</string>
+    <string name="review_title">مرور</string>
+    <string name="review_type_word">کلمه را تایپ کنید</string>
+    <string name="review_you_typed">تایپ کردید: %s</string>
+    <string name="settings_palette">پالت رنگ برند</string>
+    <string name="settings_study_active_count">%1$d / %2$d فعال</string>
+    <string name="settings_study_reading">مطالعه (کتاب‌ها و فصل‌ها)</string>
+    <string name="settings_study_regular">دسته‌های معمولی (دسته‌های من)</string>
+    <string name="settings_study_section_empty">هنوز دسته‌ای اینجا نیست.</string>
+    <string name="settings_surface">سطح</string>
+    <string name="settings_surface_desc">سطح‌های روشن تم روشن و سطح‌های تیره تم تیره را اعمال می‌کنند؛ «پیش‌فرض سیستم» از تنظیم تم پیروی می‌کند.</string>
+    <string name="surface_amoled">مشکی AMOLED</string>
+    <string name="surface_clean_light">روشن تمیز</string>
+    <string name="surface_material_dark">تیره Material</string>
+    <string name="surface_system">پیش‌فرض سیستم</string>
+    <string name="surface_warm_paper">کاغذ گرم (روشن)</string>
+    <string name="theme_dark">تیره</string>
+    <string name="theme_light">روشن</string>
+    <string name="theme_system">پیروی از سیستم</string>
 </resources>

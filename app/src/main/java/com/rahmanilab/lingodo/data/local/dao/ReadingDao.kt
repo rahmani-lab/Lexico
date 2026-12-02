@@ -66,6 +66,16 @@ interface ReadingDao {
     @Query("DELETE FROM reading_chapters WHERE id = :id")
     suspend fun deleteChapter(id: Long)
 
+    /** Every deck id linked to a book or chapter (used to group decks in Settings). */
+    @Query(
+        """
+        SELECT deckId FROM reading_books WHERE deckId IS NOT NULL
+        UNION
+        SELECT deckId FROM reading_chapters WHERE deckId IS NOT NULL
+        """
+    )
+    fun observeLinkedDeckIds(): Flow<List<Long>>
+
     // --- backup / restore ---
 
     @Query("SELECT * FROM reading_books")

@@ -369,4 +369,47 @@
     <string name="settings_ai_enabled_desc">Cloud AI is used for auto-fill, Smart Practice and the writing coach.</string>
     <string name="settings_ai_disabled_note">AI is off: no cloud requests are made. Lookups use the free dictionary and on-device offline translation only.</string>
     <string name="settings_quick_lookup_test">Test: show LingoDo in the system menu</string>
+
+    <!-- Redesign: themes, Study decks tree, review, reader -->
+    <string name="action_collapse">Collapse</string>
+    <string name="action_expand">Expand</string>
+    <string name="home_daily_progress">Daily progress</string>
+    <string name="palette_indigo">Indigo Modern</string>
+    <string name="palette_teal">Deep Teal (Calm Reading)</string>
+    <string name="palette_terracotta">Warm Terracotta (Editorial)</string>
+    <string name="reader_text_larger">Larger text</string>
+    <string name="reader_text_smaller">Smaller text</string>
+    <string name="review_check">Check</string>
+    <string name="review_exit_cd">Exit review</string>
+    <string name="review_mode_back_to_front">Meaning → Word</string>
+    <string name="review_mode_cd">Review mode</string>
+    <string name="review_mode_cloze">Fill in the blank</string>
+    <string name="review_mode_front_to_back">Word → Meaning</string>
+    <string name="review_note">Note</string>
+    <string name="review_progress">%1$d done · %2$d left</string>
+    <string name="review_recall_word">Recall the word</string>
+    <string name="review_session_complete">Session complete</string>
+    <string name="review_show_answer">Show answer</string>
+    <string name="review_source">Source</string>
+    <string name="review_study_more">Study more</string>
+    <string name="review_summary_line">%1$d cards · %2$d%% correct</string>
+    <string name="review_summary_ratings">Again %1$d · Hard %2$d · Good %3$d · Easy %4$d</string>
+    <string name="review_title">Review</string>
+    <string name="review_type_word">Type the word</string>
+    <string name="review_you_typed">You typed: %s</string>
+    <string name="settings_palette">Brand palette</string>
+    <string name="settings_study_active_count">%1$d / %2$d active</string>
+    <string name="settings_study_reading">Reading (Books &amp; Chapters)</string>
+    <string name="settings_study_regular">Regular decks (My Decks)</string>
+    <string name="settings_study_section_empty">No decks here yet.</string>
+    <string name="settings_surface">Surface</string>
+    <string name="settings_surface_desc">Light surfaces force the light theme and dark ones the dark theme; “System default” follows the Theme setting.</string>
+    <string name="surface_amoled">AMOLED Black</string>
+    <string name="surface_clean_light">Clean Light</string>
+    <string name="surface_material_dark">Material Dark</string>
+    <string name="surface_system">System default</string>
+    <string name="surface_warm_paper">Warm Paper (Light)</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_system">Follow system</string>
 </resources>

@@ -9,7 +9,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.ClickableText
+import com.rahmanilab.lingodo.ui.components.OffsetTapText
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.material.icons.filled.TextDecrease
+import androidx.compose.material.icons.filled.TextIncrease
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -67,6 +72,7 @@ fun ReaderScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val lookupState by lookupViewModel.uiState.collectAsStateWithLifecycle()
+    val textScale by viewModel.textScale.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
     LaunchedEffect(Unit) { lookupViewModel.messages.collect { snackbar.showSnackbar(it.resolve(context)) } }
@@ -94,6 +100,14 @@ fun ReaderScreen(
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
+                },
+                actions = {
+                    IconButton(onClick = { viewModel.adjustTextScale(-0.1f) }, enabled = textScale > 0.8f) {
+                        Icon(Icons.Filled.TextDecrease, contentDescription = stringResource(R.string.reader_text_smaller))
+                    }
+                    IconButton(onClick = { viewModel.adjustTextScale(0.1f) }, enabled = textScale < 1.8f) {
+                        Icon(Icons.Filled.TextIncrease, contentDescription = stringResource(R.string.reader_text_larger))
+                    }
                 }
             )
         },
@@ -104,18 +118,22 @@ fun ReaderScreen(
             if (state.loading) {
                 CircularProgressIndicator(Modifier.align(Alignment.Center))
             } else if (chapter != null) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-                    Text(
-                        stringResource(R.string.reading_tap_hint),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    TappableText(
-                        text = chapter.content,
-                        selectedRange = lookupState.lookup?.takeIf { it.start >= 0 }?.let { it.start until it.endExclusive },
-                        onWordTap = { hit -> lookupViewModel.onWordTapped(hit, state.sourceLabel) },
-                        modifier = Modifier.padding(top = 12.dp, bottom = 32.dp)
-                    )
+                // Book-reader layout: generous side margins, a comfortable measure on wide screens.
+                Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
+                    Column(Modifier.widthIn(max = 640.dp).padding(horizontal = 24.dp, vertical = 16.dp)) {
+                        Text(
+                            stringResource(R.string.reading_tap_hint),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        TappableText(
+                            text = chapter.content,
+                            selectedRange = lookupState.lookup?.takeIf { it.start >= 0 }?.let { it.start until it.endExclusive },
+                            textScale = textScale,
+                            onWordTap = { hit -> lookupViewModel.onWordTapped(hit, state.sourceLabel) },
+                            modifier = Modifier.padding(top = 12.dp, bottom = 40.dp)
+                        )
+                    }
                 }
             }
         }
@@ -130,6 +148,7 @@ fun ReaderScreen(
 private fun TappableText(
     text: String,
     selectedRange: IntRange?,
+    textScale: Float,
     onWordTap: (com.rahmanilab.lingodo.util.WordHit) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -148,14 +167,17 @@ private fun TappableText(
             }
         }
     }
-    ClickableText(
+    val size = 19.sp * textScale
+    OffsetTapText(
         text = annotated,
+        // Direction follows the chapter's own script (Persian/Arabic right-to-left, others left-to-right).
         style = MaterialTheme.typography.bodyLarge.copy(
             color = MaterialTheme.colorScheme.onSurface,
-            fontSize = 19.sp,
-            lineHeight = 31.sp
+            fontSize = size,
+            lineHeight = size * 1.75f,
+            textDirection = TextDirection.Content
         ),
         modifier = modifier.fillMaxWidth(),
-        onClick = { offset -> ReaderText.wordAt(text, offset)?.let(onWordTap) }
+        onOffsetTap = { offset -> ReaderText.wordAt(text, offset)?.let(onWordTap) }
     )
 }

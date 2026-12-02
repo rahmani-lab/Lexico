@@ -1,72 +1,78 @@
 package com.rahmanilab.lingodo.ui.theme
 
+import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import com.rahmanilab.lingodo.data.preferences.model.BrandPalette
+import com.rahmanilab.lingodo.data.preferences.model.SurfaceMode
+import com.rahmanilab.lingodo.data.preferences.model.ThemeMode
 
-private val LightColors = lightColorScheme(
-    primary = PrimaryLight,
-    onPrimary = OnPrimaryLight,
-    primaryContainer = PrimaryContainerLight,
-    onPrimaryContainer = OnPrimaryContainerLight,
-    secondary = SecondaryLight,
-    onSecondary = OnSecondaryLight,
-    secondaryContainer = SecondaryContainerLight,
-    onSecondaryContainer = OnSecondaryContainerLight,
-    tertiary = TertiaryLight,
-    onTertiary = OnTertiaryLight,
-    tertiaryContainer = TertiaryContainerLight,
-    onTertiaryContainer = OnTertiaryContainerLight,
-    background = BackgroundLight,
-    onBackground = OnBackgroundLight,
-    surface = SurfaceLight,
-    onSurface = OnSurfaceLight,
-    surfaceVariant = SurfaceVariantLight,
-    onSurfaceVariant = OnSurfaceVariantLight,
-    outline = OutlineLight,
-    error = ErrorLight,
-    onError = OnErrorLight,
-    errorContainer = ErrorContainerLight,
-    onErrorContainer = OnErrorContainerLight
-)
+/** Semantic review-rating colours for the current brightness. */
+val LocalSrsColors = compositionLocalOf { SrsColors.Light }
 
-private val DarkColors = darkColorScheme(
-    primary = PrimaryDark,
-    onPrimary = OnPrimaryDark,
-    primaryContainer = PrimaryContainerDark,
-    onPrimaryContainer = OnPrimaryContainerDark,
-    secondary = SecondaryDark,
-    onSecondary = OnSecondaryDark,
-    secondaryContainer = SecondaryContainerDark,
-    onSecondaryContainer = OnSecondaryContainerDark,
-    tertiary = TertiaryDark,
-    onTertiary = OnTertiaryDark,
-    tertiaryContainer = TertiaryContainerDark,
-    onTertiaryContainer = OnTertiaryContainerDark,
-    background = BackgroundDark,
-    onBackground = OnBackgroundDark,
-    surface = SurfaceDark,
-    onSurface = OnSurfaceDark,
-    surfaceVariant = SurfaceVariantDark,
-    onSurfaceVariant = OnSurfaceVariantDark,
-    outline = OutlineDark,
-    error = ErrorDark,
-    onError = OnErrorDark,
-    errorContainer = ErrorContainerDark,
-    onErrorContainer = OnErrorContainerDark
-)
+/** `MaterialTheme.srsColors.good` etc. */
+val MaterialTheme.srsColors: SrsColors
+    @Composable @ReadOnlyComposable get() = LocalSrsColors.current
 
+/** Whether the current theme is dark (forced by the surface mode, or following the Theme setting). */
+fun resolveDark(themeMode: ThemeMode, surfaceMode: SurfaceMode, systemDark: Boolean): Boolean =
+    surfaceMode.forcedDark ?: when (themeMode) {
+        ThemeMode.SYSTEM -> systemDark
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
+
+/**
+ * The app theme: a brand [palette] on a [surfaceMode], light or dark depending on the surface mode
+ * and the Theme setting. Also keeps the status/navigation bar icon colours readable.
+ */
 @Composable
 fun LingoDoTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    palette: BrandPalette = BrandPalette.INDIGO,
+    surfaceMode: SurfaceMode = SurfaceMode.SYSTEM,
     content: @Composable () -> Unit
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
-        typography = LingoDoTypography,
-        shapes = LingoDoShapes,
-        content = content
-    )
+    val systemDark = isSystemInDarkTheme()
+    val dark = resolveDark(themeMode, surfaceMode, systemDark)
+    val scheme = remember(palette, surfaceMode, dark) {
+        buildColorScheme(palette, surfaceColors(surfaceMode, systemDark = dark))
+    }
+
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? Activity)?.window ?: return@SideEffect
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !dark
+            controller.isAppearanceLightNavigationBars = !dark
+        }
+    }
+
+    CompositionLocalProvider(LocalSrsColors provides if (dark) SrsColors.Dark else SrsColors.Light) {
+        MaterialTheme(
+            colorScheme = scheme,
+            typography = LingoDoTypography,
+            shapes = LingoDoShapes,
+            content = content
+        )
+    }
+}
+
+/** Two-stop brand gradient for hero surfaces, derived from the active palette. */
+@Composable
+@ReadOnlyComposable
+fun brandGradientColors(): List<Color> {
+    val c = MaterialTheme.colorScheme
+    return listOf(c.primaryContainer, lerp(c.primaryContainer, c.secondary, 0.25f))
 }

@@ -366,4 +366,47 @@
     <string name="settings_ai_enabled_desc">云端 AI 用于自动填充、智能练习和写作教练。</string>
     <string name="settings_ai_disabled_note">AI 已关闭：不会发送任何云端请求。查词仅使用免费词典和本机离线翻译。</string>
     <string name="settings_quick_lookup_test">测试：在系统菜单中显示 LingoDo</string>
+
+    <!-- Redesign: themes, Study decks tree, review, reader -->
+    <string name="action_collapse">收起</string>
+    <string name="action_expand">展开</string>
+    <string name="home_daily_progress">今日进度</string>
+    <string name="palette_indigo">靛蓝现代</string>
+    <string name="palette_teal">深青（静心阅读）</string>
+    <string name="palette_terracotta">暖陶红（编辑风）</string>
+    <string name="reader_text_larger">放大文字</string>
+    <string name="reader_text_smaller">缩小文字</string>
+    <string name="review_check">检查</string>
+    <string name="review_exit_cd">退出复习</string>
+    <string name="review_mode_back_to_front">释义 → 单词</string>
+    <string name="review_mode_cd">复习模式</string>
+    <string name="review_mode_cloze">填空</string>
+    <string name="review_mode_front_to_back">单词 → 释义</string>
+    <string name="review_note">备注</string>
+    <string name="review_progress">已完成 %1$d · 剩余 %2$d</string>
+    <string name="review_recall_word">回想这个单词</string>
+    <string name="review_session_complete">本次学习完成</string>
+    <string name="review_show_answer">显示答案</string>
+    <string name="review_source">来源</string>
+    <string name="review_study_more">继续学习</string>
+    <string name="review_summary_line">%1$d 张卡片 · 正确率 %2$d%%</string>
+    <string name="review_summary_ratings">重来 %1$d · 困难 %2$d · 良好 %3$d · 简单 %4$d</string>
+    <string name="review_title">复习</string>
+    <string name="review_type_word">输入单词</string>
+    <string name="review_you_typed">你输入了：%s</string>
+    <string name="settings_palette">品牌配色</string>
+    <string name="settings_study_active_count">已启用 %1$d / %2$d</string>
+    <string name="settings_study_reading">阅读（书籍与章节）</string>
+    <string name="settings_study_regular">常规牌组（我的牌组）</string>
+    <string name="settings_study_section_empty">这里还没有牌组。</string>
+    <string name="settings_surface">表面</string>
+    <string name="settings_surface_desc">浅色表面强制使用浅色主题，深色表面强制使用深色主题；“跟随系统默认”则遵循主题设置。</string>
+    <string name="surface_amoled">AMOLED 纯黑</string>
+    <string name="surface_clean_light">清爽浅色</string>
+    <string name="surface_material_dark">Material 深色</string>
+    <string name="surface_system">系统默认</string>
+    <string name="surface_warm_paper">暖纸（浅色）</string>
+    <string name="theme_dark">深色</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_system">跟随系统</string>
 </resources>
