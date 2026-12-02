@@ -358,4 +358,13 @@
     <string name="settings_offline_translation_desc">Traduit les mots sur votre appareil avec Google ML Kit — aucune clé API ni connexion nécessaire après un téléchargement unique du modèle (environ 30 Mo par langue). L\'anglais est toujours requis comme langue pivot.</string>
     <string name="settings_quick_lookup_active">Actif — sélectionnez un mot dans une autre appli (touchez ⋮ si besoin) et choisissez « LingoDo ».</string>
     <string name="settings_quick_lookup_failed">Enregistrement auprès du système impossible. Réactivez l\'option ou redémarrez l\'appli.</string>
+
+    <!-- Lookup labels / AI master switch -->
+    <string name="lookup_label_definition">Définition</string>
+    <string name="lookup_label_english">Anglais</string>
+    <string name="lookup_label_meaning">Sens (%s)</string>
+    <string name="settings_ai_enabled">Activer les fonctions IA</string>
+    <string name="settings_ai_enabled_desc">L\'IA cloud sert au remplissage automatique, à la pratique intelligente et au coach d\'écriture.</string>
+    <string name="settings_ai_disabled_note">IA désactivée : aucune requête cloud n\'est envoyée. Les recherches utilisent seulement le dictionnaire gratuit et la traduction hors ligne sur l\'appareil.</string>
+    <string name="settings_quick_lookup_test">Test : afficher LingoDo dans le menu système</string>
 </resources>

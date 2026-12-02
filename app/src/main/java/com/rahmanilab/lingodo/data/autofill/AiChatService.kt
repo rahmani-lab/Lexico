@@ -19,8 +19,13 @@ class AiChatService(
     /** OpenRouter's currently free model ids (public endpoint). */
     suspend fun openRouterFreeModels(): List<String> = llm.openRouterFreeModels()
 
-    /** True when the selected provider has an API key. */
-    suspend fun isConfigured(): Boolean = aiConfig.hasKeyForCurrent()
+    /** True when AI is switched on in Settings **and** the selected provider has an API key. */
+    suspend fun isConfigured(): Boolean = aiConfig.isEnabled() && aiConfig.hasKeyForCurrent()
+
+    /** Why [isConfigured] is false, as a user-facing sentence. */
+    suspend fun unavailableReason(): String =
+        if (!aiConfig.isEnabled()) "AI features are turned off in Settings → AI."
+        else "Add an AI key in Settings → AI Auto-fill."
 
     /**
      * @param jsonMode the reply must be a JSON document (lets Gemini return bare JSON).
@@ -29,9 +34,10 @@ class AiChatService(
      *   provider's failure, since that is the one the user can act on.
      */
     suspend fun chat(system: String, user: String, jsonMode: Boolean = false): String {
+        if (!aiConfig.isEnabled()) throw IllegalStateException(unavailableReason())
         val primary = aiConfig.currentProvider()
         val key = aiConfig.getKey(primary)?.takeIf { it.isNotBlank() }
-            ?: throw IllegalStateException("Add an AI key in Settings → AI Auto-fill.")
+            ?: throw IllegalStateException(unavailableReason())
         val primaryError = try {
             return call(primary, key, system, user, jsonMode)
         } catch (e: CancellationException) {

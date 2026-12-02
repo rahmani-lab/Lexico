@@ -72,6 +72,8 @@ class DefaultAutoFillEngine(
 
         val dictionary = lookUpDictionary(trimmed, targetCode, pos)
 
+        // Master switch off → no cloud call at all: Free Dictionary + on-device ML Kit only.
+        val aiOn = aiConfig.isEnabled()
         val aiResult = runCatching { aiEnricher.enrich(trimmed, sourceName, targetName, pos, context.trim()) }
         val aiData = aiResult.getOrNull()
 
@@ -99,13 +101,14 @@ class DefaultAutoFillEngine(
                 return AutoFillOutcome.Success(AutoFillData(meaning = offlineMeaning, warning = warning))
             }
             val message = when {
+                !aiOn -> "No dictionary or offline result for this word."
                 !aiConfig.hasKeyForCurrent() ->
                     "No dictionary result. Add an AI provider key in Settings → AI Auto-fill for full auto-fill."
                 failure != null -> AiErrors.friendlyMessage(failure)
                 else -> "Auto-fill couldn't find data for this word."
             }
             val full = listOf(message, offlineHint).filter { it.isNotBlank() }.joinToString(" ")
-            return if (!aiConfig.hasKeyForCurrent()) AutoFillOutcome.Unavailable(full) else AutoFillOutcome.Error(full)
+            return if (!aiOn || !aiConfig.hasKeyForCurrent()) AutoFillOutcome.Unavailable(full) else AutoFillOutcome.Error(full)
         }
 
         var merged = merge(dictionary, aiData, pos, contextual = context.isNotBlank() && aiData != null)
@@ -122,7 +125,7 @@ class DefaultAutoFillEngine(
 
         // 2. Remember the successful lookup for next time — but not a dictionary-only result when an
         // AI key is configured yet the AI gave nothing usable (it would hide the AI data later).
-        if (aiData != null || !aiConfig.hasKeyForCurrent()) {
+        if (aiData != null || !aiOn || !aiConfig.hasKeyForCurrent()) {
             runCatching { cache.put(trimmed, pos, sourceCode, targetCode, merged) }
         }
         return AutoFillOutcome.Success(merged)

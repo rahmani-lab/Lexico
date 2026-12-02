@@ -28,6 +28,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -76,18 +77,6 @@ fun HomeScreen(
             )
         }
     ) { padding ->
-        if (!state.loading && !state.hasCards) {
-            EmptyState(
-                icon = Icons.AutoMirrored.Filled.MenuBook,
-                title = stringResource(R.string.home_welcome_title),
-                message = stringResource(R.string.home_welcome_message),
-                actionLabel = stringResource(R.string.home_add_card),
-                onAction = onAddCard,
-                modifier = Modifier.padding(padding)
-            )
-            return@Scaffold
-        }
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -96,11 +85,42 @@ fun HomeScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            ReviewHero(
-                dueCount = state.dueCount,
-                newCount = state.newCount,
-                onStartReview = onStartReview
-            )
+            // Which workspace (and kind) the dashboard belongs to.
+            if (state.workspaceTitle.isNotBlank()) {
+                Text(
+                    state.workspaceTitle + " · " + stringResource(
+                        if (LocalWorkspaceMode.current == WorkspaceMode.GENERAL) R.string.workspace_mode_general
+                        else R.string.workspace_mode_language
+                    ),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            if (!state.loading && !state.hasCards) {
+                // A brand-new (empty) workspace still gets the full dashboard below; this is just
+                // a welcome note on top instead of replacing the whole screen.
+                ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            stringResource(R.string.home_welcome_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            stringResource(R.string.home_welcome_message),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            } else {
+                ReviewHero(
+                    dueCount = state.dueCount,
+                    newCount = state.newCount,
+                    onStartReview = onStartReview
+                )
+            }
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatTile(

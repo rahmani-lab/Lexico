@@ -358,4 +358,13 @@
     <string name="settings_offline_translation_desc">Kelimeleri Google ML Kit ile cihazınızda çevirir — modeli bir kez indirdikten sonra (dil başına yaklaşık 30 MB) API anahtarı veya internet gerekmez. İngilizce her zaman ara dil olarak gerekir.</string>
     <string name="settings_quick_lookup_active">Etkin — başka bir uygulamada bir kelime seçin (gerekirse ⋮ öğesine dokunun) ve “LingoDo”yu seçin.</string>
     <string name="settings_quick_lookup_failed">Sisteme kaydedilemedi. Seçeneği yeniden değiştirin veya uygulamayı yeniden başlatın.</string>
+
+    <!-- Lookup labels / AI master switch -->
+    <string name="lookup_label_definition">Tanım</string>
+    <string name="lookup_label_english">İngilizce</string>
+    <string name="lookup_label_meaning">Anlam (%s)</string>
+    <string name="settings_ai_enabled">Yapay zekâ özelliklerini etkinleştir</string>
+    <string name="settings_ai_enabled_desc">Bulut yapay zekâsı otomatik doldurma, Akıllı Alıştırma ve yazma koçu için kullanılır.</string>
+    <string name="settings_ai_disabled_note">Yapay zekâ kapalı: hiçbir bulut isteği gönderilmez. Aramalar yalnızca ücretsiz sözlüğü ve cihazdaki çevrimdışı çeviriyi kullanır.</string>
+    <string name="settings_quick_lookup_test">Test: LingoDo\'yu sistem menüsünde göster</string>
 </resources>

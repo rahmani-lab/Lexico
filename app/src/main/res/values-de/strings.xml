@@ -358,4 +358,13 @@
     <string name="settings_offline_translation_desc">Übersetzt Wörter auf deinem Gerät mit Google ML Kit – nach einem einmaligen Modell-Download (ca. 30 MB pro Sprache) ist weder API-Schlüssel noch Internet nötig. Englisch wird immer als Zwischensprache benötigt.</string>
     <string name="settings_quick_lookup_active">Aktiv – markiere ein Wort in einer anderen App (tippe ggf. auf ⋮) und wähle „LingoDo“.</string>
     <string name="settings_quick_lookup_failed">Die Registrierung beim System ist fehlgeschlagen. Schalte die Option erneut um oder starte die App neu.</string>
+
+    <!-- Lookup labels / AI master switch -->
+    <string name="lookup_label_definition">Definition</string>
+    <string name="lookup_label_english">Englisch</string>
+    <string name="lookup_label_meaning">Bedeutung (%s)</string>
+    <string name="settings_ai_enabled">KI-Funktionen aktivieren</string>
+    <string name="settings_ai_enabled_desc">Cloud-KI wird für Auto-Ausfüllen, Smart-Übung und den Schreibcoach genutzt.</string>
+    <string name="settings_ai_disabled_note">KI ist aus: Es werden keine Cloud-Anfragen gesendet. Nachschlagen nutzt nur das kostenlose Wörterbuch und die Offline-Übersetzung auf dem Gerät.</string>
+    <string name="settings_quick_lookup_test">Test: LingoDo im Systemmenü anzeigen</string>
 </resources>

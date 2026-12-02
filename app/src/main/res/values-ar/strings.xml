@@ -361,4 +361,13 @@
     <string name="settings_offline_translation_desc">يترجم الكلمات على جهازك عبر Google ML Kit — لا حاجة لمفتاح API أو للإنترنت بعد تنزيل النموذج مرة واحدة (نحو 30 ميغابايت لكل لغة). الإنجليزية مطلوبة دائمًا كلغة وسيطة.</string>
     <string name="settings_quick_lookup_active">مفعّل — حدّد كلمة في تطبيق آخر (اضغط ⋮ عند الحاجة) واختر «LingoDo».</string>
     <string name="settings_quick_lookup_failed">تعذّر التسجيل لدى النظام. بدّل الخيار مرة أخرى أو أعد تشغيل التطبيق.</string>
+
+    <!-- Lookup labels / AI master switch -->
+    <string name="lookup_label_definition">التعريف</string>
+    <string name="lookup_label_english">الإنجليزية</string>
+    <string name="lookup_label_meaning">المعنى (%s)</string>
+    <string name="settings_ai_enabled">تفعيل ميزات الذكاء الاصطناعي</string>
+    <string name="settings_ai_enabled_desc">يُستخدم الذكاء الاصطناعي السحابي للملء التلقائي والتمرين الذكي ومدرّب الكتابة.</string>
+    <string name="settings_ai_disabled_note">الذكاء الاصطناعي متوقف: لا تُرسل أي طلبات سحابية. تعتمد عمليات البحث على القاموس المجاني والترجمة دون اتصال على الجهاز فقط.</string>
+    <string name="settings_quick_lookup_test">اختبار: عرض LingoDo في قائمة النظام</string>
 </resources>

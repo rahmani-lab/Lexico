@@ -59,7 +59,7 @@ class PracticeRepository(
     suspend fun generateReport(): Result<String> {
         val ctx = buildContext()
         if (!aiChat.isConfigured()) {
-            return Result.failure(IllegalStateException("Add an AI key in Settings → AI Auto-fill."))
+            return Result.failure(IllegalStateException(aiChat.unavailableReason()))
         }
         val system = "You are an encouraging language coach. Reply in plain text, 3–4 sentences, no markdown."
         val user = "Write a motivating progress note for a ${ctx.targetLanguage} learner. Data: ${ctx.summary} " +
@@ -82,7 +82,7 @@ class PracticeRepository(
             return Result.failure(IllegalStateException("Study a few cards first to unlock Smart Practice."))
         }
         if (!aiChat.isConfigured()) {
-            return Result.failure(IllegalStateException("Add an AI key in Settings → AI Auto-fill."))
+            return Result.failure(IllegalStateException(aiChat.unavailableReason()))
         }
 
         val words = (ctx.troublesome + ctx.mastered).distinct().take(count)

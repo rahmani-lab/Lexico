@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.map
 /**
  * Owns the Quick Word Lookup setting and keeps the [QuickLookupActivity] component in sync with it.
  *
- * The activity is the one registered for `android.intent.action.PROCESS_TEXT`. It is **disabled in
+ * The PROCESS_TEXT entry is an activity-alias for [QuickLookupActivity]. It is **disabled in
  * the manifest** and only enabled — via [PackageManager.setComponentEnabledSetting] — while the user
  * has chosen [QuickLookupMode.SYSTEM_WIDE], so in "In-app only" mode LingoDo does not appear in other
  * apps' text-selection menus at all.
@@ -49,12 +49,12 @@ class QuickLookupManager(
             .setType("text/plain")
             .setPackage(appContext.packageName)
         return appContext.packageManager.queryIntentActivities(intent, 0)
-            .any { it.activityInfo?.name == QuickLookupActivity::class.java.name }
+            .any { it.activityInfo?.name == ENTRY_CLASS }
     }
 
     private fun applyComponentState(mode: QuickLookupMode): Boolean {
         val wanted = mode == QuickLookupMode.SYSTEM_WIDE
-        val component = ComponentName(appContext, QuickLookupActivity::class.java)
+        val component = ComponentName(appContext.packageName, ENTRY_CLASS)
         val state = if (wanted) {
             PackageManager.COMPONENT_ENABLED_STATE_ENABLED
         } else {
@@ -67,5 +67,24 @@ class QuickLookupManager(
             }
         }
         return isRegistered() == wanted
+    }
+
+    /**
+     * Opens the system's own chooser for a sample "selected text". If "LingoDo" is listed there the
+     * registration works and any remaining absence is down to the other app's menu; if it is not
+     * listed, the system did not accept the entry.
+     */
+    fun testIntent(): Intent =
+        Intent.createChooser(
+            Intent(Intent.ACTION_PROCESS_TEXT)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_PROCESS_TEXT, "resilient")
+                .putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true),
+            "LingoDo"
+        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    private companion object {
+        /** The activity-alias that carries the PROCESS_TEXT intent-filter (see the manifest). */
+        const val ENTRY_CLASS = "com.rahmanilab.lingodo.lookup.QuickLookupEntry"
     }
 }

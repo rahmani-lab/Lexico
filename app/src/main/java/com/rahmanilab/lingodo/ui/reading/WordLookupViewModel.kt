@@ -64,7 +64,12 @@ data class WordLookup(
     val offlineText: String = "",
     val offlineStatus: OfflineStatus = OfflineStatus.IDLE,
     /** Name of the language the offline translation is into (for the download prompt). */
-    val offlineLanguage: String = ""
+    val offlineLanguage: String = "",
+    /**
+     * On-device English gloss, only when neither the studied nor the native language is English:
+     * it stands in for the dictionary definition that exists only for English words.
+     */
+    val offlineEnglish: String = ""
 ) {
     /** The card's back: cloud meaning, else the on-device translation, else the English definition. */
     val backText: String get() = meaning.ifBlank { offlineText }.ifBlank { definition }
@@ -271,12 +276,18 @@ class WordLookupViewModel(
         val toName = Language.fromCode(to).displayName.substringBefore(" —").trim()
         offlineJob?.cancel()
         offlineJob = viewModelScope.launch {
-            setLookup { it.copy(offlineStatus = OfflineStatus.TRANSLATING, offlineLanguage = toName, offlineText = "") }
+            setLookup { it.copy(offlineStatus = OfflineStatus.TRANSLATING, offlineLanguage = toName, offlineText = "", offlineEnglish = "") }
             val status = try {
                 when (offlineTranslator.availability(from, to)) {
                     OfflineTranslator.Availability.Ready -> {
                         val text = offlineTranslator.translate(lookup.word, from, to)
                         setLookup { it.copy(offlineText = text) }
+                        // Also give an English gloss (the English model is already required as pivot).
+                        if (from != ENGLISH && to != ENGLISH) {
+                            runCatching { offlineTranslator.translate(lookup.word, from, ENGLISH) }
+                                .getOrNull()?.takeIf { it.isNotBlank() }
+                                ?.let { gloss -> setLookup { it.copy(offlineEnglish = gloss) } }
+                        }
                         OfflineStatus.READY
                     }
                     is OfflineTranslator.Availability.NeedsDownload -> OfflineStatus.NEEDS_DOWNLOAD
@@ -427,6 +438,7 @@ class WordLookupViewModel(
     companion object {
         /** Selections up to this many words are looked up as a phrase. */
         const val MAX_PHRASE_WORDS = 4
+        private const val ENGLISH = "en"
 
         val Factory = viewModelFactory {
             initializer {

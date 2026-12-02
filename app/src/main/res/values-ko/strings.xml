@@ -357,4 +357,13 @@
     <string name="settings_offline_translation_desc">Google ML Kit로 기기에서 단어를 번역합니다. 모델을 한 번 다운로드하면(언어당 약 30MB) API 키나 인터넷이 필요 없습니다. 영어는 중간 언어로 항상 필요합니다.</string>
     <string name="settings_quick_lookup_active">활성 — 다른 앱에서 단어를 선택하고(필요하면 ⋮ 탭) “LingoDo”를 고르세요.</string>
     <string name="settings_quick_lookup_failed">시스템에 등록하지 못했습니다. 옵션을 다시 전환하거나 앱을 다시 시작하세요.</string>
+
+    <!-- Lookup labels / AI master switch -->
+    <string name="lookup_label_definition">정의</string>
+    <string name="lookup_label_english">영어</string>
+    <string name="lookup_label_meaning">뜻(%s)</string>
+    <string name="settings_ai_enabled">AI 기능 사용</string>
+    <string name="settings_ai_enabled_desc">클라우드 AI는 자동 채우기, 스마트 연습, 작문 코치에 사용됩니다.</string>
+    <string name="settings_ai_disabled_note">AI가 꺼져 있습니다: 클라우드 요청을 보내지 않습니다. 단어 찾기는 무료 사전과 기기 내 오프라인 번역만 사용합니다.</string>
+    <string name="settings_quick_lookup_test">테스트: 시스템 메뉴에 LingoDo 표시</string>
 </resources>

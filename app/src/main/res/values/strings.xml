@@ -360,4 +360,13 @@
     <string name="settings_offline_translation_desc">Translates words on your device with Google ML Kit — no API key or internet needed after a one-time model download (about 30 MB per language). English is always required as a pivot.</string>
     <string name="settings_quick_lookup_active">Active — select a word in another app (tap ⋮ if needed) and choose “LingoDo”.</string>
     <string name="settings_quick_lookup_failed">Couldn\'t register with the system. Toggle the option again or restart the app.</string>
+
+    <!-- Lookup labels / AI master switch -->
+    <string name="lookup_label_definition">Definition</string>
+    <string name="lookup_label_english">English</string>
+    <string name="lookup_label_meaning">Meaning (%s)</string>
+    <string name="settings_ai_enabled">Enable AI features</string>
+    <string name="settings_ai_enabled_desc">Cloud AI is used for auto-fill, Smart Practice and the writing coach.</string>
+    <string name="settings_ai_disabled_note">AI is off: no cloud requests are made. Lookups use the free dictionary and on-device offline translation only.</string>
+    <string name="settings_quick_lookup_test">Test: show LingoDo in the system menu</string>
 </resources>

@@ -357,4 +357,13 @@
     <string name="settings_offline_translation_desc">Google ML Kit で端末内で単語を翻訳します。モデルを一度ダウンロードすれば（1言語あたり約30MB）、API キーもインターネットも不要です。英語は中間言語として常に必要です。</string>
     <string name="settings_quick_lookup_active">有効 — 他のアプリで単語を選択し（必要なら ⋮ をタップ）、「LingoDo」を選んでください。</string>
     <string name="settings_quick_lookup_failed">システムへの登録に失敗しました。オプションを切り替え直すか、アプリを再起動してください。</string>
+
+    <!-- Lookup labels / AI master switch -->
+    <string name="lookup_label_definition">定義</string>
+    <string name="lookup_label_english">英語</string>
+    <string name="lookup_label_meaning">意味（%s）</string>
+    <string name="settings_ai_enabled">AI 機能を有効にする</string>
+    <string name="settings_ai_enabled_desc">クラウド AI は自動入力、スマート練習、ライティングコーチに使われます。</string>
+    <string name="settings_ai_disabled_note">AI はオフです：クラウドへのリクエストは行われません。検索は無料辞書と端末内のオフライン翻訳のみを使います。</string>
+    <string name="settings_quick_lookup_test">テスト：システムメニューに LingoDo を表示</string>
 </resources>

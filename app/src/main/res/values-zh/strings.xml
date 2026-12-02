@@ -357,4 +357,13 @@
     <string name="settings_offline_translation_desc">使用 Google ML Kit 在本机翻译单词——一次性下载模型（每种语言约 30 MB）后无需 API 密钥或网络。英语始终作为中转语言必需。</string>
     <string name="settings_quick_lookup_active">已启用——在其他应用中选中单词（需要时点按 ⋮），然后选择“LingoDo”。</string>
     <string name="settings_quick_lookup_failed">无法向系统注册。请重新切换该选项或重启应用。</string>
+
+    <!-- Lookup labels / AI master switch -->
+    <string name="lookup_label_definition">释义</string>
+    <string name="lookup_label_english">英语</string>
+    <string name="lookup_label_meaning">释义（%s）</string>
+    <string name="settings_ai_enabled">启用 AI 功能</string>
+    <string name="settings_ai_enabled_desc">云端 AI 用于自动填充、智能练习和写作教练。</string>
+    <string name="settings_ai_disabled_note">AI 已关闭：不会发送任何云端请求。查词仅使用免费词典和本机离线翻译。</string>
+    <string name="settings_quick_lookup_test">测试：在系统菜单中显示 LingoDo</string>
 </resources>

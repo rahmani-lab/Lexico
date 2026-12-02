@@ -106,14 +106,27 @@ fun WordLookupSheet(state: WordLookupUiState, viewModel: WordLookupViewModel) {
                 modifier = Modifier.fillMaxWidth()
             )
 
+            // Both sides in one view: the studied language's own definition (dictionary / AI, or an
+            // on-device English gloss) and the native-language meaning (AI and/or offline).
+            val definition = lookup.definition.ifBlank { lookup.offlineEnglish }
+            if (definition.isNotBlank()) {
+                LabeledLine(
+                    label = stringResource(
+                        if (lookup.definition.isNotBlank()) R.string.lookup_label_definition
+                        else R.string.lookup_label_english
+                    ),
+                    text = definition
+                )
+            }
+            if (lookup.meaning.isNotBlank()) {
+                LabeledLine(
+                    label = stringResource(R.string.lookup_label_meaning, lookup.offlineLanguage),
+                    text = lookup.meaning,
+                    emphasized = true
+                )
+            }
             OfflineTranslationBlock(lookup, onDownload = viewModel::downloadOfflineModels)
 
-            if (lookup.meaning.isNotBlank()) {
-                Text(lookup.meaning, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            }
-            if (lookup.definition.isNotBlank()) {
-                Text(lookup.definition, style = MaterialTheme.typography.bodyMedium)
-            }
             if (lookup.sentence.isNotBlank()) {
                 Text(
                     "“${lookup.sentence}”",
@@ -149,19 +162,30 @@ fun WordLookupSheet(state: WordLookupUiState, viewModel: WordLookupViewModel) {
     }
 }
 
+@Composable
+private fun LabeledLine(label: String, text: String, emphasized: Boolean = false) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        if (emphasized) {
+            Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        } else {
+            Text(text, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
 /** The always-on, key-free ML Kit translation: result, or a one-time download prompt / progress. */
 @Composable
 private fun OfflineTranslationBlock(lookup: WordLookup, onDownload: () -> Unit) {
     when (lookup.offlineStatus) {
-        OfflineStatus.READY -> if (lookup.offlineText.isNotBlank()) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    stringResource(R.string.lookup_offline_title),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(lookup.offlineText, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            }
+        OfflineStatus.READY -> if (lookup.offlineText.isNotBlank() &&
+            !lookup.offlineText.equals(lookup.meaning, ignoreCase = true)
+        ) {
+            LabeledLine(
+                label = stringResource(R.string.lookup_offline_title) + " · " + lookup.offlineLanguage,
+                text = lookup.offlineText,
+                emphasized = true
+            )
         }
         OfflineStatus.NEEDS_DOWNLOAD -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(

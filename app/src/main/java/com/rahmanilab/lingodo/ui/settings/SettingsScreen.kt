@@ -112,6 +112,7 @@ fun SettingsScreen(
     val hasFallbackKey by viewModel.hasFallbackKey.collectAsStateWithLifecycle()
     val cacheCount by viewModel.dictionaryCacheCount.collectAsStateWithLifecycle()
     var fallbackKeyInput by remember { mutableStateOf("") }
+    val aiEnabled by viewModel.aiEnabled.collectAsStateWithLifecycle()
     val offlineModels by viewModel.offlineModels.collectAsStateWithLifecycle()
     val openRouterFree by viewModel.openRouterFreeModels.collectAsStateWithLifecycle()
     val quickLookupMode by viewModel.quickLookupMode.collectAsStateWithLifecycle()
@@ -485,6 +486,9 @@ fun SettingsScreen(
                 )
                 // Confirms what the system actually did, instead of leaving the user guessing.
                 if (quickLookupMode == QuickLookupMode.SYSTEM_WIDE) {
+                    OutlinedButton(onClick = { context.startActivity(viewModel.quickLookupTestIntent()) }) {
+                        Text(stringResource(R.string.settings_quick_lookup_test))
+                    }
                     Text(
                         stringResource(
                             if (quickLookupOk) R.string.settings_quick_lookup_active
@@ -502,85 +506,98 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                AiProviderDropdown(selected = aiProvider, onSelect = viewModel::setAiProvider)
-                TextButton(onClick = { uriHandler.openUri(aiProvider.keyPortalUrl) }) {
-                    Text(stringResource(R.string.settings_ai_get_key, aiProvider.displayName))
-                }
-                OutlinedTextField(
-                    value = apiKeyInput,
-                    onValueChange = { apiKeyInput = it },
-                    label = { Text(stringResource(if (hasApiKey) R.string.settings_ai_replace_key else R.string.settings_ai_api_key)) },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
-                        onClick = { viewModel.saveApiKey(apiKeyInput); apiKeyInput = "" },
-                        enabled = apiKeyInput.isNotBlank()
-                    ) { Text(stringResource(R.string.settings_ai_save_key)) }
-                    if (hasApiKey) {
-                        OutlinedButton(onClick = { viewModel.clearApiKey() }) { Text(stringResource(R.string.action_remove)) }
-                    }
-                }
-                if (hasApiKey) {
-                    Text(
-                        stringResource(R.string.settings_ai_key_saved, aiProvider.displayName),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-
-                // Model id: pick a preset or type any id, so a deprecated / rate-limited model never
-                // needs an app update.
-                AiModelEditor(
-                    provider = aiProvider,
-                    current = aiModel,
-                    extraPresets = if (aiProvider == AiProvider.OPENROUTER) openRouterFree else emptyList(),
-                    onRefreshFree = if (aiProvider == AiProvider.OPENROUTER) viewModel::refreshOpenRouterFreeModels else null,
-                    onSave = viewModel::setAiModel,
-                    onReset = viewModel::resetAiModel
-                )
-
-                // Optional fallback: used automatically when the main provider is rate-limited / fails.
-                OptionalProviderDropdown(
-                    label = stringResource(R.string.settings_ai_fallback),
-                    noneLabel = stringResource(R.string.settings_ai_fallback_none),
-                    selected = aiFallback,
-                    options = AiProvider.entries.filter { it != aiProvider },
-                    onSelect = viewModel::setAiFallback
+                // Master switch: off = no cloud LLM call anywhere (Free Dictionary + on-device ML Kit only).
+                SettingsSwitchRow(
+                    label = stringResource(R.string.settings_ai_enabled),
+                    checked = aiEnabled,
+                    onChange = viewModel::setAiEnabled
                 )
                 Text(
-                    stringResource(R.string.settings_ai_fallback_desc),
+                    stringResource(if (aiEnabled) R.string.settings_ai_enabled_desc else R.string.settings_ai_disabled_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                aiFallback?.let { fallback ->
+                if (aiEnabled) {
+                    AiProviderDropdown(selected = aiProvider, onSelect = viewModel::setAiProvider)
+                    TextButton(onClick = { uriHandler.openUri(aiProvider.keyPortalUrl) }) {
+                        Text(stringResource(R.string.settings_ai_get_key, aiProvider.displayName))
+                    }
                     OutlinedTextField(
-                        value = fallbackKeyInput,
-                        onValueChange = { fallbackKeyInput = it },
-                        label = { Text(stringResource(R.string.settings_ai_fallback_key_label, fallback.displayName)) },
+                        value = apiKeyInput,
+                        onValueChange = { apiKeyInput = it },
+                        label = { Text(stringResource(if (hasApiKey) R.string.settings_ai_replace_key else R.string.settings_ai_api_key)) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth()
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
-                            onClick = { viewModel.saveFallbackKey(fallbackKeyInput); fallbackKeyInput = "" },
-                            enabled = fallbackKeyInput.isNotBlank()
+                            onClick = { viewModel.saveApiKey(apiKeyInput); apiKeyInput = "" },
+                            enabled = apiKeyInput.isNotBlank()
                         ) { Text(stringResource(R.string.settings_ai_save_key)) }
-                        if (hasFallbackKey) {
-                            OutlinedButton(onClick = { viewModel.clearFallbackKey() }) {
-                                Text(stringResource(R.string.action_remove))
-                            }
+                        if (hasApiKey) {
+                            OutlinedButton(onClick = { viewModel.clearApiKey() }) { Text(stringResource(R.string.action_remove)) }
                         }
                     }
-                    if (hasFallbackKey) {
+                    if (hasApiKey) {
                         Text(
-                            stringResource(R.string.settings_ai_fallback_key_saved, fallback.displayName),
+                            stringResource(R.string.settings_ai_key_saved, aiProvider.displayName),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary
                         )
+                    }
+
+                    // Model id: pick a preset or type any id, so a deprecated / rate-limited model never
+                    // needs an app update.
+                    AiModelEditor(
+                        provider = aiProvider,
+                        current = aiModel,
+                        extraPresets = if (aiProvider == AiProvider.OPENROUTER) openRouterFree else emptyList(),
+                        onRefreshFree = if (aiProvider == AiProvider.OPENROUTER) viewModel::refreshOpenRouterFreeModels else null,
+                        onSave = viewModel::setAiModel,
+                        onReset = viewModel::resetAiModel
+                    )
+
+                    // Optional fallback: used automatically when the main provider is rate-limited / fails.
+                    OptionalProviderDropdown(
+                        label = stringResource(R.string.settings_ai_fallback),
+                        noneLabel = stringResource(R.string.settings_ai_fallback_none),
+                        selected = aiFallback,
+                        options = AiProvider.entries.filter { it != aiProvider },
+                        onSelect = viewModel::setAiFallback
+                    )
+                    Text(
+                        stringResource(R.string.settings_ai_fallback_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    aiFallback?.let { fallback ->
+                        OutlinedTextField(
+                            value = fallbackKeyInput,
+                            onValueChange = { fallbackKeyInput = it },
+                            label = { Text(stringResource(R.string.settings_ai_fallback_key_label, fallback.displayName)) },
+                            singleLine = true,
+                            visualTransformation = PasswordVisualTransformation(),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                onClick = { viewModel.saveFallbackKey(fallbackKeyInput); fallbackKeyInput = "" },
+                                enabled = fallbackKeyInput.isNotBlank()
+                            ) { Text(stringResource(R.string.settings_ai_save_key)) }
+                            if (hasFallbackKey) {
+                                OutlinedButton(onClick = { viewModel.clearFallbackKey() }) {
+                                    Text(stringResource(R.string.action_remove))
+                                }
+                            }
+                        }
+                        if (hasFallbackKey) {
+                            Text(
+                                stringResource(R.string.settings_ai_fallback_key_saved, fallback.displayName),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                 }
             }

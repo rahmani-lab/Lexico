@@ -100,6 +100,11 @@ class SettingsViewModel(
         .map { aiConfigRepository.hasKey(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
+    val aiEnabled: StateFlow<Boolean> = aiConfigRepository.enabled
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    fun setAiEnabled(enabled: Boolean) = launch { aiConfigRepository.setEnabled(enabled) }
+
     // --- model id + fallback provider ---
 
     /** The model id in use for the selected provider (custom, or the provider's default). */
@@ -208,6 +213,8 @@ class SettingsViewModel(
     fun setQuickLookupMode(mode: QuickLookupMode) = launch {
         _quickLookupOk.value = quickLookupManager.setMode(mode)
     }
+
+    fun quickLookupTestIntent() = quickLookupManager.testIntent()
 
     private val _quickLookupOk = MutableStateFlow(true)
 
