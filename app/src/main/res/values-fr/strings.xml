@@ -13,7 +13,7 @@
     <!-- Bottom navigation -->
     <string name="nav_home">Accueil</string>
     <string name="nav_decks">Paquets</string>
-    <string name="nav_browse">Parcourir</string>
+    <string name="nav_browse">Explorer</string>
     <string name="nav_stats">Stats</string>
     <string name="nav_settings">Réglages</string>
 

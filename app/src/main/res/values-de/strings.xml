@@ -13,9 +13,9 @@
     <!-- Bottom navigation -->
     <string name="nav_home">Start</string>
     <string name="nav_decks">Stapel</string>
-    <string name="nav_browse">Durchsuchen</string>
+    <string name="nav_browse">Suchen</string>
     <string name="nav_stats">Statistik</string>
-    <string name="nav_settings">Einstellungen</string>
+    <string name="nav_settings">Optionen</string>
 
     <!-- Home -->
     <string name="home_welcome_title">Willkommen bei LingoDo</string>

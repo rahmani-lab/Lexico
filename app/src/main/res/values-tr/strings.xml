@@ -14,7 +14,7 @@
     <string name="nav_home">Ana Sayfa</string>
     <string name="nav_decks">Desteler</string>
     <string name="nav_browse">Gözat</string>
-    <string name="nav_stats">İstatistik</string>
+    <string name="nav_stats">Analiz</string>
     <string name="nav_settings">Ayarlar</string>
 
     <!-- Home -->

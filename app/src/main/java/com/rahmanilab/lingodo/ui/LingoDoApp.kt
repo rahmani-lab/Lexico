@@ -2,6 +2,9 @@ package com.rahmanilab.lingodo.ui
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -75,7 +78,17 @@ private fun LingoDoAppContent() {
                             icon = {
                                 Icon(destination.icon, contentDescription = stringResource(destination.labelRes))
                             },
-                            label = { Text(stringResource(destination.labelRes)) }
+                            // One line, never broken mid-word: compact label, ellipsis as a last resort.
+                            label = {
+                                Text(
+                                    text = stringResource(destination.labelRes),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            },
+                            alwaysShowLabel = true
                         )
                     }
                 }
