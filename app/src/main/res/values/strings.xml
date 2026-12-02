@@ -424,7 +424,7 @@
     <string name="selective_export_title">Selective export</string>
     <string name="selective_export_desc">Pick the Reading books and decks to put in one shareable file. Sub-decks and chapters come along with their parent.</string>
     <string name="selective_include_progress">Include review progress</string>
-    <string name="selective_include_progress_desc">Off: cards import as New, ideal for sharing. On: keeps each card's schedule.</string>
+    <string name="selective_include_progress_desc">Off: cards import as New, ideal for sharing. On: keeps each card\'s schedule.</string>
     <string name="selective_selected_count">%1$d selected</string>
     <string name="selective_reading_books">Reading books</string>
     <string name="selective_regular_decks">Regular decks</string>
