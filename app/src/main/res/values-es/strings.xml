@@ -440,4 +440,16 @@
     <string name="import_done">Se importaron %1$d tarjetas nuevas en %2$d mazos y %3$d libros. Se omitieron %4$d duplicados.</string>
     <string name="import_invalid">Este no es un archivo válido de LingoDo.</string>
     <string name="import_empty">Este archivo no tiene nada que importar.</string>
+    <!-- Settings accordion summaries -->
+    <string name="settings_summary_pronunciation">Voz, velocidad y tono</string>
+    <string name="settings_summary_study">Meta diaria y opciones de repaso</string>
+    <string name="settings_summary_reminders">Avisos diarios de estudio</string>
+    <string name="settings_summary_dictionary">Fuente de búsqueda de palabras</string>
+    <string name="settings_summary_study_decks">Elige los mazos que estudiar</string>
+    <string name="settings_summary_offline">Descargar idiomas de traducción</string>
+    <string name="settings_summary_quick_lookup">Busca palabras desde cualquier app</string>
+    <string name="settings_summary_ai">Rellena tarjetas con IA</string>
+    <string name="settings_summary_practice_styles">Estilos de preguntas de Smart Practice</string>
+    <string name="settings_summary_writing_prompts">Ejercicios de escritura y gramática</string>
+    <string name="settings_summary_data">Exportar, importar y copia de seguridad</string>
 </resources>

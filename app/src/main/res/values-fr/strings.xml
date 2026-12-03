@@ -440,4 +440,16 @@
     <string name="import_done">%1$d nouvelles cartes importées dans %2$d paquets et %3$d livres. %4$d doublons ignorés.</string>
     <string name="import_invalid">Ce n\'est pas un fichier LingoDo valide.</string>
     <string name="import_empty">Ce fichier ne contient rien à importer.</string>
+    <!-- Settings accordion summaries -->
+    <string name="settings_summary_pronunciation">Voix, vitesse et hauteur</string>
+    <string name="settings_summary_study">Objectif quotidien et options de révision</string>
+    <string name="settings_summary_reminders">Notifications d\'étude quotidiennes</string>
+    <string name="settings_summary_dictionary">Source de recherche de mots</string>
+    <string name="settings_summary_study_decks">Choisir les paquets à étudier</string>
+    <string name="settings_summary_offline">Télécharger les langues de traduction</string>
+    <string name="settings_summary_quick_lookup">Chercher des mots depuis n\'importe quelle app</string>
+    <string name="settings_summary_ai">Remplir les cartes avec l\'IA</string>
+    <string name="settings_summary_practice_styles">Styles de questions Smart Practice</string>
+    <string name="settings_summary_writing_prompts">Exercices d\'écriture et de grammaire</string>
+    <string name="settings_summary_data">Export, import et sauvegarde</string>
 </resources>

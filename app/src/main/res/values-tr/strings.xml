@@ -440,4 +440,16 @@
     <string name="import_done">%2$d desteye ve %3$d kitaba %1$d yeni kart aktarıldı. %4$d yinelenen atlandı.</string>
     <string name="import_invalid">Bu geçerli bir LingoDo dosyası değil.</string>
     <string name="import_empty">Bu dosyada içe aktarılacak bir şey yok.</string>
+    <!-- Settings accordion summaries -->
+    <string name="settings_summary_pronunciation">Ses, hız ve ton</string>
+    <string name="settings_summary_study">Günlük hedef ve tekrar seçenekleri</string>
+    <string name="settings_summary_reminders">Günlük çalışma bildirimleri</string>
+    <string name="settings_summary_dictionary">Kelime arama kaynağı</string>
+    <string name="settings_summary_study_decks">Çalışılacak desteleri seç</string>
+    <string name="settings_summary_offline">Çeviri dillerini indir</string>
+    <string name="settings_summary_quick_lookup">Kelimeleri her uygulamadan ara</string>
+    <string name="settings_summary_ai">Kartları yapay zekâyla doldur</string>
+    <string name="settings_summary_practice_styles">Akıllı Alıştırma soru stilleri</string>
+    <string name="settings_summary_writing_prompts">Yazma ve dilbilgisi istemleri</string>
+    <string name="settings_summary_data">Dışa/içe aktarma ve yedekleme</string>
 </resources>

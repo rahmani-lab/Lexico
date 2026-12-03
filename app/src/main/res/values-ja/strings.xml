@@ -439,4 +439,16 @@
     <string name="import_done">新規カード %1$d 枚を %2$d 個のデッキと %3$d 冊のブックにインポートしました。重複 %4$d 件はスキップしました。</string>
     <string name="import_invalid">有効な LingoDo ファイルではありません。</string>
     <string name="import_empty">このファイルにはインポートできる内容がありません。</string>
+    <!-- Settings accordion summaries -->
+    <string name="settings_summary_pronunciation">音声・速度・ピッチ</string>
+    <string name="settings_summary_study">1日の目標と復習オプション</string>
+    <string name="settings_summary_reminders">毎日の学習通知</string>
+    <string name="settings_summary_dictionary">単語検索のソース</string>
+    <string name="settings_summary_study_decks">学習するデッキを選択</string>
+    <string name="settings_summary_offline">翻訳言語をダウンロード</string>
+    <string name="settings_summary_quick_lookup">どのアプリからでも単語を検索</string>
+    <string name="settings_summary_ai">AI でカードを自動入力</string>
+    <string name="settings_summary_practice_styles">スマート練習の出題スタイル</string>
+    <string name="settings_summary_writing_prompts">ライティング・文法プロンプト</string>
+    <string name="settings_summary_data">エクスポート・インポート・バックアップ</string>
 </resources>

@@ -443,4 +443,16 @@
     <string name="import_done">تم استيراد %1$d بطاقة جديدة إلى %2$d مجموعات و%3$d كتب. تم تخطي %4$d مكررة.</string>
     <string name="import_invalid">هذا ليس ملف LingoDo صالحًا.</string>
     <string name="import_empty">لا يحتوي هذا الملف على شيء للاستيراد.</string>
+    <!-- Settings accordion summaries -->
+    <string name="settings_summary_pronunciation">الصوت والسرعة ودرجة الصوت</string>
+    <string name="settings_summary_study">الهدف اليومي وخيارات المراجعة</string>
+    <string name="settings_summary_reminders">إشعارات الدراسة اليومية</string>
+    <string name="settings_summary_dictionary">مصدر البحث عن الكلمات</string>
+    <string name="settings_summary_study_decks">اختر المجموعات للدراسة</string>
+    <string name="settings_summary_offline">تنزيل لغات الترجمة</string>
+    <string name="settings_summary_quick_lookup">ابحث عن الكلمات من أي تطبيق</string>
+    <string name="settings_summary_ai">املأ البطاقات بالذكاء الاصطناعي</string>
+    <string name="settings_summary_practice_styles">أنماط أسئلة التدريب الذكي</string>
+    <string name="settings_summary_writing_prompts">مطالبات الكتابة والقواعد</string>
+    <string name="settings_summary_data">التصدير والاستيراد والنسخ الاحتياطي</string>
 </resources>

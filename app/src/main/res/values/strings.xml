@@ -442,4 +442,16 @@
     <string name="import_done">Imported %1$d new cards into %2$d decks and %3$d books. Skipped %4$d duplicates.</string>
     <string name="import_invalid">This isn\'t a valid LingoDo file.</string>
     <string name="import_empty">This file has nothing to import.</string>
+    <!-- Settings accordion summaries -->
+    <string name="settings_summary_pronunciation">Voice, speed &amp; pitch</string>
+    <string name="settings_summary_study">Daily goal &amp; review options</string>
+    <string name="settings_summary_reminders">Daily study notifications</string>
+    <string name="settings_summary_dictionary">Word lookup source</string>
+    <string name="settings_summary_study_decks">Choose decks to study</string>
+    <string name="settings_summary_offline">Download translation languages</string>
+    <string name="settings_summary_quick_lookup">Look up words from any app</string>
+    <string name="settings_summary_ai">Auto-fill cards with AI</string>
+    <string name="settings_summary_practice_styles">Smart Practice question styles</string>
+    <string name="settings_summary_writing_prompts">Writing &amp; grammar prompts</string>
+    <string name="settings_summary_data">Export, import &amp; backup</string>
 </resources>

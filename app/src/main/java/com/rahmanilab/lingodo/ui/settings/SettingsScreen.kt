@@ -59,6 +59,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -138,6 +145,12 @@ fun SettingsScreen(
 
     var showTimePicker by remember { mutableStateOf(false) }
 
+    // Single-open accordion: every card below Workspace starts collapsed.
+    var expandedSectionId by rememberSaveable { mutableStateOf<String?>(null) }
+    val toggleSection: (String) -> Unit = { id ->
+        expandedSectionId = if (expandedSectionId == id) null else id
+    }
+
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -215,7 +228,19 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsSection(stringResource(R.string.settings_appearance)) {
+            CollapsibleSection(
+                id = "appearance",
+                title = stringResource(R.string.settings_appearance),
+                summary = stringResource(
+                    when (settings.themeMode) {
+                        ThemeMode.SYSTEM -> R.string.theme_system
+                        ThemeMode.LIGHT -> R.string.theme_light
+                        ThemeMode.DARK -> R.string.theme_dark
+                    }
+                ),
+                expandedId = expandedSectionId,
+                onToggle = toggleSection
+            ) {
                 Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.bodyMedium)
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                     ThemeMode.entries.forEachIndexed { index, mode ->
@@ -266,7 +291,13 @@ fun SettingsScreen(
             }
 
             if (languageMode) {
-                SettingsSection(stringResource(R.string.settings_pronunciation)) {
+                CollapsibleSection(
+                id = "pronunciation",
+                title = stringResource(R.string.settings_pronunciation),
+                summary = stringResource(R.string.settings_summary_pronunciation),
+                expandedId = expandedSectionId,
+                onToggle = toggleSection
+            ) {
                     Text(
                         stringResource(R.string.settings_tts_language, targetLanguage.displayName),
                         style = MaterialTheme.typography.bodySmall,
@@ -316,7 +347,13 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsSection(stringResource(R.string.settings_study)) {
+            CollapsibleSection(
+                id = "study",
+                title = stringResource(R.string.settings_study),
+                summary = stringResource(R.string.settings_summary_study),
+                expandedId = expandedSectionId,
+                onToggle = toggleSection
+            ) {
                 if (languageMode) {
                     SettingsSwitchRow(
                         label = stringResource(R.string.settings_show_phonetic),
@@ -366,7 +403,13 @@ fun SettingsScreen(
                 )
             }
 
-            SettingsSection(stringResource(R.string.settings_reminders)) {
+            CollapsibleSection(
+                id = "reminders",
+                title = stringResource(R.string.settings_reminders),
+                summary = stringResource(R.string.settings_summary_reminders),
+                expandedId = expandedSectionId,
+                onToggle = toggleSection
+            ) {
                 SettingsSwitchRow(
                     label = stringResource(R.string.settings_daily_reminder),
                     checked = settings.reminderEnabled,
@@ -388,7 +431,13 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsSection(stringResource(R.string.settings_dictionary)) {
+            CollapsibleSection(
+                id = "dictionary",
+                title = stringResource(R.string.settings_dictionary),
+                summary = stringResource(R.string.settings_summary_dictionary),
+                expandedId = expandedSectionId,
+                onToggle = toggleSection
+            ) {
                 Text(
                     stringResource(R.string.settings_dictionary_desc),
                     style = MaterialTheme.typography.bodySmall,
@@ -460,11 +509,23 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsSection(stringResource(R.string.settings_study_decks)) {
+            CollapsibleSection(
+                id = "study_decks",
+                title = stringResource(R.string.settings_study_decks),
+                summary = stringResource(R.string.settings_summary_study_decks),
+                expandedId = expandedSectionId,
+                onToggle = toggleSection
+            ) {
                 StudyDecksContent(tree = studyDecks, onToggle = viewModel::setDecksIncluded)
             }
 
-            SettingsSection(stringResource(R.string.settings_offline_translation)) {
+            CollapsibleSection(
+                id = "offline",
+                title = stringResource(R.string.settings_offline_translation),
+                summary = stringResource(R.string.settings_summary_offline),
+                expandedId = expandedSectionId,
+                onToggle = toggleSection
+            ) {
                 Text(
                     stringResource(R.string.settings_offline_translation_desc),
                     style = MaterialTheme.typography.bodySmall,
@@ -502,7 +563,13 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsSection(stringResource(R.string.settings_quick_lookup)) {
+            CollapsibleSection(
+                id = "quick_lookup",
+                title = stringResource(R.string.settings_quick_lookup),
+                summary = stringResource(R.string.settings_summary_quick_lookup),
+                expandedId = expandedSectionId,
+                onToggle = toggleSection
+            ) {
                 Text(
                     stringResource(R.string.settings_quick_lookup_desc),
                     style = MaterialTheme.typography.bodySmall,
@@ -536,7 +603,13 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsSection(stringResource(R.string.settings_ai_autofill)) {
+            CollapsibleSection(
+                id = "ai",
+                title = stringResource(R.string.settings_ai_autofill),
+                summary = stringResource(R.string.settings_summary_ai),
+                expandedId = expandedSectionId,
+                onToggle = toggleSection
+            ) {
                 Text(
                     stringResource(R.string.settings_ai_desc),
                     style = MaterialTheme.typography.bodySmall,
@@ -639,7 +712,13 @@ fun SettingsScreen(
             }
 
             if (languageMode) {
-                SettingsSection(stringResource(R.string.settings_practice_styles)) {
+                CollapsibleSection(
+                id = "practice_styles",
+                title = stringResource(R.string.settings_practice_styles),
+                summary = stringResource(R.string.settings_summary_practice_styles),
+                expandedId = expandedSectionId,
+                onToggle = toggleSection
+            ) {
                     Text(
                         stringResource(R.string.settings_practice_styles_desc),
                         style = MaterialTheme.typography.bodySmall,
@@ -661,7 +740,13 @@ fun SettingsScreen(
             }
 
             if (languageMode) {
-                SettingsSection(stringResource(R.string.settings_writing_prompts)) {
+                CollapsibleSection(
+                id = "writing_prompts",
+                title = stringResource(R.string.settings_writing_prompts),
+                summary = stringResource(R.string.settings_summary_writing_prompts),
+                expandedId = expandedSectionId,
+                onToggle = toggleSection
+            ) {
                     Text(
                         stringResource(R.string.settings_writing_prompts_desc),
                         style = MaterialTheme.typography.bodySmall,
@@ -682,7 +767,13 @@ fun SettingsScreen(
                 }
             }
 
-            SettingsSection(stringResource(R.string.settings_data)) {
+            CollapsibleSection(
+                id = "data",
+                title = stringResource(R.string.settings_data),
+                summary = stringResource(R.string.settings_summary_data),
+                expandedId = expandedSectionId,
+                onToggle = toggleSection
+            ) {
                 Text(stringResource(R.string.settings_cards), style = MaterialTheme.typography.bodyMedium)
                 OutlinedButton(
                     onClick = { exportCardsJson.launch("lingodo-cards.json") },
@@ -731,7 +822,13 @@ fun SettingsScreen(
                 )
             }
 
-            SettingsSection(stringResource(R.string.settings_about)) {
+            CollapsibleSection(
+                id = "about",
+                title = stringResource(R.string.settings_about),
+                summary = stringResource(R.string.settings_about_version, BuildConfig.VERSION_NAME),
+                expandedId = expandedSectionId,
+                onToggle = toggleSection
+            ) {
                 Text(stringResource(R.string.settings_about_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodyMedium)
                 Text(
                     stringResource(R.string.settings_about_desc),
@@ -839,6 +936,71 @@ private fun SettingsSection(
                 color = MaterialTheme.colorScheme.primary
             )
             content()
+        }
+    }
+}
+
+/**
+ * An accordion card: the whole header row toggles it, a chevron rotates 180° when open, and the
+ * collapsed card shows a one-line muted [summary]. Only one card is open at a time ([expandedId]).
+ */
+@Composable
+private fun CollapsibleSection(
+    id: String,
+    title: String,
+    summary: String,
+    expandedId: String?,
+    onToggle: (String) -> Unit,
+    content: @Composable () -> Unit
+) {
+    val expanded = expandedId == id
+    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "sectionChevron")
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(role = Role.Button) { onToggle(id) }
+                    .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
+                    .heightIn(min = 48.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    if (!expanded) {
+                        Text(
+                            text = summary,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                // A vertical chevron is symmetric, so it needs no RTL mirroring; the Row already
+                // places it at the layout end.
+                Icon(
+                    imageVector = Icons.Filled.ExpandMore,
+                    contentDescription = stringResource(if (expanded) R.string.action_collapse else R.string.action_expand),
+                    modifier = Modifier.padding(horizontal = 8.dp).rotate(rotation),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            AnimatedVisibility(visible = expanded) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    content()
+                }
+            }
         }
     }
 }

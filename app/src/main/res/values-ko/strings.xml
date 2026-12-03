@@ -439,4 +439,16 @@
     <string name="import_done">새 카드 %1$d장을 덱 %2$d개와 책 %3$d권으로 가져왔습니다. 중복 %4$d개는 건너뛰었습니다.</string>
     <string name="import_invalid">올바른 LingoDo 파일이 아닙니다.</string>
     <string name="import_empty">이 파일에는 가져올 내용이 없습니다.</string>
+    <!-- Settings accordion summaries -->
+    <string name="settings_summary_pronunciation">음성, 속도, 음높이</string>
+    <string name="settings_summary_study">일일 목표 및 복습 옵션</string>
+    <string name="settings_summary_reminders">매일 학습 알림</string>
+    <string name="settings_summary_dictionary">단어 검색 소스</string>
+    <string name="settings_summary_study_decks">학습할 덱 선택</string>
+    <string name="settings_summary_offline">번역 언어 다운로드</string>
+    <string name="settings_summary_quick_lookup">어떤 앱에서든 단어 검색</string>
+    <string name="settings_summary_ai">AI로 카드 자동 채우기</string>
+    <string name="settings_summary_practice_styles">스마트 연습 질문 스타일</string>
+    <string name="settings_summary_writing_prompts">쓰기 및 문법 프롬프트</string>
+    <string name="settings_summary_data">내보내기, 가져오기, 백업</string>
 </resources>

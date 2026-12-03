@@ -439,4 +439,16 @@
     <string name="import_done">已将 %1$d 张新卡导入 %2$d 个卡组和 %3$d 本书。跳过 %4$d 个重复项。</string>
     <string name="import_invalid">这不是有效的 LingoDo 文件。</string>
     <string name="import_empty">此文件没有可导入的内容。</string>
+    <!-- Settings accordion summaries -->
+    <string name="settings_summary_pronunciation">语音、语速和音调</string>
+    <string name="settings_summary_study">每日目标和复习选项</string>
+    <string name="settings_summary_reminders">每日学习提醒</string>
+    <string name="settings_summary_dictionary">查词来源</string>
+    <string name="settings_summary_study_decks">选择要学习的卡组</string>
+    <string name="settings_summary_offline">下载翻译语言</string>
+    <string name="settings_summary_quick_lookup">在任意应用中查词</string>
+    <string name="settings_summary_ai">用 AI 自动填充卡片</string>
+    <string name="settings_summary_practice_styles">智能练习题型</string>
+    <string name="settings_summary_writing_prompts">写作与语法提示</string>
+    <string name="settings_summary_data">导出、导入和备份</string>
 </resources>

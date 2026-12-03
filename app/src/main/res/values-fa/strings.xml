@@ -440,4 +440,16 @@
     <string name="import_done">%1$d کارت جدید در %2$d دسته و %3$d کتاب وارد شد. %4$d مورد تکراری رد شد.</string>
     <string name="import_invalid">این فایل LingoDo معتبر نیست.</string>
     <string name="import_empty">این فایل چیزی برای وارد کردن ندارد.</string>
+    <!-- Settings accordion summaries -->
+    <string name="settings_summary_pronunciation">صدا، سرعت و زیروبمی</string>
+    <string name="settings_summary_study">هدف روزانه و گزینه‌های مرور</string>
+    <string name="settings_summary_reminders">اعلان‌های روزانهٔ مطالعه</string>
+    <string name="settings_summary_dictionary">منبع جست‌وجوی واژه</string>
+    <string name="settings_summary_study_decks">انتخاب دسته‌ها برای مطالعه</string>
+    <string name="settings_summary_offline">دانلود زبان‌های ترجمه</string>
+    <string name="settings_summary_quick_lookup">جست‌وجوی واژه از هر برنامه</string>
+    <string name="settings_summary_ai">پر کردن کارت‌ها با هوش مصنوعی</string>
+    <string name="settings_summary_practice_styles">سبک پرسش‌های تمرین هوشمند</string>
+    <string name="settings_summary_writing_prompts">تمرین‌های نوشتن و دستور زبان</string>
+    <string name="settings_summary_data">خروجی، ورودی و پشتیبان‌گیری</string>
 </resources>
