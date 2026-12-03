@@ -18,7 +18,7 @@
     <string name="nav_settings">تنظیمات</string>
 
     <!-- Home -->
-    <string name="home_welcome_title">به LingoDo خوش آمدید</string>
+    <string name="home_welcome_title">به Yamora خوش آمدید</string>
     <string name="home_welcome_message">برای شروع ساخت واژگان خود، اولین کارت را اضافه کنید.</string>
     <string name="home_welcome_message_general">اولین کارت خود را اضافه کنید و هر چیزی را که می‌خواهید یاد بگیرید.</string>
     <string name="home_add_card">افزودن کارت</string>
@@ -150,7 +150,7 @@
     <string name="settings_restore_backup">بازیابی از پشتیبان</string>
     <string name="settings_backup_note">پشتیبان‌ها شامل کل تاریخچهٔ یادگیری شما هستند. برای پشتیبان ابری، در یک پوشهٔ ابری (مثلاً Google Drive) ذخیره کنید.</string>
     <string name="settings_about">درباره</string>
-    <string name="settings_about_version">LingoDo %s</string>
+    <string name="settings_about_version">Yamora %s</string>
     <string name="settings_about_desc">یک برنامهٔ فلش‌کارت آفلاین با تکرار فاصله‌دار.</string>
     <string name="settings_restore_title">بازیابی پشتیبان؟</string>
     <string name="settings_restore_message">این کار همهٔ دسته‌ها، کارت‌ها و تاریخچهٔ یادگیری فعلی را با محتوای فایل پشتیبان جایگزین می‌کند.</string>
@@ -175,7 +175,7 @@
 
     <!-- Dictionary source -->
     <string name="settings_dictionary">واژه‌نامه</string>
-    <string name="settings_dictionary_desc">انتخاب کنید تعریف‌ها و تلفظ از کجا بیایند. داده‌های لانگمن و آکسفورد دارای مجوز هستند و نمی‌توان آن‌ها را درون برنامه قرار داد؛ به‌جای آن LingoDo به شما امکان می‌دهد API خودِ ناشر را با کلید خودتان فعال کنید. واژه‌نامهٔ بدون‌کلید همیشه به‌عنوان جایگزین در دسترس است.</string>
+    <string name="settings_dictionary_desc">انتخاب کنید تعریف‌ها و تلفظ از کجا بیایند. داده‌های لانگمن و آکسفورد دارای مجوز هستند و نمی‌توان آن‌ها را درون برنامه قرار داد؛ به‌جای آن Yamora به شما امکان می‌دهد API خودِ ناشر را با کلید خودتان فعال کنید. واژه‌نامهٔ بدون‌کلید همیشه به‌عنوان جایگزین در دسترس است.</string>
     <string name="settings_dictionary_source">منبع واژه‌نامه</string>
     <string name="settings_dictionary_key">کلید API واژه‌نامه</string>
     <string name="settings_dictionary_needs_key">برای استفاده از این واژه‌نامه یک کلید اضافه کنید — تا آن زمان از واژه‌نامهٔ رایگان استفاده می‌شود.</string>
@@ -255,9 +255,9 @@
     <string name="settings_quick_lookup">جستجوی سریع کلمه</string>
     <string name="settings_quick_lookup_desc">مشخص کنید کجا می‌توان کلمه را با لمس یا انتخاب متن جستجو کرد.</string>
     <string name="settings_quick_lookup_in_app">فقط داخل برنامه</string>
-    <string name="settings_quick_lookup_in_app_desc">کلمه‌ها فقط داخل LingoDo جستجو می‌شوند (مثلاً در صفحهٔ مطالعه).</string>
+    <string name="settings_quick_lookup_in_app_desc">کلمه‌ها فقط داخل Yamora جستجو می‌شوند (مثلاً در صفحهٔ مطالعه).</string>
     <string name="settings_quick_lookup_system">داخل برنامه + کل سیستم</string>
-    <string name="settings_quick_lookup_system_desc">«LingoDo» را به منوی انتخاب متن برنامه‌های دیگر (مرورگر، نمایشگر PDF، پیام‌رسان‌ها) هم اضافه می‌کند.</string>
+    <string name="settings_quick_lookup_system_desc">«Yamora» را به منوی انتخاب متن برنامه‌های دیگر (مرورگر، نمایشگر PDF، پیام‌رسان‌ها) هم اضافه می‌کند.</string>
 
     <!-- AI model / fallback / dictionary cache -->
     <string name="settings_ai_model">شناسه مدل</string>
@@ -358,7 +358,7 @@
     <string name="settings_offline_not_downloaded">دانلود نشده</string>
     <string name="settings_offline_translation">ترجمهٔ آفلاین</string>
     <string name="settings_offline_translation_desc">کلمه‌ها را با Google ML Kit روی دستگاه ترجمه می‌کند — پس از یک بار دانلود مدل (حدود ۳۰ مگابایت برای هر زبان) به کلید API یا اینترنت نیازی نیست. انگلیسی همیشه به‌عنوان زبان واسط لازم است.</string>
-    <string name="settings_quick_lookup_active">فعال — کلمه‌ای را در برنامهٔ دیگر انتخاب کنید (در صورت نیاز ⋮ را بزنید) و «LingoDo» را برگزینید.</string>
+    <string name="settings_quick_lookup_active">فعال — کلمه‌ای را در برنامهٔ دیگر انتخاب کنید (در صورت نیاز ⋮ را بزنید) و «Yamora» را برگزینید.</string>
     <string name="settings_quick_lookup_failed">ثبت در سیستم انجام نشد. گزینه را دوباره عوض کنید یا برنامه را دوباره باز کنید.</string>
 
     <!-- Lookup labels / AI master switch -->
@@ -368,7 +368,7 @@
     <string name="settings_ai_enabled">فعال‌سازی قابلیت‌های هوش مصنوعی</string>
     <string name="settings_ai_enabled_desc">هوش مصنوعی ابری برای پر کردن خودکار، تمرین هوشمند و مربی نوشتن استفاده می‌شود.</string>
     <string name="settings_ai_disabled_note">هوش مصنوعی خاموش است: هیچ درخواست ابری ارسال نمی‌شود. جستجو فقط از فرهنگ لغت رایگان و ترجمهٔ آفلاین روی دستگاه استفاده می‌کند.</string>
-    <string name="settings_quick_lookup_test">آزمایش: نمایش LingoDo در منوی سیستم</string>
+    <string name="settings_quick_lookup_test">آزمایش: نمایش Yamora در منوی سیستم</string>
 
     <!-- Redesign: themes, Study decks tree, review, reader -->
     <string name="action_collapse">بستن</string>
@@ -438,7 +438,7 @@
     <string name="import_reset_progress">بازنشانی پیشرفت مرور (وارد کردن کارت‌ها به‌صورت جدید)</string>
     <string name="import_confirm">وارد کردن</string>
     <string name="import_done">%1$d کارت جدید در %2$d دسته و %3$d کتاب وارد شد. %4$d مورد تکراری رد شد.</string>
-    <string name="import_invalid">این فایل LingoDo معتبر نیست.</string>
+    <string name="import_invalid">این فایل Yamora معتبر نیست.</string>
     <string name="import_empty">این فایل چیزی برای وارد کردن ندارد.</string>
     <!-- Settings accordion summaries -->
     <string name="settings_summary_pronunciation">صدا، سرعت و زیروبمی</string>

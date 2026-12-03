@@ -18,7 +18,7 @@
     <string name="nav_settings">Ayarlar</string>
 
     <!-- Home -->
-    <string name="home_welcome_title">LingoDo\'ya hoş geldiniz</string>
+    <string name="home_welcome_title">Yamora\'ya hoş geldiniz</string>
     <string name="home_welcome_message">Kelime dağarcığınızı oluşturmaya başlamak için ilk kartınızı ekleyin.</string>
     <string name="home_welcome_message_general">İstediğiniz her şeyi öğrenmeye başlamak için ilk kartınızı ekleyin.</string>
     <string name="home_add_card">Kart ekle</string>
@@ -150,7 +150,7 @@
     <string name="settings_restore_backup">Yedekten geri yükle</string>
     <string name="settings_backup_note">Yedekler tüm öğrenme geçmişinizi içerir. Bulut yedeği için bir bulut klasörüne (ör. Google Drive) kaydedin.</string>
     <string name="settings_about">Hakkında</string>
-    <string name="settings_about_version">LingoDo %s</string>
+    <string name="settings_about_version">Yamora %s</string>
     <string name="settings_about_desc">Aralıklı tekrar özellikli çevrimdışı bir kart uygulaması.</string>
     <string name="settings_restore_title">Yedek geri yüklensin mi?</string>
     <string name="settings_restore_message">Bu işlem, mevcut TÜM desteleri, kartları ve öğrenme geçmişini yedek dosyasının içeriğiyle değiştirir.</string>
@@ -175,7 +175,7 @@
 
     <!-- Dictionary source -->
     <string name="settings_dictionary">Sözlük</string>
-    <string name="settings_dictionary_desc">Tanımların ve telaffuzun nereden geleceğini seçin. Longman ve Oxford verileri lisanslıdır ve bir uygulamaya gömülemez; bunun yerine LingoDo, yayıncının kendi API\'sini kendi anahtarınızla etkinleştirmenize izin verir. Anahtarsız Free Dictionary her zaman yedek olarak kullanılabilir.</string>
+    <string name="settings_dictionary_desc">Tanımların ve telaffuzun nereden geleceğini seçin. Longman ve Oxford verileri lisanslıdır ve bir uygulamaya gömülemez; bunun yerine Yamora, yayıncının kendi API\'sini kendi anahtarınızla etkinleştirmenize izin verir. Anahtarsız Free Dictionary her zaman yedek olarak kullanılabilir.</string>
     <string name="settings_dictionary_source">Sözlük kaynağı</string>
     <string name="settings_dictionary_key">Sözlük API anahtarı</string>
     <string name="settings_dictionary_needs_key">Bu sözlüğü kullanmak için bir anahtar ekleyin — o zamana kadar ücretsiz olan kullanılır.</string>
@@ -255,9 +255,9 @@
     <string name="settings_quick_lookup">Hızlı kelime arama</string>
     <string name="settings_quick_lookup_desc">Bir kelimeye dokunarak veya metin seçerek nerede arama yapabileceğinizi seçin.</string>
     <string name="settings_quick_lookup_in_app">Yalnızca uygulama içi</string>
-    <string name="settings_quick_lookup_in_app_desc">Kelimeleri yalnızca LingoDo içinde arayın (örneğin Okuma ekranında).</string>
+    <string name="settings_quick_lookup_in_app_desc">Kelimeleri yalnızca Yamora içinde arayın (örneğin Okuma ekranında).</string>
     <string name="settings_quick_lookup_system">Uygulama içi + tüm sistem</string>
-    <string name="settings_quick_lookup_system_desc">Diğer uygulamaların (tarayıcı, PDF görüntüleyici, mesajlar) metin seçme menüsüne de “LingoDo” ekler.</string>
+    <string name="settings_quick_lookup_system_desc">Diğer uygulamaların (tarayıcı, PDF görüntüleyici, mesajlar) metin seçme menüsüne de “Yamora” ekler.</string>
 
     <!-- AI model / fallback / dictionary cache -->
     <string name="settings_ai_model">Model kimliği</string>
@@ -358,7 +358,7 @@
     <string name="settings_offline_not_downloaded">İndirilmedi</string>
     <string name="settings_offline_translation">Çevrimdışı çeviri</string>
     <string name="settings_offline_translation_desc">Kelimeleri Google ML Kit ile cihazınızda çevirir — modeli bir kez indirdikten sonra (dil başına yaklaşık 30 MB) API anahtarı veya internet gerekmez. İngilizce her zaman ara dil olarak gerekir.</string>
-    <string name="settings_quick_lookup_active">Etkin — başka bir uygulamada bir kelime seçin (gerekirse ⋮ öğesine dokunun) ve “LingoDo”yu seçin.</string>
+    <string name="settings_quick_lookup_active">Etkin — başka bir uygulamada bir kelime seçin (gerekirse ⋮ öğesine dokunun) ve “Yamora”yu seçin.</string>
     <string name="settings_quick_lookup_failed">Sisteme kaydedilemedi. Seçeneği yeniden değiştirin veya uygulamayı yeniden başlatın.</string>
 
     <!-- Lookup labels / AI master switch -->
@@ -368,7 +368,7 @@
     <string name="settings_ai_enabled">Yapay zekâ özelliklerini etkinleştir</string>
     <string name="settings_ai_enabled_desc">Bulut yapay zekâsı otomatik doldurma, Akıllı Alıştırma ve yazma koçu için kullanılır.</string>
     <string name="settings_ai_disabled_note">Yapay zekâ kapalı: hiçbir bulut isteği gönderilmez. Aramalar yalnızca ücretsiz sözlüğü ve cihazdaki çevrimdışı çeviriyi kullanır.</string>
-    <string name="settings_quick_lookup_test">Test: LingoDo\'yu sistem menüsünde göster</string>
+    <string name="settings_quick_lookup_test">Test: Yamora\'yu sistem menüsünde göster</string>
 
     <!-- Redesign: themes, Study decks tree, review, reader -->
     <string name="action_collapse">Daralt</string>
@@ -438,7 +438,7 @@
     <string name="import_reset_progress">Tekrar ilerlemesini sıfırla (kartları Yeni olarak içe aktar)</string>
     <string name="import_confirm">İçe aktar</string>
     <string name="import_done">%2$d desteye ve %3$d kitaba %1$d yeni kart aktarıldı. %4$d yinelenen atlandı.</string>
-    <string name="import_invalid">Bu geçerli bir LingoDo dosyası değil.</string>
+    <string name="import_invalid">Bu geçerli bir Yamora dosyası değil.</string>
     <string name="import_empty">Bu dosyada içe aktarılacak bir şey yok.</string>
     <!-- Settings accordion summaries -->
     <string name="settings_summary_pronunciation">Ses, hız ve ton</string>

@@ -6,11 +6,11 @@
 -keepattributes *Annotation*, InnerClasses
 -dontnote kotlinx.serialization.**
 
--keepclassmembers class com.rahmanilab.lingodo.**$$serializer { *; }
--keepclasseswithmembers class com.rahmanilab.lingodo.** {
+-keepclassmembers class com.rahmanilab.yamora.**$$serializer { *; }
+-keepclasseswithmembers class com.rahmanilab.yamora.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
--keep,includedescriptorclasses class com.rahmanilab.lingodo.**$$serializer { *; }
+-keep,includedescriptorclasses class com.rahmanilab.yamora.**$$serializer { *; }
 
 # Room generated code.
 -keep class androidx.room.** { *; }

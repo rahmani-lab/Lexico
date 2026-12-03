@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "LingoDo"
+rootProject.name = "Yamora"
 include(":app")

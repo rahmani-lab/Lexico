@@ -2,7 +2,7 @@
 <resources>
     <!-- Base application theme. The actual UI is drawn with Jetpack Compose /
          Material 3; this theme only styles the window before Compose renders. -->
-    <style name="Theme.LingoDo" parent="Theme.AppCompat.Light.NoActionBar">
+    <style name="Theme.Yamora" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:windowBackground">@color/splash_background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
@@ -10,7 +10,7 @@
     </style>
 
     <!-- Translucent window for the system-wide word lookup, so the host app stays visible behind it. -->
-    <style name="Theme.LingoDo.Lookup" parent="Theme.LingoDo">
+    <style name="Theme.Yamora.Lookup" parent="Theme.Yamora">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowContentOverlay">@null</item>
@@ -20,9 +20,9 @@
 
     <!-- Launch theme: the native splash screen (Android 12+, backported by core-splashscreen),
          then the regular app theme. -->
-    <style name="Theme.LingoDo.Splash" parent="Theme.SplashScreen">
+    <style name="Theme.Yamora.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_icon</item>
-        <item name="postSplashScreenTheme">@style/Theme.LingoDo</item>
+        <item name="postSplashScreenTheme">@style/Theme.Yamora</item>
     </style>
 </resources>

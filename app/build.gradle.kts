@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.rahmanilab.lingodo"
+    namespace = "com.rahmanilab.yamora"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.rahmanilab.lingodo"
+        applicationId = "com.rahmanilab.yamora"
         minSdk = 26
         targetSdk = 34
         versionCode = 1

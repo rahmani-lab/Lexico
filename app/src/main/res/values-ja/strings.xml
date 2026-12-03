@@ -18,7 +18,7 @@
     <string name="nav_settings">設定</string>
 
     <!-- Home -->
-    <string name="home_welcome_title">LingoDo へようこそ</string>
+    <string name="home_welcome_title">Yamora へようこそ</string>
     <string name="home_welcome_message">最初のカードを追加して語彙を増やし始めましょう。</string>
     <string name="home_welcome_message_general">最初のカードを追加して、学びたいことを何でも学び始めましょう。</string>
     <string name="home_add_card">カードを追加</string>
@@ -150,7 +150,7 @@
     <string name="settings_restore_backup">バックアップから復元</string>
     <string name="settings_backup_note">バックアップには学習履歴のすべてが含まれます。クラウドフォルダ（例：Google Drive）に保存するとクラウドバックアップになります。</string>
     <string name="settings_about">情報</string>
-    <string name="settings_about_version">LingoDo %s</string>
+    <string name="settings_about_version">Yamora %s</string>
     <string name="settings_about_desc">間隔反復に対応したオフラインの単語カードアプリ。</string>
     <string name="settings_restore_title">バックアップを復元しますか？</string>
     <string name="settings_restore_message">現在のすべてのデッキ・カード・学習履歴が、バックアップファイルの内容に置き換えられます。</string>
@@ -174,7 +174,7 @@
 
     <!-- Dictionary source -->
     <string name="settings_dictionary">辞書</string>
-    <string name="settings_dictionary_desc">定義と発音の取得元を選びます。ロングマンやオックスフォードのデータはライセンスされておりアプリに同梱できないため、LingoDo では出版社の API をご自身のキーで有効にできます。キー不要の Free Dictionary は常にフォールバックとして利用できます。</string>
+    <string name="settings_dictionary_desc">定義と発音の取得元を選びます。ロングマンやオックスフォードのデータはライセンスされておりアプリに同梱できないため、Yamora では出版社の API をご自身のキーで有効にできます。キー不要の Free Dictionary は常にフォールバックとして利用できます。</string>
     <string name="settings_dictionary_source">辞書のソース</string>
     <string name="settings_dictionary_key">辞書 API キー</string>
     <string name="settings_dictionary_needs_key">この辞書を使うにはキーを追加してください。それまでは無料の辞書が使われます。</string>
@@ -254,9 +254,9 @@
     <string name="settings_quick_lookup">クイック単語検索</string>
     <string name="settings_quick_lookup_desc">タップやテキスト選択で単語を調べられる場所を選びます。</string>
     <string name="settings_quick_lookup_in_app">アプリ内のみ</string>
-    <string name="settings_quick_lookup_in_app_desc">LingoDo の中（読書画面など）でのみ単語を調べます。</string>
+    <string name="settings_quick_lookup_in_app_desc">Yamora の中（読書画面など）でのみ単語を調べます。</string>
     <string name="settings_quick_lookup_system">アプリ内＋システム全体</string>
-    <string name="settings_quick_lookup_system_desc">他のアプリ（ブラウザ、PDF ビューア、メッセージ）のテキスト選択メニューにも「LingoDo」を追加します。</string>
+    <string name="settings_quick_lookup_system_desc">他のアプリ（ブラウザ、PDF ビューア、メッセージ）のテキスト選択メニューにも「Yamora」を追加します。</string>
 
     <!-- AI model / fallback / dictionary cache -->
     <string name="settings_ai_model">モデル ID</string>
@@ -357,7 +357,7 @@
     <string name="settings_offline_not_downloaded">未ダウンロード</string>
     <string name="settings_offline_translation">オフライン翻訳</string>
     <string name="settings_offline_translation_desc">Google ML Kit で端末内で単語を翻訳します。モデルを一度ダウンロードすれば（1言語あたり約30MB）、API キーもインターネットも不要です。英語は中間言語として常に必要です。</string>
-    <string name="settings_quick_lookup_active">有効 — 他のアプリで単語を選択し（必要なら ⋮ をタップ）、「LingoDo」を選んでください。</string>
+    <string name="settings_quick_lookup_active">有効 — 他のアプリで単語を選択し（必要なら ⋮ をタップ）、「Yamora」を選んでください。</string>
     <string name="settings_quick_lookup_failed">システムへの登録に失敗しました。オプションを切り替え直すか、アプリを再起動してください。</string>
 
     <!-- Lookup labels / AI master switch -->
@@ -367,7 +367,7 @@
     <string name="settings_ai_enabled">AI 機能を有効にする</string>
     <string name="settings_ai_enabled_desc">クラウド AI は自動入力、スマート練習、ライティングコーチに使われます。</string>
     <string name="settings_ai_disabled_note">AI はオフです：クラウドへのリクエストは行われません。検索は無料辞書と端末内のオフライン翻訳のみを使います。</string>
-    <string name="settings_quick_lookup_test">テスト：システムメニューに LingoDo を表示</string>
+    <string name="settings_quick_lookup_test">テスト：システムメニューに Yamora を表示</string>
 
     <!-- Redesign: themes, Study decks tree, review, reader -->
     <string name="action_collapse">折りたたむ</string>
@@ -437,7 +437,7 @@
     <string name="import_reset_progress">復習の進捗をリセット（カードを新規としてインポート）</string>
     <string name="import_confirm">インポート</string>
     <string name="import_done">新規カード %1$d 枚を %2$d 個のデッキと %3$d 冊のブックにインポートしました。重複 %4$d 件はスキップしました。</string>
-    <string name="import_invalid">有効な LingoDo ファイルではありません。</string>
+    <string name="import_invalid">有効な Yamora ファイルではありません。</string>
     <string name="import_empty">このファイルにはインポートできる内容がありません。</string>
     <!-- Settings accordion summaries -->
     <string name="settings_summary_pronunciation">音声・速度・ピッチ</string>

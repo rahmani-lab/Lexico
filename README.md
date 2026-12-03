@@ -1,53 +1,75 @@
-# LingoDo
+# Yamora
 
-A professional, fully-offline **multi-language vocabulary flashcard app for Android** (formerly
-Lexico). LingoDo combines rich, language-learning–focused flashcards with a spaced-repetition study
-system, built-in text-to-speech pronunciation, global **language-pair workspaces**, and progress
-statistics.
+**Yamora — Languages and beyond.**
+
+A free, offline-first, AI-enhanced personal learning app with intelligent spaced repetition,
+personalized practice, and learning analytics. Built for language learning and beyond.
+
+| | |
+|---|---|
+| Developer | Rahmani Lab |
+| Category | Personal Learning Platform |
+| Primary focus | Language learning |
+| Secondary focus | General learning |
+| Business model | Free |
+| Architecture | Offline-first |
+| Learning philosophy | Personalized & adaptive |
+| AI philosophy | AI-enhanced, not AI-dependent |
+| Application ID | `com.rahmanilab.yamora` |
+
+> Premium by design.
+> Free by principle.
+> Intelligent by nature.
+> Simple by intention.
+
+> **Status.** Yamora was previously developed under the names *Lexico* and *LingoDo*. This
+> repository (GitHub name `Lexico`) has not been renamed; only the product, package and
+> application ID have. The app is pre-release (not yet published on Google Play).
+
+Design documentation lives in [`docs/design/`](docs/design/): [Design Vision](docs/design/DESIGN_VISION.md),
+[Design System](docs/design/DESIGN_SYSTEM.md) and [UI/UX Roadmap](docs/design/UI_UX_ROADMAP.md).
+Their numeric values and proposals are **drafts pending approval**, not shipped specifications.
 
 > The app interface is **localized into 10 languages** — English (default), Persian, German, French,
 > Spanish, Chinese, Japanese, Korean, Turkish and Arabic — with full **right-to-left** layout for
 > Persian and Arabic, and Android 13+ per-app language selection. Card content — the meaning and
-> example translations — can be written in **any language**. Package/app id: `com.rahmanilab.lingodo`.
+> example translations — can be written in **any language**. The brand name is always written
+> "Yamora" in Latin script.
 
-## LingoDo upgrade (multi-lingual)
-- **Global language-pair manager** — decks/cards belong to a source→target pair (e.g. Persian →
-  German). Switching the active pair filters everything and adapts the TTS voice to the target
-  language. Manage pairs from the Home globe button or Settings → Language pairs.
-- **Live auto-fill (✨, optional & user-triggered)** — tap the spark button next to a word to enrich
-  the card. A **3-tier engine** runs: the keyless **Free Dictionary API** (phonetics, audio, POS,
-  examples for English), then your **BYOK LLM** for the source-language meaning, translated
-  examples, collocations, and the auto-detected grammatical class + **word forms & inflections**
-  (verb tenses, comparatives, word family). It only fills **empty** fields — never overwrites your
-  text.
-- **Smart Practice (Adaptive Practice engine)** — reads your local SRS data to find *troublesome*
-  (high lapses / low ease) and *mastered* words, generates a progress note and adaptive
-  fill-in-the-blank drills via your LLM, and feeds every answer **back into the review schedule**
-  (a closed feedback loop). Everything stays on-device except the direct LLM call.
-- **Practice styles (prompt templates)** — choose how drills feel: three built-in presets
-  (📝 Sentence Building, 📖 Contextual Story, 💬 Roleplay Dialogue), or write your own AI prompt in
-  Settings. Styles only flavour the wording — the app always appends a fixed answer format, so every
-  style stays gradable and keeps feeding the SRS loop. Pick the active style right on the Smart
-  Practice screen.
-- **Word forms & inflections** — a structured, editable list on every card, shown on the review back.
-- **BYOK API keys** — bring your own Gemini/Groq/DeepSeek/OpenAI/Claude key; stored **encrypted** via
-  the Android Keystore (AES-256-GCM), used only for direct requests to the provider you pick.
-- **Help & onboarding center** — an in-app guide (workflow, language pairs, API keys, import/export,
-  TTS troubleshooting).
-- **Anki import** — import Anki "Notes in Plain Text" (.txt/TSV) alongside CSV/JSON.
-- **10-language interface** — the app chrome (navigation, Home, Decks, Statistics, Smart Practice and
-  Settings) is localized into English, Persian, German, French, Spanish, Chinese, Japanese, Korean,
-  Turkish and Arabic, with proper RTL for Persian/Arabic. Switch the UI language **inside the app**
-  (Settings → Appearance) or via the Android 13+ per-app language setting.
-- **Nested decks (books → lessons)** — group a vocabulary book into its lessons: a book shows its
-  combined due count as a collapsible card, and you can study one lesson or the **whole book** at once.
-- **Language-aware pronunciation** — TTS follows each card's language automatically (French speaks
-  French, German German…); English still offers a US/UK accent choice.
-- **Modern, branded look** — a clean indigo Material 3 palette, generous rounded corners, a gradient
-  Home hero, and a fresh adaptive launcher icon (with a monochrome themed-icon variant).
+## Implemented today
+
+- **Workspaces** — *Language* workspaces (source→target pair, TTS follows the target language) and
+  *General* workspaces (Front/Back or Question/Answer cards for any subject). Decks, cards and
+  Reading books are scoped to the active workspace.
+- **Flashcards & decks** — rich cards (phonetics, definitions, several examples, synonyms,
+  antonyms, collocations, word forms, notes, images), tags, search, duplicate detection, nested
+  decks (book → lessons), a Browse screen with a flip-card viewer.
+- **Spaced repetition** — Again / Hard / Good / Easy with a choice of **SM-2** or **FSRS**;
+  every review is logged. Review modes: Word→Meaning, Meaning→Word, Type the word, Fill-in-the-blank.
+- **Reading library** — books and chapters, an interactive reader (tap a word to look it up and
+  save it to a deck), per-book vocabulary decks.
+- **Optional AI enrichment** — bring-your-own-key auto-fill, Smart Practice drills that feed the
+  review schedule, Writing coach, switchable providers. Keys are stored encrypted with the Android
+  Keystore. The app stays fully usable with AI turned off.
+- **Dictionary & lookup** — free dictionary source, local cache, ML Kit offline translation, and an
+  optional system-wide "Yamora" text-selection lookup.
+- **Statistics & reminders** — daily/weekly stats, accuracy, streak, study reminder notification.
+- **Data portability** — CSV/JSON/Anki import & export, full JSON backup & restore, and
+  **selective export/import** of decks and Reading books (with or without review progress) with an
+  import preview. Everything goes through Android's document picker.
+- **Look & feel** — Material 3 with four brand palettes and four surface modes, accessible SRS
+  colors, an in-app UI language switcher, and a collapsible Settings screen.
+
+## Planned (not implemented)
+
+- Deeper learning analytics (beyond the current statistics screen) and personalized recommendations.
+- The Modern Premium visual refresh described in `docs/design/` (token system, component library,
+  screen redesign, motion & haptics) — proposals only, awaiting approval.
+- An iOS app (no technology decision has been made).
+- Optional recorded dictionary audio, account-based cloud sync, home-screen widgets, per-user FSRS
+  parameter optimisation.
 
 ---
-
 ## Features
 
 ### Flashcards
@@ -121,13 +143,13 @@ Minimum SDK 26 · Target SDK 34 · JDK 17.
 
 ## Architecture
 
-Lexico follows the official Android app architecture: a **UI layer** (Compose screens + ViewModels)
+Yamora follows the official Android app architecture: a **UI layer** (Compose screens + ViewModels)
 that depends on a **data layer** (repositories over Room and DataStore), with a small **domain**
 package for framework-independent logic (the scheduler and shared models).
 
 ```
-com.rahmanilab.lingodo
-├── LexicoApplication / MainActivity
+com.rahmanilab.yamora
+├── YamoraApplication / MainActivity
 ├── di/                      # AppContainer – manual DI, owns all singletons
 ├── domain/
 │   ├── model/               # Rating, CardState, ReviewMode, Example, WordForm, Language, AiProvider…
@@ -151,11 +173,12 @@ com.rahmanilab.lingodo
     ├── workspace/           # Language-pair manager
     ├── help/                # Help & onboarding center
     ├── practice/            # Smart Practice screen
-    └── LexicoApp.kt         # NavHost + bottom navigation
+    └── YamoraApp.kt         # NavHost + bottom navigation
 ```
 
-The Room database (`lingodo.db`, schema v2) adds a `language_pairs` table plus `languagePairId` on
-decks and `wordForms` on cards, with a non-destructive `MIGRATION_1_2`.
+The Room database file is still named `lingodo.db` (a deliberate storage contract kept from the
+earlier brand; renaming it would orphan existing data) and is migrated non-destructively
+(`MIGRATION_1_2` … `MIGRATION_8_9`).
 
 ViewModels are created from the `AppContainer` via `viewModelFactory { initializer { … } }`, so
 navigation arguments arrive through `SavedStateHandle` and no annotation-processing DI framework is
@@ -210,14 +233,18 @@ Or simply open the project in Android Studio and press **Run**.
 - `Sm2SchedulerTest` — learning steps, graduation, interval growth, lapses, ease floor, previews
 - `FsrsSchedulerTest` — memory-state init, monotonic intervals by grade, lapse handling, bounds
 - `TextUtilsTest` — answer normalisation and cloze blanking
+- `BundleLogicTest` — selective export/import planning, id remapping, progress stripping
+- `RebrandCompatibilityTest` — `yamora` export file names, and legacy LingoDo/Lexico bundle/backup
+  compatibility (format id `lingodo-bundle`, database file `lingodo.db`)
+
+## Legacy names (compatibility)
+Files exported by earlier builds (`lingodo-*.json`, `*.lingodo.json`, `lexico-*`) still import, and
+the on-disk identifiers `lingodo.db`, the bundle format id `lingodo-bundle` and the Keystore alias
+`lingodo_secret_key` are intentionally unchanged. Because the application ID changed, a build of an
+earlier development version is a *separate app*: export a backup there and restore it in Yamora, and
+re-enter any AI API keys.
 
 ---
-
-## Roadmap
-- Optional recorded / dictionary audio (Cambridge, Oxford, …) alongside TTS
-- Account-based automatic cloud sync (the current backup format is already sync-ready)
-- Home-screen widgets
-- Per-user FSRS parameter optimisation from the stored review history
 
 ## License
 MIT — see [LICENSE](LICENSE).

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">LingoDo</string>
+    <string name="app_name" translatable="false">Yamora</string>
 
     <!-- Common actions -->
     <string name="action_save">Save</string>
@@ -20,7 +20,7 @@
     <string name="nav_settings">Settings</string>
 
     <!-- Home -->
-    <string name="home_welcome_title">Welcome to LingoDo</string>
+    <string name="home_welcome_title">Welcome to Yamora</string>
     <string name="home_welcome_message">Add your first card to start building your vocabulary.</string>
     <string name="home_welcome_message_general">Add your first card to start learning anything you want.</string>
     <string name="home_add_card">Add a card</string>
@@ -152,7 +152,7 @@
     <string name="settings_restore_backup">Restore from backup</string>
     <string name="settings_backup_note">Backups include your full learning history. Save to a cloud folder (e.g. Google Drive) for cloud backup.</string>
     <string name="settings_about">About</string>
-    <string name="settings_about_version">LingoDo %s</string>
+    <string name="settings_about_version">Yamora %s</string>
     <string name="settings_about_desc">An offline flashcard app with spaced repetition.</string>
     <string name="settings_restore_title">Restore backup?</string>
     <string name="settings_restore_message">This replaces ALL current decks, cards and learning history with the contents of the backup file.</string>
@@ -177,7 +177,7 @@
 
     <!-- Dictionary source -->
     <string name="settings_dictionary">Dictionary</string>
-    <string name="settings_dictionary_desc">Choose where definitions and pronunciation come from. Longman and Oxford data is licensed and cannot be bundled into an app, so LingoDo lets you enable a publisher\'s own API with your key instead. The keyless Free Dictionary is always available as a fallback.</string>
+    <string name="settings_dictionary_desc">Choose where definitions and pronunciation come from. Longman and Oxford data is licensed and cannot be bundled into an app, so Yamora lets you enable a publisher\'s own API with your key instead. The keyless Free Dictionary is always available as a fallback.</string>
     <string name="settings_dictionary_source">Dictionary source</string>
     <string name="settings_dictionary_key">Dictionary API key</string>
     <string name="settings_dictionary_needs_key">Add a key to use this dictionary — the free one is used until then.</string>
@@ -257,9 +257,9 @@
     <string name="settings_quick_lookup">Quick Word Lookup</string>
     <string name="settings_quick_lookup_desc">Choose where you can look up a word with a tap or text selection.</string>
     <string name="settings_quick_lookup_in_app">In-app only</string>
-    <string name="settings_quick_lookup_in_app_desc">Look up words only inside LingoDo (for example on the Reading screen).</string>
+    <string name="settings_quick_lookup_in_app_desc">Look up words only inside Yamora (for example on the Reading screen).</string>
     <string name="settings_quick_lookup_system">In-app + system-wide</string>
-    <string name="settings_quick_lookup_system_desc">Also adds “LingoDo” to the text-selection menu of other apps (browser, PDF viewer, messages).</string>
+    <string name="settings_quick_lookup_system_desc">Also adds “Yamora” to the text-selection menu of other apps (browser, PDF viewer, messages).</string>
 
     <!-- AI model / fallback / dictionary cache -->
     <string name="settings_ai_model">Model ID</string>
@@ -360,7 +360,7 @@
     <string name="settings_offline_not_downloaded">Not downloaded</string>
     <string name="settings_offline_translation">Offline translation</string>
     <string name="settings_offline_translation_desc">Translates words on your device with Google ML Kit — no API key or internet needed after a one-time model download (about 30 MB per language). English is always required as a pivot.</string>
-    <string name="settings_quick_lookup_active">Active — select a word in another app (tap ⋮ if needed) and choose “LingoDo”.</string>
+    <string name="settings_quick_lookup_active">Active — select a word in another app (tap ⋮ if needed) and choose “Yamora”.</string>
     <string name="settings_quick_lookup_failed">Couldn\'t register with the system. Toggle the option again or restart the app.</string>
 
     <!-- Lookup labels / AI master switch -->
@@ -370,7 +370,7 @@
     <string name="settings_ai_enabled">Enable AI features</string>
     <string name="settings_ai_enabled_desc">Cloud AI is used for auto-fill, Smart Practice and the writing coach.</string>
     <string name="settings_ai_disabled_note">AI is off: no cloud requests are made. Lookups use the free dictionary and on-device offline translation only.</string>
-    <string name="settings_quick_lookup_test">Test: show LingoDo in the system menu</string>
+    <string name="settings_quick_lookup_test">Test: show Yamora in the system menu</string>
 
     <!-- Redesign: themes, Study decks tree, review, reader -->
     <string name="action_collapse">Collapse</string>
@@ -440,7 +440,7 @@
     <string name="import_reset_progress">Reset review progress (import cards as New)</string>
     <string name="import_confirm">Import</string>
     <string name="import_done">Imported %1$d new cards into %2$d decks and %3$d books. Skipped %4$d duplicates.</string>
-    <string name="import_invalid">This isn\'t a valid LingoDo file.</string>
+    <string name="import_invalid">This isn\'t a valid Yamora file.</string>
     <string name="import_empty">This file has nothing to import.</string>
     <!-- Settings accordion summaries -->
     <string name="settings_summary_pronunciation">Voice, speed &amp; pitch</string>

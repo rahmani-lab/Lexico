@@ -18,7 +18,7 @@
     <string name="nav_settings">设置</string>
 
     <!-- Home -->
-    <string name="home_welcome_title">欢迎使用 LingoDo</string>
+    <string name="home_welcome_title">欢迎使用 Yamora</string>
     <string name="home_welcome_message">添加你的第一张卡片，开始积累词汇。</string>
     <string name="home_welcome_message_general">添加你的第一张卡片，开始学习任何你想学的内容。</string>
     <string name="home_add_card">添加卡片</string>
@@ -150,7 +150,7 @@
     <string name="settings_restore_backup">从备份恢复</string>
     <string name="settings_backup_note">备份包含你完整的学习记录。保存到云文件夹（如 Google Drive）即可实现云备份。</string>
     <string name="settings_about">关于</string>
-    <string name="settings_about_version">LingoDo %s</string>
+    <string name="settings_about_version">Yamora %s</string>
     <string name="settings_about_desc">一款支持间隔重复的离线闪卡应用。</string>
     <string name="settings_restore_title">恢复备份？</string>
     <string name="settings_restore_message">这将用备份文件的内容替换所有当前的卡组、卡片和学习记录。</string>
@@ -174,7 +174,7 @@
 
     <!-- Dictionary source -->
     <string name="settings_dictionary">词典</string>
-    <string name="settings_dictionary_desc">选择释义和发音的来源。朗文和牛津的数据受版权许可，无法内置到应用中，因此 LingoDo 允许你用自己的密钥启用出版方的 API。无需密钥的 Free Dictionary 始终作为后备可用。</string>
+    <string name="settings_dictionary_desc">选择释义和发音的来源。朗文和牛津的数据受版权许可，无法内置到应用中，因此 Yamora 允许你用自己的密钥启用出版方的 API。无需密钥的 Free Dictionary 始终作为后备可用。</string>
     <string name="settings_dictionary_source">词典来源</string>
     <string name="settings_dictionary_key">词典 API 密钥</string>
     <string name="settings_dictionary_needs_key">添加密钥后才能使用此词典——在此之前将使用免费词典。</string>
@@ -254,9 +254,9 @@
     <string name="settings_quick_lookup">快速查词</string>
     <string name="settings_quick_lookup_desc">选择可以在哪里通过点按或选中文字来查词。</string>
     <string name="settings_quick_lookup_in_app">仅应用内</string>
-    <string name="settings_quick_lookup_in_app_desc">仅在 LingoDo 内查词（例如在阅读界面）。</string>
+    <string name="settings_quick_lookup_in_app_desc">仅在 Yamora 内查词（例如在阅读界面）。</string>
     <string name="settings_quick_lookup_system">应用内 + 全系统</string>
-    <string name="settings_quick_lookup_system_desc">同时在其他应用（浏览器、PDF 阅读器、信息）的文字选择菜单中加入“LingoDo”。</string>
+    <string name="settings_quick_lookup_system_desc">同时在其他应用（浏览器、PDF 阅读器、信息）的文字选择菜单中加入“Yamora”。</string>
 
     <!-- AI model / fallback / dictionary cache -->
     <string name="settings_ai_model">模型 ID</string>
@@ -357,7 +357,7 @@
     <string name="settings_offline_not_downloaded">未下载</string>
     <string name="settings_offline_translation">离线翻译</string>
     <string name="settings_offline_translation_desc">使用 Google ML Kit 在本机翻译单词——一次性下载模型（每种语言约 30 MB）后无需 API 密钥或网络。英语始终作为中转语言必需。</string>
-    <string name="settings_quick_lookup_active">已启用——在其他应用中选中单词（需要时点按 ⋮），然后选择“LingoDo”。</string>
+    <string name="settings_quick_lookup_active">已启用——在其他应用中选中单词（需要时点按 ⋮），然后选择“Yamora”。</string>
     <string name="settings_quick_lookup_failed">无法向系统注册。请重新切换该选项或重启应用。</string>
 
     <!-- Lookup labels / AI master switch -->
@@ -367,7 +367,7 @@
     <string name="settings_ai_enabled">启用 AI 功能</string>
     <string name="settings_ai_enabled_desc">云端 AI 用于自动填充、智能练习和写作教练。</string>
     <string name="settings_ai_disabled_note">AI 已关闭：不会发送任何云端请求。查词仅使用免费词典和本机离线翻译。</string>
-    <string name="settings_quick_lookup_test">测试：在系统菜单中显示 LingoDo</string>
+    <string name="settings_quick_lookup_test">测试：在系统菜单中显示 Yamora</string>
 
     <!-- Redesign: themes, Study decks tree, review, reader -->
     <string name="action_collapse">收起</string>
@@ -437,7 +437,7 @@
     <string name="import_reset_progress">重置复习进度（将卡片作为新卡导入）</string>
     <string name="import_confirm">导入</string>
     <string name="import_done">已将 %1$d 张新卡导入 %2$d 个卡组和 %3$d 本书。跳过 %4$d 个重复项。</string>
-    <string name="import_invalid">这不是有效的 LingoDo 文件。</string>
+    <string name="import_invalid">这不是有效的 Yamora 文件。</string>
     <string name="import_empty">此文件没有可导入的内容。</string>
     <!-- Settings accordion summaries -->
     <string name="settings_summary_pronunciation">语音、语速和音调</string>

@@ -1,0 +1,122 @@
+# Yamora — UI/UX Roadmap
+
+**Version:** 0.1 · **Status:** Proposed execution plan for approved Modern Premium direction
+
+## 1. Objective and scope
+
+Deliver a polished, accessible and reliable consumer learning experience for Android, with a design foundation suitable for future iOS. Preserve current learning functionality, user data, theme choices, localization and offline-first behavior. This workstream complements Software Stabilization, Learning Analytics and Personalized Intelligence; it does not depend on completing all three before an Android release.
+
+No release dates are assumed. Stage gates below define readiness rather than deadlines. Prioritize user value and reliability over the number of redesigned screens.
+
+## 2. Stages and acceptance gates
+
+| Stage | Status | Deliverables | Exit criteria |
+|---|---|---|---|
+| 01 — UI/UX Audit | Initial report available | Existing UI inventory, theme and component audit, issues and iOS coupling | Confirm report against target branch; capture actual screen baselines, including dark and RTL. |
+| 02 — Visual Identity & Art Direction | Modern Premium approved; concepts pending | Moodboard, visual alternatives, representative screen concepts | Owner approves coherent visual direction and representative layouts; accessibility and multilingual constraints considered. |
+| 03 — Design Documentation | Drafts prepared | Vision, system specification, roadmap | Review and approve scope, preservation rules and candidate decisions; record unresolved items explicitly. |
+| 04 — Design Tokens & Foundations | Not started | Approved token schema and values, Android mappings, theme previews | No unapproved visual changes; token mappings validated; palette/surface options preserved; semantic roles independently tested. |
+| 05 — Component Library | Not started | Shared components, previews and state contracts | Components handle normal, disabled, selected, loading, error and applicable RTL/large-text states; regressions checked. |
+| 06 — Screen Redesign | Not started | Screen specifications and incremental implementation | Key learning flows pass acceptance tests; all existing features accounted for; no unintended data or scheduling changes. |
+| 07 — Motion & Micro-interactions | Not started | Motion/haptic policy and implementation | Responsive, interruptible interactions; reduced-motion alternatives; haptics optional; no study interruption. |
+| 08 — Accessibility & Quality Assurance | Not started | Test matrix, visual checks, beta findings | Release-blocking defects resolved; theme, language, accessibility, offline, backup and upgrade checks pass. |
+| 09 — Final Polish | Not started | Refined assets, copy, release visuals and handoff | Cohesive UI reviewed on real devices; release candidate meets the release gate; remaining issues documented. |
+
+Stages 02 and 03 may iterate together. Accessibility, stabilization and testing begin immediately, not at Stage 08. Screen work can be incremental after foundations are approved.
+
+## 3. Immediate work: before modifying UI source
+
+- [ ] Verify target branch and record the commit SHA for the baseline audit.
+- [ ] Capture current Home, Review, Decks/Browse, Add/Edit Card, Smart Practice, Writing Practice, Reader, Statistics, Settings and backup/import screens.
+- [ ] Capture representative states: empty, populated, loading, error, offline, no AI key, light/dark, RTL and larger text.
+- [ ] Map primary navigation, screen routes and user tasks; identify high-friction interactions.
+- [ ] Produce two or three Modern Premium concept variations for Home, Review and Vocabulary Library; compare visual hierarchy, typography, action clarity and theme behavior.
+- [ ] Extend the chosen concept to Reader, Smart Practice and Statistics; review real multilingual strings and content.
+- [ ] Approve final palette strategy, typography, spacing, shapes, icon direction and component treatments.
+- [ ] Update the design system and create `tokens/tokens.json` only after approval.
+
+**Current next step:** gather screenshots of the existing app and compare representative visual concepts. Do not start a screen rewrite from the audit alone.
+
+## 4. Prioritized engineering backlog
+
+| ID | Priority | Work item | Acceptance / verification |
+|---|---|---|---|
+| DS-01 | P0 | Independent semantic feedback colors | Correct, warning and error states do not change meaning with brand selection; label/icon redundancy; contrast tested. |
+| DS-02 | P0 | Spacing, shape, icon and sizing tokens | Approved shared scale; repeated arbitrary literals removed from redesigned components; justified exceptions retained. |
+| DS-03 | P0 | Card hierarchy and surface rules | Ordinary cards, interactive cards and overlays use coherent hierarchy in all themes. |
+| DS-04 | P0 | Typography and bidirectional content | Shared content style policy; mixed-script text, reader scaling and long translated strings verified. |
+| DS-05 | P0 | Touch targets and semantics | Verify 40dp tree controls and all frequent actions; accessible names, states and focus order. |
+| DS-06 | P1 | Consolidate duplicated patterns | Extract compatible disclosure, tree, notice, labeled-row, dropdown and switch patterns; preserve feature behavior. |
+| DS-07 | P1 | Icon and disclosure standard | One coherent icon family/usage policy; RTL and selected state verified. |
+| DS-08 | P1 | Motion and optional haptic feedback | Approved timing and reduced-motion behavior; no delay to actions; haptics respect user settings. |
+| DS-09 | P1 | Splash and launcher consistency | One documented brand source; platform startup behavior validated; no avoidable color flashes. |
+| DS-10 | P1 | Portable foundations | Platform-neutral values and derivation rules documented; Android APIs remain platform adapters. |
+| DS-11 | P1 | Visual regression and component catalog | Representative previews and repeatable screenshot checks integrated with existing test/build workflow. |
+
+P0 = foundation or release-critical issue; P1 = important improvement scheduled by risk and value. Verify every audit finding before implementation. Priority does not imply a confirmed bug.
+
+## 5. Screen redesign sequence (proposed)
+
+| Wave | Screens / flows | Key acceptance checks |
+|---|---|---|
+| A — Daily learning | Home; Review/flashcards; rating controls | Clear next action; reveal and ratings work; scheduling and history behavior unchanged; fast, accessible input. |
+| B — Vocabulary management | Decks; Browse; Add/Edit Card; lookup and card viewer | Capture, search, hierarchy, editing, pronunciation and destructive confirmations remain usable. |
+| C — Applied learning | Smart Practice; Writing Practice; Reader; reading library/books | Clear tasks and feedback; correct/incorrect states; comfortable long reading; offline/AI failure recovery; no lost edits. |
+| D — Progress and trust | Statistics; Settings; workspace; backup/export/import; Help | Clear metric definitions; settings persist; selective backup/restore verified; full localization and clear confirmations. |
+
+This is not a complete route inventory; reconcile with the actual application before finalizing scope. For each screen specification, record purpose, primary/secondary actions, current feature parity, navigation, component use, states, accessibility, theme examples and acceptance tests. Changes to feature behavior or navigation require explicit product review.
+
+## 6. Working method and repository structure
+
+```text
+docs/design/
+  DESIGN_VISION.md
+  DESIGN_SYSTEM.md
+  UI_UX_ROADMAP.md
+  tokens/tokens.json       # after approval
+  components/             # component contracts
+  screens/                # screen specifications
+  references/             # screenshots and concepts, no private user data
+```
+
+Use small reviewable branches/PRs. Prefer a baseline snapshot, then foundations, then reusable components and screen-by-screen adoption. Keep unrelated refactors separate. Suggested sequence: specification -> concept approval -> implementation -> previews/tests -> review -> merge. Document changed decisions in the relevant specification and PR. Do not overwrite or migrate user data for a cosmetic change. If a database change becomes necessary, treat it as a separate reviewed migration with backup/upgrade tests.
+
+## 7. QA and release gate
+
+| Area | Required verification |
+|---|---|
+| Functionality | Add/edit/search, deck operations, review and ratings, reader lookup, practice, settings and backup/import flows. |
+| Themes | All 16 resolved palette/surface combinations; SYSTEM light/dark switching; persisted choices. |
+| Languages | All 10 supported UI locales; representative mixed-script content; full RTL checks for Persian and Arabic. |
+| Accessibility | Screen reader, labels/roles/states, focus, larger text, touch targets, contrast and reduced motion. |
+| Reliability | Offline/no key, network errors, retry, interruption/restart, large vocabulary datasets, upgrades, backup/restore. |
+| Performance | Compare startup, review responsiveness, scrolling and memory use with baseline on representative devices; investigate meaningful regressions. |
+| Visual quality | Real-device screenshots and concept comparison; consistency of typography, spacing, status and navigation. |
+| Beta | Observe representative learners performing common tasks; resolve high-severity issues and review feedback. |
+
+Release readiness: no known blocking crash, data-loss issue, security/privacy issue or unusable core learning flow; regression tests pass; high-severity accessibility blockers fixed; other defects documented and reviewed. Prepare store listing, privacy disclosures, assets and distribution checks separately using current platform requirements when approaching release. No claim of store approval is made here.
+
+## 8. Relationship to the wider product roadmap
+
+- Software Stabilization: continuous prerequisite for safe incremental redesign and release.
+- Learning Analytics: define local data and metric contracts separately; UI displays only valid, interpretable metrics. Avoid adding telemetry or collecting personal data without review.
+- Personalized Intelligence: introduce new recommendations and practice experiences only when useful; keep existing learning flows usable without external AI.
+- Android Release: release a polished, stable product without waiting for speculative advanced intelligence.
+- iOS Expansion: reuse design principles and approved tokens; defer platform implementation decisions to a separate architecture review.
+
+## 9. Risks and open decisions
+
+| Risk | Mitigation |
+|---|---|
+| Visual polish becomes an endless redesign | Approve representative concepts and freeze release scope. |
+| Feature regression | Feature-parity inventory and tests before replacing screens. |
+| Theme/RTL regressions | Use shared components and a targeted device/theme/locale matrix. |
+| Token abstractions become unnecessary complexity | Extract only useful shared rules; validate mappings. |
+| UI work changes learning behavior | Separate presentation changes from scheduler/data changes; test grading and history. |
+| Designing for iOS delays Android | Keep neutral specifications, not a mandatory cross-platform rewrite. |
+
+Open decisions: brand refinements, exact colors/fonts, icon family, token values, motion and haptics, screen layouts, navigation changes, beta cohort and release dates. No changes are approved merely by appearing in this roadmap.
+
+## 10. References and status
+
+Source: supplied read-only UI audit of `feat/selective-export-import`; findings and grep counts are not independently validated. Companion documents: [Design Vision](DESIGN_VISION.md), [Design System](DESIGN_SYSTEM.md). This package prepares design work only; no application code, repository settings, commits or release assets have been modified.

@@ -18,7 +18,7 @@
     <string name="nav_settings">Optionen</string>
 
     <!-- Home -->
-    <string name="home_welcome_title">Willkommen bei LingoDo</string>
+    <string name="home_welcome_title">Willkommen bei Yamora</string>
     <string name="home_welcome_message">Füge deine erste Karte hinzu, um deinen Wortschatz aufzubauen.</string>
     <string name="home_welcome_message_general">Füge deine erste Karte hinzu und lerne, was immer du willst.</string>
     <string name="home_add_card">Karte hinzufügen</string>
@@ -150,7 +150,7 @@
     <string name="settings_restore_backup">Aus Sicherung wiederherstellen</string>
     <string name="settings_backup_note">Sicherungen enthalten deinen gesamten Lernverlauf. Speichere sie in einem Cloud-Ordner (z. B. Google Drive) für ein Cloud-Backup.</string>
     <string name="settings_about">Über</string>
-    <string name="settings_about_version">LingoDo %s</string>
+    <string name="settings_about_version">Yamora %s</string>
     <string name="settings_about_desc">Eine Offline-Karteikarten-App mit verteilter Wiederholung.</string>
     <string name="settings_restore_title">Sicherung wiederherstellen?</string>
     <string name="settings_restore_message">Dies ersetzt ALLE aktuellen Stapel, Karten und den Lernverlauf durch den Inhalt der Sicherungsdatei.</string>
@@ -255,9 +255,9 @@
     <string name="settings_quick_lookup">Schnelles Nachschlagen</string>
     <string name="settings_quick_lookup_desc">Lege fest, wo du ein Wort per Tippen oder Textauswahl nachschlagen kannst.</string>
     <string name="settings_quick_lookup_in_app">Nur in der App</string>
-    <string name="settings_quick_lookup_in_app_desc">Wörter nur in LingoDo nachschlagen (z. B. im Lesebereich).</string>
+    <string name="settings_quick_lookup_in_app_desc">Wörter nur in Yamora nachschlagen (z. B. im Lesebereich).</string>
     <string name="settings_quick_lookup_system">In der App + systemweit</string>
-    <string name="settings_quick_lookup_system_desc">Fügt „LingoDo“ außerdem dem Textauswahl-Menü anderer Apps hinzu (Browser, PDF-Viewer, Nachrichten).</string>
+    <string name="settings_quick_lookup_system_desc">Fügt „Yamora“ außerdem dem Textauswahl-Menü anderer Apps hinzu (Browser, PDF-Viewer, Nachrichten).</string>
 
     <!-- AI model / fallback / dictionary cache -->
     <string name="settings_ai_model">Modell-ID</string>
@@ -358,7 +358,7 @@
     <string name="settings_offline_not_downloaded">Nicht geladen</string>
     <string name="settings_offline_translation">Offline-Übersetzung</string>
     <string name="settings_offline_translation_desc">Übersetzt Wörter auf deinem Gerät mit Google ML Kit – nach einem einmaligen Modell-Download (ca. 30 MB pro Sprache) ist weder API-Schlüssel noch Internet nötig. Englisch wird immer als Zwischensprache benötigt.</string>
-    <string name="settings_quick_lookup_active">Aktiv – markiere ein Wort in einer anderen App (tippe ggf. auf ⋮) und wähle „LingoDo“.</string>
+    <string name="settings_quick_lookup_active">Aktiv – markiere ein Wort in einer anderen App (tippe ggf. auf ⋮) und wähle „Yamora“.</string>
     <string name="settings_quick_lookup_failed">Die Registrierung beim System ist fehlgeschlagen. Schalte die Option erneut um oder starte die App neu.</string>
 
     <!-- Lookup labels / AI master switch -->
@@ -368,7 +368,7 @@
     <string name="settings_ai_enabled">KI-Funktionen aktivieren</string>
     <string name="settings_ai_enabled_desc">Cloud-KI wird für Auto-Ausfüllen, Smart-Übung und den Schreibcoach genutzt.</string>
     <string name="settings_ai_disabled_note">KI ist aus: Es werden keine Cloud-Anfragen gesendet. Nachschlagen nutzt nur das kostenlose Wörterbuch und die Offline-Übersetzung auf dem Gerät.</string>
-    <string name="settings_quick_lookup_test">Test: LingoDo im Systemmenü anzeigen</string>
+    <string name="settings_quick_lookup_test">Test: Yamora im Systemmenü anzeigen</string>
 
     <!-- Redesign: themes, Study decks tree, review, reader -->
     <string name="action_collapse">Einklappen</string>
@@ -438,7 +438,7 @@
     <string name="import_reset_progress">Lernfortschritt zurücksetzen (Karten als Neu importieren)</string>
     <string name="import_confirm">Importieren</string>
     <string name="import_done">%1$d neue Karten in %2$d Stapel und %3$d Bücher importiert. %4$d Duplikate übersprungen.</string>
-    <string name="import_invalid">Das ist keine gültige LingoDo-Datei.</string>
+    <string name="import_invalid">Das ist keine gültige Yamora-Datei.</string>
     <string name="import_empty">Diese Datei enthält nichts zum Importieren.</string>
     <!-- Settings accordion summaries -->
     <string name="settings_summary_pronunciation">Stimme, Tempo &amp; Tonhöhe</string>

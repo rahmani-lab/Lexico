@@ -18,7 +18,7 @@
     <string name="nav_settings">Ajustes</string>
 
     <!-- Home -->
-    <string name="home_welcome_title">Bienvenido a LingoDo</string>
+    <string name="home_welcome_title">Bienvenido a Yamora</string>
     <string name="home_welcome_message">Añade tu primera tarjeta para empezar a construir tu vocabulario.</string>
     <string name="home_welcome_message_general">Añade tu primera tarjeta para empezar a aprender lo que quieras.</string>
     <string name="home_add_card">Añadir tarjeta</string>
@@ -150,7 +150,7 @@
     <string name="settings_restore_backup">Restaurar desde copia</string>
     <string name="settings_backup_note">Las copias incluyen todo tu historial de aprendizaje. Guárdalas en una carpeta en la nube (p. ej. Google Drive) para una copia en la nube.</string>
     <string name="settings_about">Acerca de</string>
-    <string name="settings_about_version">LingoDo %s</string>
+    <string name="settings_about_version">Yamora %s</string>
     <string name="settings_about_desc">Una app de tarjetas didácticas sin conexión con repetición espaciada.</string>
     <string name="settings_restore_title">¿Restaurar copia de seguridad?</string>
     <string name="settings_restore_message">Esto reemplaza TODOS los mazos, tarjetas e historial de aprendizaje actuales con el contenido del archivo de copia.</string>
@@ -175,7 +175,7 @@
 
     <!-- Dictionary source -->
     <string name="settings_dictionary">Diccionario</string>
-    <string name="settings_dictionary_desc">Elige de dónde vienen las definiciones y la pronunciación. Los datos de Longman y Oxford tienen licencia y no pueden incluirse en una app, así que LingoDo te permite activar la API del editor con tu propia clave. El Free Dictionary sin clave siempre queda como alternativa.</string>
+    <string name="settings_dictionary_desc">Elige de dónde vienen las definiciones y la pronunciación. Los datos de Longman y Oxford tienen licencia y no pueden incluirse en una app, así que Yamora te permite activar la API del editor con tu propia clave. El Free Dictionary sin clave siempre queda como alternativa.</string>
     <string name="settings_dictionary_source">Fuente del diccionario</string>
     <string name="settings_dictionary_key">Clave API del diccionario</string>
     <string name="settings_dictionary_needs_key">Añade una clave para usar este diccionario; mientras tanto se usa el gratuito.</string>
@@ -255,9 +255,9 @@
     <string name="settings_quick_lookup">Búsqueda rápida de palabras</string>
     <string name="settings_quick_lookup_desc">Elige dónde puedes buscar una palabra con un toque o al seleccionar texto.</string>
     <string name="settings_quick_lookup_in_app">Solo en la app</string>
-    <string name="settings_quick_lookup_in_app_desc">Buscar palabras únicamente dentro de LingoDo (por ejemplo, en la pantalla de Lectura).</string>
+    <string name="settings_quick_lookup_in_app_desc">Buscar palabras únicamente dentro de Yamora (por ejemplo, en la pantalla de Lectura).</string>
     <string name="settings_quick_lookup_system">En la app + todo el sistema</string>
-    <string name="settings_quick_lookup_system_desc">También añade «LingoDo» al menú de selección de texto de otras apps (navegador, visor de PDF, mensajes).</string>
+    <string name="settings_quick_lookup_system_desc">También añade «Yamora» al menú de selección de texto de otras apps (navegador, visor de PDF, mensajes).</string>
 
     <!-- AI model / fallback / dictionary cache -->
     <string name="settings_ai_model">ID del modelo</string>
@@ -358,7 +358,7 @@
     <string name="settings_offline_not_downloaded">No descargado</string>
     <string name="settings_offline_translation">Traducción sin conexión</string>
     <string name="settings_offline_translation_desc">Traduce palabras en tu dispositivo con Google ML Kit: tras una descarga única del modelo (unos 30 MB por idioma) no hacen falta clave de API ni internet. El inglés siempre es necesario como idioma puente.</string>
-    <string name="settings_quick_lookup_active">Activo: selecciona una palabra en otra app (toca ⋮ si hace falta) y elige «LingoDo».</string>
+    <string name="settings_quick_lookup_active">Activo: selecciona una palabra en otra app (toca ⋮ si hace falta) y elige «Yamora».</string>
     <string name="settings_quick_lookup_failed">No se pudo registrar en el sistema. Vuelve a cambiar la opción o reinicia la app.</string>
 
     <!-- Lookup labels / AI master switch -->
@@ -368,7 +368,7 @@
     <string name="settings_ai_enabled">Activar funciones de IA</string>
     <string name="settings_ai_enabled_desc">La IA en la nube se usa para el autorrelleno, la práctica inteligente y el entrenador de escritura.</string>
     <string name="settings_ai_disabled_note">IA desactivada: no se envían solicitudes a la nube. Las búsquedas usan solo el diccionario gratuito y la traducción sin conexión en el dispositivo.</string>
-    <string name="settings_quick_lookup_test">Prueba: mostrar LingoDo en el menú del sistema</string>
+    <string name="settings_quick_lookup_test">Prueba: mostrar Yamora en el menú del sistema</string>
 
     <!-- Redesign: themes, Study decks tree, review, reader -->
     <string name="action_collapse">Contraer</string>
@@ -438,7 +438,7 @@
     <string name="import_reset_progress">Restablecer el progreso de repaso (importar tarjetas como Nuevas)</string>
     <string name="import_confirm">Importar</string>
     <string name="import_done">Se importaron %1$d tarjetas nuevas en %2$d mazos y %3$d libros. Se omitieron %4$d duplicados.</string>
-    <string name="import_invalid">Este no es un archivo válido de LingoDo.</string>
+    <string name="import_invalid">Este no es un archivo válido de Yamora.</string>
     <string name="import_empty">Este archivo no tiene nada que importar.</string>
     <!-- Settings accordion summaries -->
     <string name="settings_summary_pronunciation">Voz, velocidad y tono</string>
